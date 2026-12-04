@@ -33,10 +33,20 @@ import { desaInfo, semuaKreditFoto } from '../data/desa';
 			<div class="md:col-span-3 space-y-2 text-sm">
 				<h3 class="text-base font-display text-paper">Kunjungan</h3>
 				<div class="space-y-1 text-paper/80 ed-label">
-					<p>{desaInfo.alamat}</p>
-					<p>{desaInfo.jamLayanan}</p>
-					<p>{desaInfo.telepon}</p>
-					<p>
+					<p class="flex items-start gap-2">
+						<i class="fa-solid fa-location-dot mt-1" aria-hidden="true"></i>
+						<span>{desaInfo.alamat}</span>
+					</p>
+					<p class="flex items-start gap-2">
+						<i class="fa-regular fa-clock mt-1" aria-hidden="true"></i>
+						<span>{desaInfo.jamLayanan}</span>
+					</p>
+					<p class="flex items-start gap-2">
+						<i class="fa-solid fa-phone mt-1" aria-hidden="true"></i>
+						<span>{desaInfo.telepon}</span>
+					</p>
+					<p class="flex items-start gap-2">
+						<i class="fa-regular fa-envelope mt-1" aria-hidden="true"></i>
 						<a href={`mailto:${desaInfo.email}`} class="text-paper/85 hover:text-paper">{desaInfo.email}</a>
 					</p>
 				</div>

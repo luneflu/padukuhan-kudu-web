@@ -20,8 +20,14 @@ const galeriCuplikan = galeriList.slice(0, 4);
 						{desaInfo.deskripsi}
 					</p>
 					<div class="flex flex-wrap gap-3 pt-1">
-						<a href="/potensi" class="ed-btn-primary">Jelajahi potensi</a>
-						<a href="/profil" class="ed-btn-secondary">Profil desa</a>
+						<a href="/potensi" class="ed-btn-primary gap-2">
+							<i class="fa-solid fa-compass" aria-hidden="true"></i>
+							<span>Jelajahi potensi</span>
+						</a>
+						<a href="/profil" class="ed-btn-secondary gap-2">
+							<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+							<span>Profil desa</span>
+						</a>
 					</div>
 					<div class="text-sm text-muted ed-label pt-1">
 						<span>{desaInfo.alamat}</span>
@@ -153,7 +159,10 @@ const galeriCuplikan = galeriList.slice(0, 4);
 					Potret lanskap, proses produksi UMKM, dan kegiatan masyarakat.
 				</p>
 			</div>
-			<a href="/galeri" class="ed-btn-secondary">Buka semua galeri</a>
+			<a href="/galeri" class="ed-btn-secondary gap-2">
+				<i class="fa-regular fa-images" aria-hidden="true"></i>
+				<span>Buka semua galeri</span>
+			</a>
 		</div>
 
 		<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
