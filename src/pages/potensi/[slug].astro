@@ -1,0 +1,109 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PotensiCard from '../../components/PotensiCard.astro';
+import { desaInfo, potensiList } from '../../data/desa';
+
+export function getStaticPaths() {
+	return potensiList.map((item) => ({
+		params: { slug: item.slug },
+		props: { item },
+	}));
+}
+
+const { item } = Astro.props;
+const terkait = potensiList.filter((p) => p.slug !== item.slug).slice(0, 3);
+---
+
+<Layout title={`${item.judul} — ${desaInfo.nama}`} description={item.ringkasan}>
+	<div class="container py-10 md:py-14 space-y-12">
+		<div class="max-w-4xl space-y-4">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label">
+				<ol class="flex flex-wrap items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true">/</li>
+					<li><a href="/potensi">Potensi</a></li>
+					<li aria-hidden="true">/</li>
+					<li class="text-ink">{item.judul}</li>
+				</ol>
+			</nav>
+
+			<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+				<div class="flex items-center gap-3">
+					<span class="ed-tag">{item.kategori}</span>
+					{item.unggulan && <span class="ed-tag-warm">Potensi unggulan</span>}
+				</div>
+				<div class="flex items-center gap-3">
+					<button id="share-potensi-btn" type="button" class="ed-btn-secondary min-h-11 px-4 text-sm">
+						Salin tautan
+					</button>
+					<span id="share-status" role="status" aria-live="polite" class="text-sm text-accent ed-label hidden">
+						Tautan disalin
+					</span>
+				</div>
+			</div>
+
+			<h1 class="text-4xl md:text-5xl font-display font-extrabold">{item.judul}</h1>
+			<p class="ed-standfirst">{item.ringkasan}</p>
+		</div>
+
+		<figure class="ed-photo aspect-[16/9] max-w-4xl">
+			<img
+				src={item.gambar}
+				alt={item.alt}
+				loading="eager"
+				fetchpriority="high"
+				transition:name={`potensi-img-${item.slug}`}
+				class="w-full h-full object-cover"
+			/>
+		</figure>
+
+		<div class="max-w-3xl space-y-4 text-base md:text-lg text-ink-2 leading-relaxed">
+			{item.deskripsi.map((paragraf) => <p>{paragraf}</p>)}
+		</div>
+
+		<div class="max-w-4xl ed-well p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+			<div>
+				<h2 class="text-sm font-display text-muted">Lokasi</h2>
+				<p class="mt-1 text-base text-ink">{item.lokasi}</p>
+			</div>
+			<div>
+				<h2 class="text-sm font-display text-muted">Narahubung</h2>
+				<p class="mt-1 text-base text-ink">{item.kontak}</p>
+			</div>
+		</div>
+
+		<div>
+			<a href="/potensi" class="ed-btn-secondary whitespace-nowrap">Semua potensi</a>
+		</div>
+
+		<section class="ed-opens">
+			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">Potensi lainnya</h2>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+				{terkait.map((other) => <PotensiCard item={other} />)}
+			</div>
+		</section>
+	</div>
+
+	<script>
+		document.addEventListener('astro:page-load', () => {
+			const shareBtn = document.getElementById('share-potensi-btn');
+			const statusEl = document.getElementById('share-status');
+			if (!shareBtn || !statusEl) return;
+
+			let timer: number | undefined;
+
+			shareBtn.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(window.location.href);
+				} catch {
+					// Clipboard permission may be restricted in non-HTTPS contexts
+				}
+				statusEl.classList.remove('hidden');
+				window.clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					statusEl.classList.add('hidden');
+				}, 2400);
+			});
+		});
+	</script>
+</Layout>

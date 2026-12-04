@@ -1,0 +1,223 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { desaInfo, galeriList } from '../data/desa';
+
+const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori))];
+---
+
+<Layout
+	title={`Galeri ${desaInfo.nama}`}
+	description={`Dokumentasi foto alam, UMKM, budaya, dan kegiatan warga ${desaInfo.nama}.`}
+>
+	<div class="container py-10 md:py-14 space-y-10">
+		<div class="border-b border-ink pb-8">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label mb-3">
+				<ol class="flex items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true">/</li>
+					<li class="text-ink">Galeri</li>
+				</ol>
+			</nav>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">Galeri potensi dan kegiatan</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">
+				Dokumentasi visual keindahan alam, produk unggulan, serta aktivitas sosial budaya masyarakat.
+			</p>
+		</div>
+
+		<div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-rule">
+			<div
+				role="tablist"
+				aria-label="Filter kategori galeri"
+				id="galeri-tabs"
+				class="flex flex-wrap gap-2"
+			>
+				{
+					kategoriList.map((kategori, idx) => (
+						<button
+							type="button"
+							role="tab"
+							aria-selected={idx === 0 ? 'true' : 'false'}
+							data-galeri-tab={kategori}
+							class={
+								idx === 0
+									? 'ed-btn-primary min-h-11 px-4 text-sm'
+									: 'ed-btn-secondary min-h-11 px-4 text-sm'
+							}
+						>
+							{kategori}
+						</button>
+					))
+				}
+			</div>
+			<span id="galeri-count" class="text-sm text-muted ed-label">{galeriList.length} foto</span>
+		</div>
+
+		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8" id="galeri-grid">
+			{
+				galeriList.map((foto, idx) => (
+					<article
+						data-galeri-item
+						data-kategori={foto.kategori}
+						class="group flex flex-col border-t border-rule pt-4"
+					>
+						<figure class="ed-photo aspect-[4/3] mb-3">
+							<img
+								src={foto.gambar}
+								alt={foto.alt}
+								loading={idx === 0 ? 'eager' : 'lazy'}
+								fetchpriority={idx === 0 ? 'high' : undefined}
+								class="w-full h-full object-cover"
+							/>
+						</figure>
+						<h2 class="text-xl text-ink">{foto.judul}</h2>
+						<div class="flex items-center justify-between gap-2 text-xs text-muted ed-label mt-1.5 mb-2">
+							<span class="ed-tag">{foto.kategori}</span>
+							<span>{foto.tanggal}</span>
+						</div>
+						<p class="text-sm text-ink-2 mt-1.5 line-clamp-2">{foto.keterangan}</p>
+						<div class="mt-auto pt-4">
+							<button
+								type="button"
+								class="ed-btn-secondary min-h-11 px-4 text-sm"
+								data-open-modal
+								data-judul={foto.judul}
+								data-kategori={foto.kategori}
+								data-tanggal={foto.tanggal}
+								data-keterangan={foto.keterangan}
+								data-gambar={foto.gambar}
+								data-alt={foto.alt}
+							>
+								Perbesar foto
+							</button>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</div>
+
+	<dialog
+		id="galeri_modal"
+		aria-labelledby="modal-judul"
+		class="m-auto w-[calc(100%-2rem)] max-w-3xl bg-paper-2 text-ink border border-ink rounded-card p-6 backdrop:bg-ink/60"
+	>
+		<figure class="ed-photo aspect-[16/10] mb-4">
+			<img id="modal-gambar" src="" alt="" class="w-full h-full object-cover" />
+		</figure>
+		<div class="flex items-center justify-between gap-2 text-xs text-muted ed-label mb-2">
+			<div class="flex items-center gap-3">
+				<span id="modal-kategori" class="ed-tag"></span>
+				<span id="modal-tanggal"></span>
+			</div>
+			<span id="modal-counter" class="num"></span>
+		</div>
+		<h3 id="modal-judul" class="text-2xl font-display text-ink"></h3>
+		<p id="modal-keterangan" class="mt-2 text-base text-ink-2"></p>
+		<div class="mt-6 pt-4 border-t border-rule flex flex-wrap items-center justify-between gap-3">
+			<div class="flex gap-2">
+				<button id="modal-prev" type="button" class="ed-btn-secondary min-h-11 px-4 text-sm">
+					Sebelumnya
+				</button>
+				<button id="modal-next" type="button" class="ed-btn-secondary min-h-11 px-4 text-sm">
+					Berikutnya
+				</button>
+			</div>
+			<button id="modal-close" type="button" class="ed-btn-primary min-h-11 px-5 text-sm">
+				Tutup
+			</button>
+		</div>
+	</dialog>
+
+	<script>
+		document.addEventListener('astro:page-load', () => {
+			const tabs = document.querySelectorAll<HTMLButtonElement>('#galeri-tabs [data-galeri-tab]');
+			const countEl = document.getElementById('galeri-count');
+			const items = Array.from(document.querySelectorAll<HTMLElement>('[data-galeri-item]'));
+			const modal = document.getElementById('galeri_modal') as HTMLDialogElement | null;
+			const modalGambar = document.getElementById('modal-gambar') as HTMLImageElement | null;
+			const modalKategori = document.getElementById('modal-kategori');
+			const modalTanggal = document.getElementById('modal-tanggal');
+			const modalJudul = document.getElementById('modal-judul');
+			const modalKeterangan = document.getElementById('modal-keterangan');
+			const modalCounter = document.getElementById('modal-counter');
+			const prevBtn = document.getElementById('modal-prev');
+			const nextBtn = document.getElementById('modal-next');
+			const closeBtn = document.getElementById('modal-close');
+
+			if (!tabs.length || !modal || !modalGambar) return;
+
+			let visibleButtons: HTMLButtonElement[] = [];
+			let currentIndex = 0;
+
+			const refreshVisibleButtons = () => {
+				visibleButtons = items
+					.filter((el) => !el.classList.contains('hidden'))
+					.map((el) => el.querySelector<HTMLButtonElement>('[data-open-modal]'))
+					.filter((btn): btn is HTMLButtonElement => Boolean(btn));
+				if (countEl) countEl.textContent = `${visibleButtons.length} foto`;
+			};
+
+			const showAt = (index: number) => {
+				if (!visibleButtons.length) return;
+				currentIndex = (index + visibleButtons.length) % visibleButtons.length;
+				const btn = visibleButtons[currentIndex];
+				modalGambar.src = btn.dataset.gambar ?? '';
+				modalGambar.alt = btn.dataset.alt ?? btn.dataset.judul ?? '';
+				if (modalKategori) modalKategori.textContent = btn.dataset.kategori ?? '';
+				if (modalTanggal) modalTanggal.textContent = btn.dataset.tanggal ?? '';
+				if (modalJudul) modalJudul.textContent = btn.dataset.judul ?? '';
+				if (modalKeterangan) modalKeterangan.textContent = btn.dataset.keterangan ?? '';
+				if (modalCounter) modalCounter.textContent = `${currentIndex + 1} / ${visibleButtons.length}`;
+			};
+
+			refreshVisibleButtons();
+
+			tabs.forEach((tab) => {
+				tab.addEventListener('click', () => {
+					const selected = tab.dataset.galeriTab ?? 'Semua';
+					tabs.forEach((t) => {
+						const active = t === tab;
+						t.setAttribute('aria-selected', active ? 'true' : 'false');
+						t.className = active
+							? 'ed-btn-primary min-h-11 px-4 text-sm'
+							: 'ed-btn-secondary min-h-11 px-4 text-sm';
+					});
+
+					items.forEach((el) => {
+						const match = selected === 'Semua' || el.dataset.kategori === selected;
+						el.classList.toggle('hidden', !match);
+					});
+					refreshVisibleButtons();
+				});
+			});
+
+			items.forEach((item) => {
+				const btn = item.querySelector<HTMLButtonElement>('[data-open-modal]');
+				btn?.addEventListener('click', () => {
+					refreshVisibleButtons();
+					const idx = visibleButtons.indexOf(btn);
+					showAt(idx >= 0 ? idx : 0);
+					modal.showModal();
+				});
+			});
+
+			prevBtn?.addEventListener('click', () => showAt(currentIndex - 1));
+			nextBtn?.addEventListener('click', () => showAt(currentIndex + 1));
+			closeBtn?.addEventListener('click', () => modal.close());
+
+			modal.addEventListener('click', (e) => {
+				if (e.target === modal) modal.close();
+			});
+
+			modal.addEventListener('keydown', (event) => {
+				if (event.key === 'ArrowLeft') {
+					event.preventDefault();
+					showAt(currentIndex - 1);
+				} else if (event.key === 'ArrowRight') {
+					event.preventDefault();
+					showAt(currentIndex + 1);
+				}
+			});
+		});
+	</script>
+</Layout>

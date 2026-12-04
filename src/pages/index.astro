@@ -1,11 +1,443 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import PotensiCard from '../components/PotensiCard.astro';
+import { desaInfo, potensiList, galeriList } from '../data/desa';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const kategoriList = ['Semua', ...new Set(potensiList.map((item) => item.kategori))];
+const galeriCuplikan = galeriList.slice(0, 4);
+
+const mapRecords = [
+	{
+		kode: '01',
+		jenis: 'Wisata',
+		waktu: '06:00–17:30',
+		judul: 'Embung Sumber Asri',
+		lokasi: 'Dusun Krajan',
+		ukuran: '4,2 ha',
+		pengelola: 'Pokdarwis',
+		href: '/potensi/embung-sumber-asri',
+		x: 28,
+		y: 44,
+	},
+	{
+		kode: '02',
+		jenis: 'UMKM',
+		waktu: '08:00–16:00',
+		judul: 'Sentra Batik Tulis',
+		lokasi: 'Dusun Melati',
+		ukuran: '18 perajin',
+		pengelola: 'Ibu Ratna',
+		href: '/potensi/sentra-batik-tulis-ngastirejo',
+		x: 68,
+		y: 26,
+	},
+	{
+		kode: '03',
+		jenis: 'Pertanian',
+		waktu: 'Panen 2x/th',
+		judul: 'Sawah Organik Barat',
+		lokasi: 'Hamparan Barat',
+		ukuran: '120 ha',
+		pengelola: 'Gapoktan',
+		href: '/potensi/kelompok-tani-beras-organik',
+		x: 52,
+		y: 70,
+	},
+	{
+		kode: '04',
+		jenis: 'Layanan',
+		waktu: '08:00–15:00',
+		judul: 'Balai Desa Ngastirejo',
+		lokasi: 'Jl. Raya No. 1',
+		ukuran: '642 ha total',
+		pengelola: 'Pemdes',
+		href: '/profil',
+		x: 42,
+		y: 28,
+	},
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title={`${desaInfo.nama} — Profil & Galeri Potensi`}>
+	<section class="relative border-b border-ink overflow-hidden bg-paper">
+		<canvas
+			id="furrow-survey-map"
+			aria-hidden="true"
+			class="absolute inset-0 w-full h-full pointer-events-none opacity-85"
+		></canvas>
+
+		<div class="container relative z-10 py-10 md:py-16">
+			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+				<div class="lg:col-span-6 space-y-5">
+					<h1 class="text-4xl md:text-6xl font-display font-semibold text-ink">
+						Peta potensi dan catatan Desa Ngastirejo.
+					</h1>
+					<p class="ed-standfirst max-w-xl">
+						{desaInfo.deskripsi}
+					</p>
+					<div class="flex flex-wrap gap-3 pt-1">
+						<a href="/potensi" class="ed-btn-primary">Jelajahi potensi</a>
+						<a href="/profil" class="ed-btn-secondary">Profil desa</a>
+					</div>
+					<div class="text-sm text-muted ed-label pt-1">
+						<span>{desaInfo.alamat}</span>
+						<span class="block num mt-0.5">{desaInfo.jamLayanan}</span>
+					</div>
+				</div>
+
+				<div class="lg:col-span-6 space-y-4">
+					<div class="relative min-h-[16rem] md:min-h-[19rem] border border-rule rounded-card bg-paper-2 p-4 shadow-card">
+						<div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Titik lokasi peta desa">
+							{
+								mapRecords.map((rec, idx) => (
+									<button
+										type="button"
+										data-map-pin={idx}
+										aria-pressed={idx === 0 ? 'true' : 'false'}
+										class={
+											idx === 0
+												? 'ed-btn-primary min-h-9 px-3 text-xs'
+												: 'ed-btn-secondary min-h-9 px-3 text-xs'
+										}
+									>
+										<span class="num mr-1.5">{rec.kode}</span>
+										<span>{rec.judul}</span>
+									</button>
+								))
+							}
+						</div>
+
+						<div class="ed-entry max-w-md ml-auto">
+							<div class="bg-ink text-paper px-4 py-3 flex items-center justify-between gap-3">
+								<div>
+									<span id="nb-jenis" class="text-xs text-marigold font-medium">{mapRecords[0].jenis}</span>
+									<div id="nb-waktu" class="text-2xl md:text-3xl font-display font-semibold num mt-0.5">
+										{mapRecords[0].waktu}
+									</div>
+								</div>
+								<span id="nb-kode" class="text-xs num text-paper/70">Catatan {mapRecords[0].kode} / 04</span>
+							</div>
+							<div class="ed-notebook grid grid-cols-2 divide-x divide-y divide-ink/20 text-sm">
+								<div class="p-3">
+									<div class="text-xs text-muted">Lokasi</div>
+									<div id="nb-judul" class="font-medium text-ink mt-0.5">{mapRecords[0].judul}</div>
+								</div>
+								<div class="p-3">
+									<div class="text-xs text-muted">Wilayah</div>
+									<div id="nb-lokasi" class="text-ink mt-0.5">{mapRecords[0].lokasi}</div>
+								</div>
+								<div class="p-3">
+									<div class="text-xs text-muted">Skala</div>
+									<div id="nb-ukuran" class="num text-ink mt-0.5">{mapRecords[0].ukuran}</div>
+								</div>
+								<div class="p-3">
+									<div class="text-xs text-muted">Pengelola</div>
+									<div id="nb-pengelola" class="text-ink mt-0.5">{mapRecords[0].pengelola}</div>
+								</div>
+							</div>
+							<div class="bg-paper-2 border-t border-ink/20 px-3 py-2 flex items-center justify-between gap-2">
+								<button id="nb-prev" type="button" aria-label="Lokasi sebelumnya" class="ed-btn-secondary min-h-10 px-3 text-xs">
+									Sebelumnya
+								</button>
+								<a id="nb-link" href={mapRecords[0].href} class="ed-tag no-underline">
+									Buka catatan
+								</a>
+								<button id="nb-next" type="button" aria-label="Lokasi berikutnya" class="ed-btn-secondary min-h-10 px-3 text-xs">
+									Berikutnya
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="ed-ink-band">
+		<div class="container py-8">
+			<div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-rule">
+				{
+					desaInfo.stats.map((stat, idx) => (
+						<div class={idx === 0 ? 'py-3 lg:pr-6' : 'py-3 lg:px-6'}>
+							<div class="text-3xl md:text-4xl font-display font-semibold ed-figure num">
+								{stat.nilai}
+							</div>
+							<div class="text-sm text-ink mt-1 ed-label">{stat.label}</div>
+							<div class="text-xs text-muted ed-label">{stat.ket}</div>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="container py-14 md:py-20 ed-opens mt-10">
+		<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+			<div>
+				<h2 class="text-3xl md:text-4xl font-display font-semibold">Potensi pilihan warga</h2>
+				<p class="text-base text-muted mt-2 max-w-xl">
+					Pilih kategori di bawah untuk menyaring wisata, kerajinan, pertanian, dan agenda budaya.
+				</p>
+			</div>
+			<span id="home-potensi-count" class="text-sm text-muted num">
+				{potensiList.length} potensi
+			</span>
+		</div>
+
+		<div
+			role="tablist"
+			aria-label="Filter kategori potensi"
+			id="home-potensi-tabs"
+			class="flex flex-wrap gap-2 pb-6 border-b border-rule mb-8"
+		>
+			{
+				kategoriList.map((kat, idx) => (
+					<button
+						type="button"
+						role="tab"
+						aria-selected={idx === 0 ? 'true' : 'false'}
+						data-tab={kat}
+						class={
+							idx === 0
+								? 'ed-btn-primary min-h-11 px-4 text-sm'
+								: 'ed-btn-secondary min-h-11 px-4 text-sm'
+						}
+					>
+						{kat}
+					</button>
+				))
+			}
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="home-potensi-grid">
+			{
+				potensiList.map((item) => (
+					<div data-home-potensi data-kategori={item.kategori}>
+						<PotensiCard item={item} />
+					</div>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="container py-10">
+		<div class="ed-well p-6 md:p-10 space-y-10">
+			<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-rule pb-4">
+				<h2 class="text-3xl md:text-4xl font-display font-semibold">Jejak dan suara warga</h2>
+				<a href="/profil" class="text-sm ed-label">Lihat profil lengkap</a>
+			</div>
+
+			<div class="divide-y divide-rule border-b border-rule">
+				{
+					desaInfo.timeline.map((item) => (
+						<div class="grid grid-cols-1 md:grid-cols-12 gap-3 py-5 items-baseline">
+							<div class="md:col-span-2 text-sm text-green font-medium num">
+								{item.tahun}
+							</div>
+							<h3 class="md:col-span-4 text-xl font-display">{item.judul}</h3>
+							<p class="md:col-span-6 text-base text-muted">{item.deskripsi}</p>
+						</div>
+					))
+				}
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-2">
+				{
+					desaInfo.kutipan.map((q) => (
+						<blockquote class="m-0 border-l-2 border-marigold pl-5 space-y-2">
+							<p class="text-lg italic text-ink">“{q.teks}”</p>
+							<footer class="text-sm text-muted ed-label">
+								{q.penulis}, {q.peran}
+							</footer>
+						</blockquote>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="container py-14 md:py-20 ed-opens mt-10">
+		<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+			<div>
+				<h2 class="text-3xl md:text-4xl font-display font-semibold">Rekam visual desa</h2>
+				<p class="text-base text-muted mt-2">
+					Potret lanskap, proses produksi UMKM, dan kegiatan masyarakat.
+				</p>
+			</div>
+			<a href="/galeri" class="ed-btn-secondary">Buka semua galeri</a>
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+			{
+				galeriCuplikan.map((foto) => (
+					<a
+						href="/galeri"
+						class="md:col-span-6 group block no-underline border-t border-rule pt-3"
+					>
+						<figure class="ed-photo aspect-[16/10] mb-3">
+							<img
+								src={foto.gambar}
+								alt={foto.alt}
+								loading="lazy"
+								class="w-full h-full object-cover"
+							/>
+						</figure>
+						<h3 class="text-xl text-ink mt-1 group-hover:text-green transition-colors duration-200">
+							{foto.judul}
+						</h3>
+						<div class="flex items-center justify-between gap-2 text-xs text-muted ed-label mt-2">
+							<span class="ed-tag">{foto.kategori}</span>
+							<span class="num">{foto.tanggal}</span>
+						</div>
+					</a>
+				))
+			}
+		</div>
+	</section>
+
+	<script define:vars={{ mapRecords }}>
+		const drawSurveyMap = () => {
+			const canvas = document.getElementById('furrow-survey-map');
+			if (!(canvas instanceof HTMLCanvasElement)) return;
+			const ctx = canvas.getContext('2d');
+			if (!ctx) return;
+
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const w = canvas.clientWidth;
+			const h = canvas.clientHeight;
+			canvas.width = w * dpr;
+			canvas.height = h * dpr;
+			ctx.scale(dpr, dpr);
+			ctx.clearRect(0, 0, w, h);
+
+			const styles = getComputedStyle(document.documentElement);
+			const contour = styles.getPropertyValue('--color-contour').trim() || '#8a6a4b';
+			const water = styles.getPropertyValue('--color-water').trim() || '#58788a';
+			const hedge = styles.getPropertyValue('--color-hedge').trim() || '#4f7a53';
+			const accent = styles.getPropertyValue('--color-accent').trim() || '#ea7a2a';
+
+			// Contour lines
+			ctx.lineWidth = 1;
+			for (let i = 0; i < 14; i++) {
+				ctx.beginPath();
+				ctx.strokeStyle = contour;
+				ctx.globalAlpha = i % 4 === 0 ? 0.28 : 0.14;
+				const baseY = (h / 12) * i;
+				for (let x = 0; x <= w; x += 24) {
+					const wave = Math.sin(x * 0.004 + i * 0.65) * 28 + Math.cos(x * 0.008 - i) * 14;
+					if (x === 0) ctx.moveTo(x, baseY + wave);
+					else ctx.lineTo(x, baseY + wave);
+				}
+				ctx.stroke();
+			}
+
+			// Water stream
+			ctx.globalAlpha = 0.35;
+			ctx.strokeStyle = water;
+			ctx.lineWidth = 2.5;
+			ctx.beginPath();
+			ctx.moveTo(w * 0.45, h);
+			ctx.bezierCurveTo(w * 0.56, h * 0.72, w * 0.72, h * 0.45, w, h * 0.18);
+			ctx.stroke();
+
+			// Village boundary holding edge in tangerine
+			ctx.globalAlpha = 0.45;
+			ctx.strokeStyle = accent;
+			ctx.lineWidth = 1.75;
+			ctx.beginPath();
+			ctx.moveTo(w * 0.52, h * 0.14);
+			ctx.lineTo(w * 0.9, h * 0.22);
+			ctx.lineTo(w * 0.86, h * 0.82);
+			ctx.lineTo(w * 0.48, h * 0.76);
+			ctx.closePath();
+			ctx.stroke();
+
+			// Dashed hedge tracks
+			ctx.globalAlpha = 0.3;
+			ctx.strokeStyle = hedge;
+			ctx.setLineDash([4, 6]);
+			ctx.lineWidth = 1.25;
+			ctx.beginPath();
+			ctx.moveTo(w * 0.5, h * 0.45);
+			ctx.lineTo(w * 0.88, h * 0.52);
+			ctx.stroke();
+			ctx.setLineDash([]);
+			ctx.globalAlpha = 1;
+		};
+
+		const initFurrowHome = () => {
+			drawSurveyMap();
+			window.addEventListener('resize', drawSurveyMap, { passive: true });
+
+			// Notebook interactive pins
+			let currentPin = 0;
+			const pins = document.querySelectorAll('[data-map-pin]');
+			const prevBtn = document.getElementById('nb-prev');
+			const nextBtn = document.getElementById('nb-next');
+			const elJenis = document.getElementById('nb-jenis');
+			const elWaktu = document.getElementById('nb-waktu');
+			const elKode = document.getElementById('nb-kode');
+			const elJudul = document.getElementById('nb-judul');
+			const elLokasi = document.getElementById('nb-lokasi');
+			const elUkuran = document.getElementById('nb-ukuran');
+			const elPengelola = document.getElementById('nb-pengelola');
+			const elLink = document.getElementById('nb-link');
+
+			const selectPin = (idx) => {
+				currentPin = (idx + mapRecords.length) % mapRecords.length;
+				const rec = mapRecords[currentPin];
+				pins.forEach((p, i) => {
+					const active = i === currentPin;
+					p.setAttribute('aria-pressed', active ? 'true' : 'false');
+					p.className = active
+						? 'ed-btn-primary min-h-9 px-3 text-xs'
+						: 'ed-btn-secondary min-h-9 px-3 text-xs';
+				});
+				if (elJenis) elJenis.textContent = rec.jenis;
+				if (elWaktu) elWaktu.textContent = rec.waktu;
+				if (elKode) elKode.textContent = `Catatan ${rec.kode} / 04`;
+				if (elJudul) elJudul.textContent = rec.judul;
+				if (elLokasi) elLokasi.textContent = rec.lokasi;
+				if (elUkuran) elUkuran.textContent = rec.ukuran;
+				if (elPengelola) elPengelola.textContent = rec.pengelola;
+				if (elLink instanceof HTMLAnchorElement) elLink.href = rec.href;
+			};
+
+			pins.forEach((btn, idx) => {
+				btn.addEventListener('click', () => selectPin(idx));
+			});
+			prevBtn?.addEventListener('click', () => selectPin(currentPin - 1));
+			nextBtn?.addEventListener('click', () => selectPin(currentPin + 1));
+
+			// Category tabs
+			const tabs = document.querySelectorAll('#home-potensi-tabs [data-tab]');
+			const items = document.querySelectorAll('[data-home-potensi]');
+			const countEl = document.getElementById('home-potensi-count');
+			if (!tabs.length || !items.length) return;
+
+			tabs.forEach((tab) => {
+				tab.addEventListener('click', () => {
+					const selected = tab.getAttribute('data-tab') ?? 'Semua';
+					tabs.forEach((t) => {
+						const active = t === tab;
+						t.setAttribute('aria-selected', active ? 'true' : 'false');
+						t.className = active
+							? 'ed-btn-primary min-h-11 px-4 text-sm'
+							: 'ed-btn-secondary min-h-11 px-4 text-sm';
+					});
+
+					let visible = 0;
+					items.forEach((el) => {
+						const match = selected === 'Semua' || el.getAttribute('data-kategori') === selected;
+						el.classList.toggle('hidden', !match);
+						if (match) visible++;
+					});
+
+					if (countEl) countEl.textContent = `${visible} potensi`;
+				});
+			});
+		};
+
+		document.addEventListener('astro:page-load', initFurrowHome);
+	</script>
 </Layout>

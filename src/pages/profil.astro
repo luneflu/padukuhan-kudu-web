@@ -1,0 +1,144 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { desaInfo } from '../data/desa';
+---
+
+<Layout
+	title={`Profil ${desaInfo.nama}`}
+	description={`Sejarah, visi misi, demografi, dan struktur pemerintahan ${desaInfo.nama}.`}
+>
+	<div class="container py-10 md:py-14 space-y-14">
+		<div class="border-b border-ink pb-8">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label mb-3">
+				<ol class="flex items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true">/</li>
+					<li class="text-ink">Profil desa</li>
+				</ol>
+			</nav>
+			<h1 class="text-4xl md:text-5xl font-display font-extrabold">Profil {desaInfo.nama}</h1>
+			<p class="ed-standfirst mt-3 max-w-3xl">{desaInfo.deskripsi}</p>
+		</div>
+
+		<section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+			<div class="lg:col-span-7 space-y-4">
+				<h2 class="text-2xl md:text-3xl font-display font-extrabold">Sejarah dan gambaran umum</h2>
+				<p class="text-base md:text-lg text-ink-2 leading-relaxed">{desaInfo.sejarah}</p>
+			</div>
+			<aside class="lg:col-span-5 ed-well p-6 space-y-4">
+				<h2 class="text-xl font-display font-extrabold">Kantor Balai Desa</h2>
+				<dl class="space-y-3 text-sm ed-label m-0">
+					<div class="border-t border-rule pt-2">
+						<dt class="text-muted">Alamat</dt>
+						<dd class="text-ink m-0 mt-0.5">{desaInfo.alamat}</dd>
+					</div>
+					<div class="border-t border-rule pt-2">
+						<dt class="text-muted">Jam layanan</dt>
+						<dd class="text-ink m-0 mt-0.5">{desaInfo.jamLayanan}</dd>
+					</div>
+					<div class="border-t border-rule pt-2">
+						<dt class="text-muted">Telepon</dt>
+						<dd class="text-ink m-0 mt-0.5">{desaInfo.telepon}</dd>
+					</div>
+					<div class="border-t border-rule pt-2">
+						<dt class="text-muted">Email</dt>
+						<dd class="text-ink m-0 mt-0.5">
+							<a href={`mailto:${desaInfo.email}`}>{desaInfo.email}</a>
+						</dd>
+					</div>
+				</dl>
+			</aside>
+		</section>
+
+		<section class="ed-opens">
+			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">Jejak perkembangan desa</h2>
+			<div class="divide-y divide-rule border-b border-rule">
+				{
+					desaInfo.timeline.map((step) => (
+						<div class="grid grid-cols-1 md:grid-cols-12 gap-3 py-5 items-baseline">
+							<div class="md:col-span-2 text-sm text-accent font-display font-semibold num">
+								{step.tahun}
+							</div>
+							<h3 class="md:col-span-4 text-xl font-display">{step.judul}</h3>
+							<p class="md:col-span-6 text-base text-ink-2">{step.deskripsi}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="grid grid-cols-1 md:grid-cols-2 gap-8 ed-opens">
+			<div class="space-y-3">
+				<h2 class="text-2xl md:text-3xl font-display font-extrabold">Visi</h2>
+				<p class="ed-standfirst">{desaInfo.visi}</p>
+			</div>
+			<div class="space-y-3">
+				<h2 class="text-2xl md:text-3xl font-display font-extrabold">Misi</h2>
+				<ul class="space-y-2.5 text-base text-ink-2 list-disc pl-5 m-0">
+					{desaInfo.misi.map((item) => <li>{item}</li>)}
+				</ul>
+			</div>
+		</section>
+
+		<section class="ed-ink-band p-8 md:p-10 rounded-card">
+			<h2 class="text-2xl md:text-3xl font-display font-semibold mb-6">Data ringkas wilayah</h2>
+			<div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-rule">
+				{
+					desaInfo.stats.map((stat, idx) => (
+						<div class={idx === 0 ? 'py-3 lg:pr-6' : 'py-3 lg:px-6'}>
+							<div class="text-3xl md:text-4xl font-display font-semibold ed-figure num">
+								{stat.nilai}
+							</div>
+							<div class="text-sm text-ink mt-1 ed-label">{stat.label}</div>
+							<div class="text-xs text-muted ed-label">{stat.ket}</div>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class="ed-opens">
+			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">Struktur perangkat desa</h2>
+			<div class="overflow-x-auto">
+				<table class="w-full text-left border-collapse">
+					<thead>
+						<tr class="border-b border-rule-2 text-sm text-muted">
+							<th class="py-3 pr-4 font-medium">No</th>
+							<th class="py-3 px-4 font-medium">Nama</th>
+							<th class="py-3 pl-4 font-medium">Jabatan</th>
+						</tr>
+					</thead>
+					<tbody class="divide-y divide-rule border-b border-rule">
+						{
+							desaInfo.perangkat.map((p, index) => (
+								<tr class="hover:bg-paper-2 transition-colors duration-150">
+									<td class="py-3.5 pr-4 num text-sm text-muted">{index + 1}</td>
+									<td class="py-3.5 px-4 font-medium text-ink">{p.nama}</td>
+									<td class="py-3.5 pl-4 text-ink-2">{p.jabatan}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="ed-opens">
+			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">Informasi dan layanan warga</h2>
+			<div class="divide-y divide-rule border-b border-rule">
+				{
+					desaInfo.layananFaq.map((faq, index) => (
+						<details class="group py-4" open={index === 0}>
+							<summary class="cursor-pointer list-none flex items-center justify-between gap-4 font-display font-semibold text-lg text-ink">
+								<span>{faq.tanya}</span>
+								<span class="text-sm ed-label text-accent group-open:hidden">Buka</span>
+								<span class="text-sm ed-label text-muted hidden group-open:inline">Tutup</span>
+							</summary>
+							<p class="mt-3 text-base text-ink-2 max-w-3xl">{faq.jawab}</p>
+						</details>
+					))
+				}
+			</div>
+		</section>
+	</div>
+</Layout>

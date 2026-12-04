@@ -1,0 +1,150 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PotensiCard from '../../components/PotensiCard.astro';
+import { desaInfo, potensiList } from '../../data/desa';
+
+const kategoriList = ['Semua', ...new Set(potensiList.map((item) => item.kategori))];
+---
+
+<Layout
+	title={`Potensi ${desaInfo.nama}`}
+	description={`Daftar potensi wisata, UMKM, pertanian, dan budaya di ${desaInfo.nama}.`}
+>
+	<div class="container py-10 md:py-14 space-y-10">
+		<div class="border-b border-ink pb-8">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label mb-3">
+				<ol class="flex items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true">/</li>
+					<li class="text-ink">Potensi</li>
+				</ol>
+			</nav>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">Potensi {desaInfo.nama}</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">
+				Ragam potensi unggulan masyarakat dari sektor wisata, UMKM, pertanian, hingga budaya lokal.
+			</p>
+		</div>
+
+		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-rule">
+			<div
+				role="tablist"
+				aria-label="Filter kategori potensi"
+				id="potensi-tabs"
+				class="flex flex-wrap gap-2"
+			>
+				{
+					kategoriList.map((kategori, idx) => (
+						<button
+							type="button"
+							role="tab"
+							aria-selected={idx === 0 ? 'true' : 'false'}
+							data-kategori-btn={kategori}
+							class={
+								idx === 0
+									? 'ed-btn-primary min-h-11 px-4 text-sm'
+									: 'ed-btn-secondary min-h-11 px-4 text-sm'
+							}
+						>
+							{kategori}
+						</button>
+					))
+				}
+			</div>
+
+			<div class="flex items-center gap-3 w-full lg:w-auto">
+				<label for="potensi-search" class="visually-hidden">Cari potensi</label>
+				<input
+					id="potensi-search"
+					type="search"
+					placeholder="Cari potensi atau lokasi..."
+					class="ed-input w-full lg:w-64"
+				/>
+				<span id="potensi-count" class="text-sm text-muted ed-label shrink-0">
+					{potensiList.length} potensi
+				</span>
+			</div>
+		</div>
+
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="potensi-grid">
+			{
+				potensiList.map((item, idx) => (
+					<div
+						data-potensi-item
+						data-kategori={item.kategori}
+						data-search={`${item.judul} ${item.kategori} ${item.ringkasan} ${item.lokasi}`.toLowerCase()}
+					>
+						<PotensiCard item={item} priority={idx === 0} />
+					</div>
+				))
+			}
+		</div>
+
+		<div id="potensi-empty" class="hidden ed-well p-10 text-center space-y-3">
+			<p class="text-lg font-display font-bold text-ink">Potensi tidak ditemukan.</p>
+			<p class="text-sm text-ink-2">Coba kata kunci lain atau kembalikan ke semua kategori.</p>
+			<button id="potensi-reset-all" type="button" class="ed-btn-secondary min-h-11 px-5 text-sm">
+				Reset pencarian
+			</button>
+		</div>
+	</div>
+
+	<script>
+		document.addEventListener('astro:page-load', () => {
+			const tabButtons = document.querySelectorAll<HTMLButtonElement>('#potensi-tabs [data-kategori-btn]');
+			const searchInput = document.getElementById('potensi-search') as HTMLInputElement | null;
+			const countEl = document.getElementById('potensi-count');
+			const emptyBox = document.getElementById('potensi-empty');
+			const resetBtn = document.getElementById('potensi-reset-all');
+			const items = document.querySelectorAll<HTMLElement>('[data-potensi-item]');
+
+			if (!tabButtons.length || !searchInput) return;
+
+			let activeKategori = 'Semua';
+
+			const updateGrid = () => {
+				const query = searchInput.value.trim().toLowerCase();
+				let visible = 0;
+
+				items.forEach((el) => {
+					const matchCat = activeKategori === 'Semua' || el.dataset.kategori === activeKategori;
+					const matchQuery = !query || (el.dataset.search ?? '').includes(query);
+					const show = matchCat && matchQuery;
+					el.classList.toggle('hidden', !show);
+					if (show) visible++;
+				});
+
+				if (countEl) countEl.textContent = `${visible} potensi`;
+				emptyBox?.classList.toggle('hidden', visible > 0);
+			};
+
+			tabButtons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					activeKategori = btn.dataset.kategoriBtn ?? 'Semua';
+					tabButtons.forEach((other) => {
+						const active = other === btn;
+						other.setAttribute('aria-selected', active ? 'true' : 'false');
+						other.className = active
+							? 'ed-btn-primary min-h-11 px-4 text-sm'
+							: 'ed-btn-secondary min-h-11 px-4 text-sm';
+					});
+					updateGrid();
+				});
+			});
+
+			searchInput.addEventListener('input', updateGrid);
+
+			resetBtn?.addEventListener('click', () => {
+				activeKategori = 'Semua';
+				searchInput.value = '';
+				tabButtons.forEach((btn, idx) => {
+					const active = idx === 0;
+					btn.setAttribute('aria-selected', active ? 'true' : 'false');
+					btn.className = active
+						? 'ed-btn-primary min-h-11 px-4 text-sm'
+						: 'ed-btn-secondary min-h-11 px-4 text-sm';
+				});
+				updateGrid();
+			});
+		});
+	</script>
+</Layout>

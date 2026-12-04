@@ -1,23 +1,82 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import { desaInfo } from '../data/desa';
+
+interface Props {
+	title?: string;
+	description?: string;
+}
+
+const {
+	title = `${desaInfo.nama} — Profil & Galeri Potensi`,
+	description = desaInfo.deskripsi,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="id" class="overflow-x-clip">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="description" content={description} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
+		<ClientRouter />
 	</head>
-	<body>
-		<slot />
+	<body class="min-h-screen flex flex-col overflow-x-clip">
+		<Navbar currentPath={currentPath} />
+		<main class="flex-1">
+			<slot />
+		</main>
+		<Footer />
+
+		<script>
+			const initNavAndChrome = () => {
+				const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
+				const openBtn = document.getElementById('mobile-menu-open');
+				const closeBtn = document.getElementById('mobile-menu-close');
+
+				if (dialog && openBtn && closeBtn) {
+					openBtn.addEventListener('click', () => dialog.showModal());
+					closeBtn.addEventListener('click', () => dialog.close());
+					dialog.addEventListener('click', (e) => {
+						if (e.target === dialog) dialog.close();
+					});
+					dialog.querySelectorAll('a').forEach((link) => {
+						link.addEventListener('click', () => dialog.close());
+					});
+				}
+
+				const header = document.getElementById('site-header');
+				if (header && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+					let lastY = window.scrollY;
+					const onScroll = () => {
+						const y = window.scrollY;
+						if (y > 140 && y > lastY) {
+							header.style.transform = 'translateY(-100%)';
+						} else {
+							header.style.transform = 'translateY(0)';
+						}
+						lastY = y;
+					};
+					window.addEventListener('scroll', onScroll, { passive: true });
+				}
+			};
+
+			document.addEventListener('astro:page-load', initNavAndChrome);
+		</script>
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

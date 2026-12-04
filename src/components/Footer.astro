@@ -1,0 +1,63 @@
+---
+import { desaInfo, semuaKreditFoto } from '../data/desa';
+---
+
+<footer class="bg-ink text-paper border-t-2 border-marigold mt-20">
+	<div class="container py-12 md:py-16 space-y-10">
+		<div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-paper/15">
+			<div class="md:col-span-6 space-y-3">
+				<div class="flex items-center gap-3">
+					<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
+						<img src="/logo.png" alt="Logo Desa Ngastirejo" class="h-8 w-8 object-contain" />
+					</span>
+					<h2 class="text-2xl md:text-3xl font-display font-semibold text-paper">
+						{desaInfo.nama}
+					</h2>
+				</div>
+				<p class="text-base text-paper/85 max-w-md">{desaInfo.deskripsi}</p>
+				<p class="text-sm text-paper/70 italic">
+					Balai Desa terbuka untuk warga dan pengunjung setiap hari kerja.
+				</p>
+			</div>
+
+			<div class="md:col-span-3 space-y-2 text-sm">
+				<h3 class="text-base font-display text-paper">Halaman</h3>
+				<ul class="space-y-1.5 list-none p-0 m-0 ed-label">
+					<li><a href="/" class="text-paper/85 hover:text-paper">Beranda</a></li>
+					<li><a href="/profil" class="text-paper/85 hover:text-paper">Profil desa</a></li>
+					<li><a href="/potensi" class="text-paper/85 hover:text-paper">Potensi</a></li>
+					<li><a href="/galeri" class="text-paper/85 hover:text-paper">Galeri</a></li>
+				</ul>
+			</div>
+
+			<div class="md:col-span-3 space-y-2 text-sm">
+				<h3 class="text-base font-display text-paper">Kunjungan</h3>
+				<div class="space-y-1 text-paper/80 ed-label">
+					<p>{desaInfo.alamat}</p>
+					<p>{desaInfo.jamLayanan}</p>
+					<p>{desaInfo.telepon}</p>
+					<p>
+						<a href={`mailto:${desaInfo.email}`} class="text-paper/85 hover:text-paper">{desaInfo.email}</a>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<div class="flex flex-col gap-2 text-xs text-paper/70 ed-label">
+			<p>
+				Photographs:{' '}
+				{
+					semuaKreditFoto.map((kredit, idx) => (
+						<>
+							<a href={kredit.url} target="_blank" rel="noopener noreferrer" class="text-paper/80 hover:text-paper">
+								{kredit.nama}
+							</a>
+							{idx < semuaKreditFoto.length - 1 ? ', ' : '.'}
+						</>
+					))
+				}
+			</p>
+			<p>© {new Date().getFullYear()} Pemerintah {desaInfo.nama}.</p>
+		</div>
+	</div>
+</footer>

@@ -1,0 +1,121 @@
+---
+import { desaInfo } from '../data/desa';
+
+interface Props {
+	currentPath?: string;
+}
+
+const { currentPath = '/' } = Astro.props;
+
+const navLinks = [
+	{ href: '/', label: 'Beranda' },
+	{ href: '/profil', label: 'Profil desa' },
+	{ href: '/potensi', label: 'Potensi' },
+	{ href: '/galeri', label: 'Galeri' },
+];
+
+const isActive = (href: string) => {
+	if (href === '/') return currentPath === '/';
+	return currentPath.startsWith(href);
+};
+---
+
+<header
+	id="site-header"
+	class="sticky top-0 z-[300] bg-ink text-paper border-b border-marigold/40 transition-transform duration-200 ease-out"
+>
+	<div class="border-b border-paper/15 bg-ink-2">
+		<div class="container py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-paper/80 ed-label">
+			<span>{desaInfo.alamat}</span>
+			<span>{desaInfo.jamLayanan}</span>
+		</div>
+	</div>
+
+	<div class="container py-3 flex items-center justify-between gap-4">
+		<a
+			href="/"
+			class="text-xl md:text-2xl font-display font-semibold tracking-tight text-paper no-underline flex items-center gap-2.5 hover:text-paper"
+		>
+			<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
+				<img src="/logo.png" alt="Logo Desa Ngastirejo" class="h-7 w-7 object-contain" />
+			</span>
+			<span>{desaInfo.nama}</span>
+		</a>
+
+		<nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
+			{
+				navLinks.map((item) => (
+					<a
+						href={item.href}
+						aria-current={isActive(item.href) ? 'page' : undefined}
+						class={
+							isActive(item.href)
+								? 'text-sm text-paper underline decoration-2 decoration-marigold underline-offset-4 hover:text-paper'
+								: 'text-sm text-paper/85 no-underline hover:text-paper hover:underline decoration-1 decoration-accent underline-offset-4'
+						}
+					>
+						{item.label}
+					</a>
+				))
+			}
+			<a href="/potensi" class="ed-btn-primary text-sm min-h-10 px-4">
+				Jelajahi potensi
+			</a>
+		</nav>
+
+		<button
+			id="mobile-menu-open"
+			type="button"
+			aria-label="Buka menu navigasi"
+			class="ed-btn-secondary md:hidden min-h-11 px-3 text-sm"
+		>
+			Menu
+		</button>
+	</div>
+</header>
+
+<dialog
+	id="mobile-nav-dialog"
+	aria-label="Menu navigasi"
+	class="m-0 ml-auto h-dvh max-h-dvh w-full max-w-xs bg-ink text-paper border-l border-marigold/40 p-6 backdrop:bg-ink/50"
+>
+	<div class="flex items-center justify-between pb-4 border-b border-paper/20">
+		<div class="flex items-center gap-2">
+			<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
+				<img src="/logo.png" alt="Logo Desa Ngastirejo" class="h-6 w-6 object-contain" />
+			</span>
+			<span class="font-display font-semibold text-lg text-paper">
+				{desaInfo.nama}
+			</span>
+		</div>
+		<button
+			id="mobile-menu-close"
+			type="button"
+			aria-label="Tutup menu"
+			class="ed-btn-secondary min-h-11 px-3 text-sm"
+		>
+			Tutup
+		</button>
+	</div>
+	<nav aria-label="Navigasi seluler" class="flex flex-col py-6 divide-y divide-paper/15">
+		{
+			navLinks.map((item) => (
+				<a
+					href={item.href}
+					aria-current={isActive(item.href) ? 'page' : undefined}
+					class={
+						isActive(item.href)
+							? 'py-3.5 text-base font-medium text-paper underline decoration-marigold decoration-2 underline-offset-4'
+							: 'py-3.5 text-base text-paper/85 no-underline hover:text-paper'
+					}
+				>
+					{item.label}
+				</a>
+			))
+		}
+	</nav>
+	<div class="pt-4 border-t border-paper/15 text-xs text-paper/75 space-y-1 ed-label">
+		<p>{desaInfo.alamat}</p>
+		<p>{desaInfo.jamLayanan}</p>
+	</div>
+</dialog>
