@@ -6,56 +6,6 @@ import { desaInfo, potensiList, galeriList } from '../data/desa';
 const kategoriList = ['Semua', ...new Set(potensiList.map((item) => item.kategori))];
 const galeriCuplikan = galeriList.slice(0, 4);
 
-const mapRecords = [
-	{
-		kode: '01',
-		jenis: 'Wisata',
-		waktu: '06:00–17:30',
-		judul: 'Embung Sumber Asri',
-		lokasi: 'Dusun Krajan',
-		ukuran: '4,2 ha',
-		pengelola: 'Pokdarwis',
-		href: '/potensi/embung-sumber-asri',
-		x: 28,
-		y: 44,
-	},
-	{
-		kode: '02',
-		jenis: 'UMKM',
-		waktu: '08:00–16:00',
-		judul: 'Sentra Batik Tulis',
-		lokasi: 'Dusun Melati',
-		ukuran: '18 perajin',
-		pengelola: 'Ibu Ratna',
-		href: '/potensi/sentra-batik-tulis-ngastirejo',
-		x: 68,
-		y: 26,
-	},
-	{
-		kode: '03',
-		jenis: 'Pertanian',
-		waktu: 'Panen 2x/th',
-		judul: 'Sawah Organik Barat',
-		lokasi: 'Hamparan Barat',
-		ukuran: '120 ha',
-		pengelola: 'Gapoktan',
-		href: '/potensi/kelompok-tani-beras-organik',
-		x: 52,
-		y: 70,
-	},
-	{
-		kode: '04',
-		jenis: 'Layanan',
-		waktu: '08:00–15:00',
-		judul: 'Balai Desa Ngestirejo',
-		lokasi: 'Jl. Raya No. 1',
-		ukuran: '642 ha total',
-		pengelola: 'Pemdes',
-		href: '/profil',
-		x: 42,
-		y: 28,
-	},
-];
 ---
 
 <Layout title={`${desaInfo.nama} — Profil & Galeri Potensi`}>
@@ -88,69 +38,19 @@ const mapRecords = [
 					</div>
 				</div>
 
-				<div class="lg:col-span-6 space-y-4">
-					<div class="relative min-h-[16rem] md:min-h-[19rem] border border-rule rounded-card bg-paper-2 p-4 shadow-card">
-						<div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Titik lokasi peta desa">
-							{
-								mapRecords.map((rec, idx) => (
-									<button
-										type="button"
-										data-map-pin={idx}
-										aria-pressed={idx === 0 ? 'true' : 'false'}
-										class={
-											idx === 0
-												? 'ed-btn-primary min-h-9 px-3 text-xs'
-												: 'ed-btn-secondary min-h-9 px-3 text-xs'
-										}
-									>
-										<span class="num mr-1.5">{rec.kode}</span>
-										<span>{rec.judul}</span>
-									</button>
-								))
-							}
-						</div>
-
-						<div class="ed-entry max-w-md ml-auto">
-							<div class="bg-ink text-paper px-4 py-3 flex items-center justify-between gap-3">
-								<div>
-									<span id="nb-jenis" class="text-xs text-marigold font-medium">{mapRecords[0].jenis}</span>
-									<div id="nb-waktu" class="text-2xl md:text-3xl font-display font-semibold num mt-0.5">
-										{mapRecords[0].waktu}
-									</div>
-								</div>
-								<span id="nb-kode" class="text-xs num text-paper/70">Catatan {mapRecords[0].kode} / 04</span>
-							</div>
-							<div class="ed-notebook grid grid-cols-2 divide-x divide-y divide-ink/20 text-sm">
-								<div class="p-3">
-									<div class="text-xs text-muted">Lokasi</div>
-									<div id="nb-judul" class="font-medium text-ink mt-0.5">{mapRecords[0].judul}</div>
-								</div>
-								<div class="p-3">
-									<div class="text-xs text-muted">Wilayah</div>
-									<div id="nb-lokasi" class="text-ink mt-0.5">{mapRecords[0].lokasi}</div>
-								</div>
-								<div class="p-3">
-									<div class="text-xs text-muted">Skala</div>
-									<div id="nb-ukuran" class="num text-ink mt-0.5">{mapRecords[0].ukuran}</div>
-								</div>
-								<div class="p-3">
-									<div class="text-xs text-muted">Pengelola</div>
-									<div id="nb-pengelola" class="text-ink mt-0.5">{mapRecords[0].pengelola}</div>
-								</div>
-							</div>
-							<div class="bg-paper-2 border-t border-ink/20 px-3 py-2 flex items-center justify-between gap-2">
-								<button id="nb-prev" type="button" aria-label="Lokasi sebelumnya" class="ed-btn-secondary min-h-10 px-3 text-xs">
-									Sebelumnya
-								</button>
-								<a id="nb-link" href={mapRecords[0].href} class="ed-tag no-underline">
-									Buka catatan
-								</a>
-								<button id="nb-next" type="button" aria-label="Lokasi berikutnya" class="ed-btn-secondary min-h-10 px-3 text-xs">
-									Berikutnya
-								</button>
-							</div>
-						</div>
-					</div>
+				<div class="lg:col-span-6">
+					<figure class="ed-notebook relative border border-marigold rounded-card p-4 shadow-card overflow-hidden">
+						<dotlottie-wc
+							src="/farmer-agri.lottie"
+							autoplay
+							loop
+							aria-label="Ilustrasi petani memantau layanan pertanian lewat ponsel"
+							style="width:100%;height:19rem;display:block"
+						></dotlottie-wc>
+						<figcaption class="mt-2 text-xs text-muted ed-label">
+							Petani Ngestirejo memantau jadwal tanam dan harga lewat layanan digital desa.
+						</figcaption>
+					</figure>
 				</div>
 			</div>
 		</div>
@@ -298,48 +198,8 @@ const mapRecords = [
 		</div>
 	</section>
 
-	<script define:vars={{ mapRecords }}>
+	<script>
 		const initFurrowHome = () => {
-			// Notebook interactive pins
-			let currentPin = 0;
-			const pins = document.querySelectorAll('[data-map-pin]');
-			const prevBtn = document.getElementById('nb-prev');
-			const nextBtn = document.getElementById('nb-next');
-			const elJenis = document.getElementById('nb-jenis');
-			const elWaktu = document.getElementById('nb-waktu');
-			const elKode = document.getElementById('nb-kode');
-			const elJudul = document.getElementById('nb-judul');
-			const elLokasi = document.getElementById('nb-lokasi');
-			const elUkuran = document.getElementById('nb-ukuran');
-			const elPengelola = document.getElementById('nb-pengelola');
-			const elLink = document.getElementById('nb-link');
-
-			const selectPin = (idx) => {
-				currentPin = (idx + mapRecords.length) % mapRecords.length;
-				const rec = mapRecords[currentPin];
-				pins.forEach((p, i) => {
-					const active = i === currentPin;
-					p.setAttribute('aria-pressed', active ? 'true' : 'false');
-					p.className = active
-						? 'ed-btn-primary min-h-9 px-3 text-xs'
-						: 'ed-btn-secondary min-h-9 px-3 text-xs';
-				});
-				if (elJenis) elJenis.textContent = rec.jenis;
-				if (elWaktu) elWaktu.textContent = rec.waktu;
-				if (elKode) elKode.textContent = `Catatan ${rec.kode} / 04`;
-				if (elJudul) elJudul.textContent = rec.judul;
-				if (elLokasi) elLokasi.textContent = rec.lokasi;
-				if (elUkuran) elUkuran.textContent = rec.ukuran;
-				if (elPengelola) elPengelola.textContent = rec.pengelola;
-				if (elLink instanceof HTMLAnchorElement) elLink.href = rec.href;
-			};
-
-			pins.forEach((btn, idx) => {
-				btn.addEventListener('click', () => selectPin(idx));
-			});
-			prevBtn?.addEventListener('click', () => selectPin(currentPin - 1));
-			nextBtn?.addEventListener('click', () => selectPin(currentPin + 1));
-
 			// Category tabs
 			const tabs = document.querySelectorAll('#home-potensi-tabs [data-tab]');
 			const items = document.querySelectorAll('[data-home-potensi]');
