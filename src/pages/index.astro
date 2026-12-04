@@ -59,27 +59,30 @@ const mapRecords = [
 ---
 
 <Layout title={`${desaInfo.nama} — Profil & Galeri Potensi`}>
-	<section class="relative border-b border-ink overflow-hidden bg-paper">
-		<canvas
-			id="furrow-survey-map"
-			aria-hidden="true"
-			class="absolute inset-0 w-full h-full pointer-events-none opacity-85"
-		></canvas>
+	<section class="relative border-b border-ink overflow-hidden bg-ink">
+		<img
+			src={desaInfo.heroGambar}
+			alt={desaInfo.heroAlt}
+			fetchpriority="high"
+			loading="eager"
+			class="absolute inset-0 w-full h-full object-cover opacity-55"
+		/>
+		<div class="absolute inset-0 bg-ink/45" aria-hidden="true"></div>
 
 		<div class="container relative z-10 py-10 md:py-16">
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 				<div class="lg:col-span-6 space-y-5">
-					<h1 class="text-4xl md:text-6xl font-display font-semibold text-ink">
+					<h1 class="text-4xl md:text-6xl font-display font-semibold text-paper">
 						Peta potensi dan catatan Desa Ngestirejo.
 					</h1>
-					<p class="ed-standfirst max-w-xl">
+					<p class="ed-standfirst max-w-xl text-paper/85">
 						{desaInfo.deskripsi}
 					</p>
 					<div class="flex flex-wrap gap-3 pt-1">
 						<a href="/potensi" class="ed-btn-primary">Jelajahi potensi</a>
 						<a href="/profil" class="ed-btn-secondary">Profil desa</a>
 					</div>
-					<div class="text-sm text-muted ed-label pt-1">
+					<div class="text-sm text-paper/75 ed-label pt-1">
 						<span>{desaInfo.alamat}</span>
 						<span class="block num mt-0.5">{desaInfo.jamLayanan}</span>
 					</div>
@@ -296,79 +299,7 @@ const mapRecords = [
 	</section>
 
 	<script define:vars={{ mapRecords }}>
-		const drawSurveyMap = () => {
-			const canvas = document.getElementById('furrow-survey-map');
-			if (!(canvas instanceof HTMLCanvasElement)) return;
-			const ctx = canvas.getContext('2d');
-			if (!ctx) return;
-
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			const w = canvas.clientWidth;
-			const h = canvas.clientHeight;
-			canvas.width = w * dpr;
-			canvas.height = h * dpr;
-			ctx.scale(dpr, dpr);
-			ctx.clearRect(0, 0, w, h);
-
-			const styles = getComputedStyle(document.documentElement);
-			const contour = styles.getPropertyValue('--color-contour').trim() || '#8a6a4b';
-			const water = styles.getPropertyValue('--color-water').trim() || '#58788a';
-			const hedge = styles.getPropertyValue('--color-hedge').trim() || '#4f7a53';
-			const accent = styles.getPropertyValue('--color-accent').trim() || '#ea7a2a';
-
-			// Contour lines
-			ctx.lineWidth = 1;
-			for (let i = 0; i < 14; i++) {
-				ctx.beginPath();
-				ctx.strokeStyle = contour;
-				ctx.globalAlpha = i % 4 === 0 ? 0.28 : 0.14;
-				const baseY = (h / 12) * i;
-				for (let x = 0; x <= w; x += 24) {
-					const wave = Math.sin(x * 0.004 + i * 0.65) * 28 + Math.cos(x * 0.008 - i) * 14;
-					if (x === 0) ctx.moveTo(x, baseY + wave);
-					else ctx.lineTo(x, baseY + wave);
-				}
-				ctx.stroke();
-			}
-
-			// Water stream
-			ctx.globalAlpha = 0.35;
-			ctx.strokeStyle = water;
-			ctx.lineWidth = 2.5;
-			ctx.beginPath();
-			ctx.moveTo(w * 0.45, h);
-			ctx.bezierCurveTo(w * 0.56, h * 0.72, w * 0.72, h * 0.45, w, h * 0.18);
-			ctx.stroke();
-
-			// Village boundary holding edge in tangerine
-			ctx.globalAlpha = 0.45;
-			ctx.strokeStyle = accent;
-			ctx.lineWidth = 1.75;
-			ctx.beginPath();
-			ctx.moveTo(w * 0.52, h * 0.14);
-			ctx.lineTo(w * 0.9, h * 0.22);
-			ctx.lineTo(w * 0.86, h * 0.82);
-			ctx.lineTo(w * 0.48, h * 0.76);
-			ctx.closePath();
-			ctx.stroke();
-
-			// Dashed hedge tracks
-			ctx.globalAlpha = 0.3;
-			ctx.strokeStyle = hedge;
-			ctx.setLineDash([4, 6]);
-			ctx.lineWidth = 1.25;
-			ctx.beginPath();
-			ctx.moveTo(w * 0.5, h * 0.45);
-			ctx.lineTo(w * 0.88, h * 0.52);
-			ctx.stroke();
-			ctx.setLineDash([]);
-			ctx.globalAlpha = 1;
-		};
-
 		const initFurrowHome = () => {
-			drawSurveyMap();
-			window.addEventListener('resize', drawSurveyMap, { passive: true });
-
 			// Notebook interactive pins
 			let currentPin = 0;
 			const pins = document.querySelectorAll('[data-map-pin]');
