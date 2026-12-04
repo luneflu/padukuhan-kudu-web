@@ -58,38 +58,36 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 					<article
 						data-galeri-item
 						data-kategori={foto.kategori}
-						class="group flex flex-col border-t border-rule pt-4"
+						class="group relative flex flex-col border-t border-rule pt-4 transition-colors duration-200 hover:border-accent focus-within:border-accent"
 					>
-						<figure class="ed-photo aspect-[4/3] mb-3">
+						<button
+							type="button"
+							class="absolute inset-0 z-10 cursor-pointer rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+							aria-label={`Perbesar foto: ${foto.judul}`}
+							data-open-modal
+							data-id={foto.id}
+							data-judul={foto.judul}
+							data-kategori={foto.kategori}
+							data-tanggal={foto.tanggal}
+							data-keterangan={foto.keterangan}
+							data-gambar={foto.gambar}
+							data-alt={foto.alt}
+						></button>
+						<figure class="ed-photo aspect-[4/3] mb-3 overflow-hidden">
 							<img
 								src={foto.gambar}
 								alt={foto.alt}
 								loading={idx === 0 ? 'eager' : 'lazy'}
 								fetchpriority={idx === 0 ? 'high' : undefined}
-								class="w-full h-full object-cover"
+								class="w-full h-full object-cover scale-100 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
 							/>
 						</figure>
-						<h2 class="text-xl text-ink">{foto.judul}</h2>
+						<h2 class="text-xl text-ink transition-colors duration-200 group-hover:text-accent">{foto.judul}</h2>
 						<div class="flex items-center justify-between gap-2 text-xs text-muted ed-label mt-1.5 mb-2">
 							<span class="ed-tag">{foto.kategori}</span>
 							<span>{foto.tanggal}</span>
 						</div>
 						<p class="text-sm text-ink-2 mt-1.5 line-clamp-2">{foto.keterangan}</p>
-						<div class="mt-auto pt-4">
-							<button
-								type="button"
-								class="ed-btn-secondary min-h-11 px-4 text-sm"
-								data-open-modal
-								data-judul={foto.judul}
-								data-kategori={foto.kategori}
-								data-tanggal={foto.tanggal}
-								data-keterangan={foto.keterangan}
-								data-gambar={foto.gambar}
-								data-alt={foto.alt}
-							>
-								Perbesar foto
-							</button>
-						</div>
 					</article>
 				))
 			}
@@ -101,7 +99,7 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 		aria-labelledby="modal-judul"
 		class="m-auto w-[calc(100%-2rem)] max-w-3xl bg-paper-2 text-ink border border-ink rounded-card p-6 backdrop:bg-ink/60"
 	>
-		<figure class="ed-photo aspect-[16/10] mb-4">
+		<figure class="ed-photo aspect-[16/10] mb-4 overflow-hidden" id="modal-figure">
 			<img id="modal-gambar" src="" alt="" class="w-full h-full object-cover" />
 		</figure>
 		<div class="flex items-center justify-between gap-2 text-xs text-muted ed-label mb-2">
@@ -157,7 +155,20 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 				if (countEl) countEl.textContent = `${visibleButtons.length} foto`;
 			};
 
-			const showAt = (index: number) => {
+			const modalFigure = document.getElementById('modal-figure');
+			const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+			const supportsVT = typeof (document as any).startViewTransition === 'function';
+
+			const slide = (direction: 'next' | 'prev') => {
+				if (!modalFigure || reducedMotion.matches) return;
+				modalFigure.classList.remove('galeri-slide-next', 'galeri-slide-prev');
+				void modalFigure.offsetWidth;
+				modalFigure.classList.add(
+					direction === 'next' ? 'galeri-slide-next' : 'galeri-slide-prev'
+				);
+			};
+
+			const showAt = (index: number, direction?: 'next' | 'prev') => {
 				if (!visibleButtons.length) return;
 				currentIndex = (index + visibleButtons.length) % visibleButtons.length;
 				const btn = visibleButtons[currentIndex];
@@ -168,6 +179,7 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 				if (modalJudul) modalJudul.textContent = btn.dataset.judul ?? '';
 				if (modalKeterangan) modalKeterangan.textContent = btn.dataset.keterangan ?? '';
 				if (modalCounter) modalCounter.textContent = `${currentIndex + 1} / ${visibleButtons.length}`;
+				if (direction) slide(direction);
 			};
 
 			refreshVisibleButtons();
@@ -196,13 +208,30 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 				btn?.addEventListener('click', () => {
 					refreshVisibleButtons();
 					const idx = visibleButtons.indexOf(btn);
-					showAt(idx >= 0 ? idx : 0);
-					modal.showModal();
+					const sourceImg = item.querySelector('figure img') as HTMLImageElement | null;
+
+					const open = () => {
+						showAt(idx >= 0 ? idx : 0);
+						modal.showModal();
+					};
+
+					if (!sourceImg || reducedMotion.matches || !supportsVT) {
+						open();
+						return;
+					}
+
+					sourceImg.style.viewTransitionName = 'galeri-photo';
+					modalGambar.style.viewTransitionName = 'galeri-photo';
+					const transition = (document as any).startViewTransition(open);
+					transition.finished.finally(() => {
+						sourceImg.style.viewTransitionName = '';
+						modalGambar.style.viewTransitionName = '';
+					});
 				});
 			});
 
-			prevBtn?.addEventListener('click', () => showAt(currentIndex - 1));
-			nextBtn?.addEventListener('click', () => showAt(currentIndex + 1));
+			prevBtn?.addEventListener('click', () => showAt(currentIndex - 1, 'prev'));
+			nextBtn?.addEventListener('click', () => showAt(currentIndex + 1, 'next'));
 			closeBtn?.addEventListener('click', () => modal.close());
 
 			modal.addEventListener('click', (e) => {
@@ -212,12 +241,57 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 			modal.addEventListener('keydown', (event) => {
 				if (event.key === 'ArrowLeft') {
 					event.preventDefault();
-					showAt(currentIndex - 1);
+					showAt(currentIndex - 1, 'prev');
 				} else if (event.key === 'ArrowRight') {
 					event.preventDefault();
-					showAt(currentIndex + 1);
+					showAt(currentIndex + 1, 'next');
 				}
 			});
 		});
 	</script>
+
+	<style is:global>
+		@keyframes galeri-slide-from-right {
+			from {
+				opacity: 0;
+				transform: translateX(2.5rem);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		@keyframes galeri-slide-from-left {
+			from {
+				opacity: 0;
+				transform: translateX(-2.5rem);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		.galeri-slide-next {
+			animation: galeri-slide-from-right var(--dur-long) var(--ease-out);
+		}
+
+		.galeri-slide-prev {
+			animation: galeri-slide-from-left var(--dur-long) var(--ease-out);
+		}
+
+		::view-transition-old(galeri-photo),
+		::view-transition-new(galeri-photo) {
+			animation-duration: var(--dur-long);
+			animation-timing-function: var(--ease-out);
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			.galeri-slide-next,
+			.galeri-slide-prev {
+				animation: none;
+			}
+		}
+	</style>
 </Layout>
