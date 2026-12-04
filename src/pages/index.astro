@@ -186,6 +186,15 @@ const galeriCuplikan = galeriList.slice(0, 4);
 
 	<script>
 		const initFurrowHome = () => {
+			// Re-render the Lottie on resize so the animation fills its box
+			const player = document.querySelector('dotlottie-wc');
+			if (player && 'ResizeObserver' in window) {
+				const resize = () => {
+					if (typeof (player as any).resize === 'function') (player as any).resize();
+				};
+				new ResizeObserver(resize).observe(player);
+			}
+
 			// Category tabs
 			const tabs = document.querySelectorAll('#home-potensi-tabs [data-tab]');
 			const items = document.querySelectorAll('[data-home-potensi]');

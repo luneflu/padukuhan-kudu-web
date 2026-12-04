@@ -1,9 +1,3 @@
-/* Hallmark · shape: Bento Grid (draw 7f2eef) · genre: modern-minimal · theme: Furrow (by request) · redesign: full
- * hero: Map Hero · nav: banner over a retracting bar · footer: letter close · imagery: photographs · signature: interactive survey map canvas with pinned village landmarks and notebook card
- * axes: light/grotesk-sans/warm · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, ensure survey map canvas has non-JS fallback and crisp contrast */
-/* Hallmark · dropped https://astro.build, https://astro.build/blog/astro-7/, https://astro.build/chat, https://docs.astro.build · unused Astro starter Welcome.astro removed */
-/* Hallmark · dropped faq-desa, galeri-kategori, potensi-kategori · replaced radio inputs with native <details> accordion and ARIA tablist buttons */
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
