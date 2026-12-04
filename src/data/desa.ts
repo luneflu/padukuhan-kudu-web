@@ -32,17 +32,17 @@ export interface KutipanItem {
 }
 
 export const desaInfo = {
-	nama: 'Desa Ngastirejo',
+	nama: 'Desa Ngestirejo',
 	tagline: 'Asri, Mandiri, Berbudaya',
 	deskripsi:
 		'Desa agraris dan ekowisata di kaki perbukitan yang memadukan pertanian organik, kerajinan batik tulis, serta tradisi warga.',
-	alamat: 'Jl. Raya Ngastirejo No. 1, Kec. Ngastirejo',
+	alamat: 'Jl. Raya Ngestirejo No. 1, Kec. Ngestirejo',
 	email: 'pemdes@ngastirejo.desa.id',
 	telepon: '(0274) 555-0192',
 	jamLayanan: 'Senin sampai Jumat, 08.00–15.00 WIB',
 	heroGambar:
 		'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/PalouseFromSteptoeButteMay2023-2.jpg/1280px-PalouseFromSteptoeButteMay2023-2.jpg',
-	heroAlt: 'Perbukitan hijau dan lahan pertanian Desa Ngastirejo di cahaya pagi',
+	heroAlt: 'Perbukitan hijau dan lahan pertanian Desa Ngestirejo di cahaya pagi',
 	heroKreditNama: 'Caleb Riston (CC BY 4.0)',
 	heroKreditUrl: 'https://commons.wikimedia.org/wiki/File:PalouseFromSteptoeButteMay2023-2.jpg',
 	stats: [
@@ -52,8 +52,8 @@ export const desaInfo = {
 		{ label: 'Unit usaha warga', nilai: '48', target: 48, ket: 'UMKM binaan' },
 	],
 	sejarah:
-		'Desa Ngastirejo tumbuh dari permukiman agraris di kaki perbukitan yang subur. Seiring waktu, warga mengembangkan sektor pertanian terpadu, kerajinan rakyat, serta ekowisata berbasis komunitas untuk memperkuat ekonomi desa secara berkelanjutan.',
-	visi: 'Terwujudnya Desa Ngastirejo yang mandiri, sejahtera, lestari, dan berbudaya melalui pemberdayaan potensi lokal.',
+		'Desa Ngestirejo tumbuh dari permukiman agraris di kaki perbukitan yang subur. Seiring waktu, warga mengembangkan sektor pertanian terpadu, kerajinan rakyat, serta ekowisata berbasis komunitas untuk memperkuat ekonomi desa secara berkelanjutan.',
+	visi: 'Terwujudnya Desa Ngestirejo yang mandiri, sejahtera, lestari, dan berbudaya melalui pemberdayaan potensi lokal.',
 	misi: [
 		'Meningkatkan kualitas pelayanan publik desa yang transparan dan cepat.',
 		'Mengembangkan potensi pertanian berkelanjutan dan ketahanan pangan.',
@@ -64,12 +64,12 @@ export const desaInfo = {
 		{
 			teks: 'Setiap helai kain batik kami celupkan dengan warna daun jati dan akar mengkudu dari kebun sendiri, bukan pewarna pabrik.',
 			penulis: 'Ibu Ratna',
-			peran: 'Perajin Sentra Batik Tulis Ngastirejo',
+			peran: 'Perajin Sentra Batik Tulis Ngestirejo',
 		},
 		{
 			teks: 'Air embung yang dulu hanya mengairi sawah saat kemarau, kini menghidupkan warung warga dan ruang belajar alam anak-anak.',
 			penulis: 'H. Sutrisno',
-			peran: 'Kepala Desa Ngastirejo',
+			peran: 'Kepala Desa Ngestirejo',
 		},
 	] as KutipanItem[],
 	timeline: [
@@ -133,10 +133,10 @@ export const potensiList: PotensiItem[] = [
 		ringkasan:
 			'Destinasi wisata air dan ruang terbuka hijau dengan panorama perbukitan serta area kuliner warga.',
 		deskripsi: [
-			'Embung Sumber Asri awalnya dibangun sebagai tampungan air irigasi pertanian, kini berkembang menjadi destinasi wisata keluarga unggulan di Desa Ngastirejo.',
+			'Embung Sumber Asri awalnya dibangun sebagai tampungan air irigasi pertanian, kini berkembang menjadi destinasi wisata keluarga unggulan di Desa Ngestirejo.',
 			'Pengunjung dapat menikmati jalur pejalan kaki tepi air, perahu wisata, gazebo santai, serta jajanan tradisional yang dikelola langsung oleh kelompok sadar wisata (Pokdarwis).',
 		],
-		lokasi: 'Dusun Krajan, Desa Ngastirejo',
+		lokasi: 'Dusun Krajan, Desa Ngestirejo',
 		kontak: 'Pokdarwis Sumber Asri (0812-3456-7890)',
 		gambar:
 			'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Herbert_Lake_beim_Icefields_Parkway.jpg/1280px-Herbert_Lake_beim_Icefields_Parkway.jpg',
@@ -146,13 +146,13 @@ export const potensiList: PotensiItem[] = [
 	},
 	{
 		slug: 'sentra-batik-tulis-ngastirejo',
-		judul: 'Sentra Batik Tulis Ngastirejo',
+		judul: 'Sentra Batik Tulis Ngestirejo',
 		kategori: 'UMKM',
 		unggulan: true,
 		ringkasan:
 			'Kerajinan tenun dan batik tulis motif flora lokal dengan pewarnaan alami ramah lingkungan.',
 		deskripsi: [
-			'Dikerjakan oleh perajin ibu-ibu PKK dan generasi muda desa, Batik Tulis Ngastirejo mengangkat motif daun jati, padi, dan aliran sungai.',
+			'Dikerjakan oleh perajin ibu-ibu PKK dan generasi muda desa, Batik Tulis Ngestirejo mengangkat motif daun jati, padi, dan aliran sungai.',
 			'Selain penjualan kain siap pakai, sentra ini membuka paket edukasi membatik bagi pelajar maupun wisatawan.',
 		],
 		lokasi: 'Dusun Melati RT 03/RW 02',
@@ -174,7 +174,7 @@ export const potensiList: PotensiItem[] = [
 			'Lahan persawahan seluas lebih dari 120 hektare dikelola oleh gabungan kelompok tani (Gapoktan) dengan pupuk kompos mandiri.',
 			'Hasil panen dikemas secara higienis oleh BUMDes untuk dipasarkan ke tingkat regional.',
 		],
-		lokasi: 'Hamparan Sawah Barat, Desa Ngastirejo',
+		lokasi: 'Hamparan Sawah Barat, Desa Ngestirejo',
 		kontak: 'Gapoktan Makmur (0857-1122-3344)',
 		gambar:
 			'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Children_playing_in_the_rice_mill_%28edited%29.jpg/1280px-Children_playing_in_the_rice_mill_%28edited%29.jpg',
@@ -194,7 +194,7 @@ export const potensiList: PotensiItem[] = [
 			'Kopi ditanam di lahan perbukitan pada ketinggian 600 mdpl oleh petani kebun rakyat.',
 			'Tersedia dalam kemasan bubuk maupun biji sangrai dengan karakter rasa cokelat dan karamel yang kuat.',
 		],
-		lokasi: 'Dusun Puncak, Desa Ngastirejo',
+		lokasi: 'Dusun Puncak, Desa Ngestirejo',
 		kontak: 'UMKM Kopi Lereng (0821-4455-6677)',
 		gambar:
 			'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Cooling_time_for_coffee.jpg/1280px-Cooling_time_for_coffee.jpg',
@@ -213,8 +213,8 @@ export const potensiList: PotensiItem[] = [
 			'Diselenggarakan setiap bulan Suro sebagai wujud rasa syukur masyarakat atas kesuburan tanah dan kerukunan warga.',
 			'Acara diisi dengan kirab gunungan hasil tani, pentas karawitan, serta wayang kulit semalam suntuk.',
 		],
-		lokasi: 'Lapangan Balai Desa Ngastirejo',
-		kontak: 'Karang Taruna Ngastirejo (0819-2233-4455)',
+		lokasi: 'Lapangan Balai Desa Ngestirejo',
+		kontak: 'Karang Taruna Ngestirejo (0819-2233-4455)',
 		gambar:
 			'https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/20171115_Noodle_Village_Phonsavan_2599_DxO.jpg/1280px-20171115_Noodle_Village_Phonsavan_2599_DxO.jpg',
 		alt: 'Hasil olahan pangan warga dijemur berjajar di rak bambu saat persiapan tradisi desa',
@@ -233,7 +233,7 @@ export const potensiList: PotensiItem[] = [
 			'Menawarkan wisata edukasi pertanian buah tropis seperti alpukat aligator dan miki.',
 			'Pengunjung dapat belajar teknik sambung pucuk sekaligus membeli bibit bersertifikat.',
 		],
-		lokasi: 'Dusun Timur, Desa Ngastirejo',
+		lokasi: 'Dusun Timur, Desa Ngestirejo',
 		kontak: 'Kelompok Tani Buah (0856-7788-9900)',
 		gambar:
 			'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Apple_picker_Grythengen_Toten_Norway.jpg/1280px-Apple_picker_Grythengen_Toten_Norway.jpg',
