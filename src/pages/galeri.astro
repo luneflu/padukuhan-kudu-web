@@ -94,11 +94,15 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 		</div>
 	</div>
 
-	<dialog
+	<div
 		id="galeri_modal"
+		role="dialog"
+		aria-modal="true"
 		aria-labelledby="modal-judul"
-		class="m-auto w-[calc(100%-2rem)] max-w-3xl bg-paper-2 text-ink border border-ink rounded-card p-6 backdrop:bg-ink/60"
+		class="fixed inset-0 z-[400] hidden items-center justify-center p-4 [&:not(.hidden)]:flex"
 	>
+		<div id="galeri-backdrop" class="absolute inset-0 bg-ink/60"></div>
+		<div class="relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-paper-2 text-ink border border-ink rounded-card p-6">
 		<figure class="ed-photo aspect-[16/10] mb-4 overflow-hidden" id="modal-figure">
 			<img id="modal-gambar" src="" alt="" class="w-full h-full object-cover" />
 		</figure>
@@ -123,15 +127,17 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 			<button id="modal-close" type="button" class="ed-btn-primary min-h-11 px-5 text-sm">
 				Tutup
 			</button>
+			</div>
 		</div>
-	</dialog>
+	</div>
 
 	<script>
 		document.addEventListener('astro:page-load', () => {
 			const tabs = document.querySelectorAll<HTMLButtonElement>('#galeri-tabs [data-galeri-tab]');
 			const countEl = document.getElementById('galeri-count');
 			const items = Array.from(document.querySelectorAll<HTMLElement>('[data-galeri-item]'));
-			const modal = document.getElementById('galeri_modal') as HTMLDialogElement | null;
+			const modal = document.getElementById('galeri_modal') as HTMLElement | null;
+			const backdrop = document.getElementById('galeri-backdrop');
 			const modalGambar = document.getElementById('modal-gambar') as HTMLImageElement | null;
 			const modalKategori = document.getElementById('modal-kategori');
 			const modalTanggal = document.getElementById('modal-tanggal');
@@ -205,14 +211,14 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 
 			items.forEach((item) => {
 				const btn = item.querySelector<HTMLButtonElement>('[data-open-modal]');
-				btn?.addEventListener('click', () => {
+				btn?.addEventListener('click', async () => {
 					refreshVisibleButtons();
 					const idx = visibleButtons.indexOf(btn);
 					const sourceImg = item.querySelector('figure img') as HTMLImageElement | null;
 
 					const open = () => {
 						showAt(idx >= 0 ? idx : 0);
-						modal.showModal();
+						openModal();
 					};
 
 					if (!sourceImg || reducedMotion.matches || !supportsVT) {
@@ -220,9 +226,22 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 						return;
 					}
 
+					// The modal image must be decoded, or the new snapshot has nothing to morph to
+					const src = btn.dataset.gambar ?? '';
+					await new Promise<void>((resolve) => {
+						const preload = new Image();
+						preload.src = src;
+						if (preload.complete) return resolve();
+						preload.onload = () => resolve();
+						preload.onerror = () => resolve();
+					});
+
 					sourceImg.style.viewTransitionName = 'galeri-photo';
 					modalGambar.style.viewTransitionName = 'galeri-photo';
-					const transition = (document as any).startViewTransition(open);
+					const transition = (document as any).startViewTransition(async () => {
+						open();
+						await modalGambar.decode().catch(() => {});
+					});
 					transition.finished.finally(() => {
 						sourceImg.style.viewTransitionName = '';
 						modalGambar.style.viewTransitionName = '';
@@ -230,12 +249,23 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 				});
 			});
 
+			const openModal = () => {
+				modal.classList.remove('hidden');
+				document.body.style.overflow = 'hidden';
+				closeBtn?.focus();
+			};
+			const closeModal = () => {
+				modal.classList.add('hidden');
+				document.body.style.overflow = '';
+			};
+
 			prevBtn?.addEventListener('click', () => showAt(currentIndex - 1, 'prev'));
 			nextBtn?.addEventListener('click', () => showAt(currentIndex + 1, 'next'));
-			closeBtn?.addEventListener('click', () => modal.close());
+			closeBtn?.addEventListener('click', closeModal);
+			backdrop?.addEventListener('click', closeModal);
 
-			modal.addEventListener('click', (e) => {
-				if (e.target === modal) modal.close();
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
 			});
 
 			modal.addEventListener('keydown', (event) => {
