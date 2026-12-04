@@ -146,9 +146,32 @@ const isActive = (href: string) => {
 		animation: nav-backdrop-in var(--dur-short) var(--ease-out);
 	}
 
+	@keyframes nav-slide-out {
+		to {
+			opacity: 0.4;
+			transform: translateX(100%);
+		}
+	}
+
+	@keyframes nav-backdrop-out {
+		to {
+			opacity: 0;
+		}
+	}
+
+	#mobile-nav-dialog[open].nav-closing {
+		animation: nav-slide-out 220ms var(--ease-out) forwards;
+	}
+
+	#mobile-nav-dialog[open].nav-closing::backdrop {
+		animation: nav-backdrop-out 220ms var(--ease-out) forwards;
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		#mobile-nav-dialog[open],
-		#mobile-nav-dialog[open]::backdrop {
+		#mobile-nav-dialog[open]::backdrop,
+		#mobile-nav-dialog[open].nav-closing,
+		#mobile-nav-dialog[open].nav-closing::backdrop {
 			animation: none;
 		}
 	}

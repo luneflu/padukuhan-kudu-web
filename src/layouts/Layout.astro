@@ -54,13 +54,33 @@ const currentPath = Astro.url.pathname;
 				const closeBtn = document.getElementById('mobile-menu-close');
 
 				if (dialog && openBtn && closeBtn) {
+					let closing = false;
+					const closeNav = () => {
+						if (closing || !dialog.open) return;
+						if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+							dialog.close();
+							return;
+						}
+						closing = true;
+						dialog.classList.add('nav-closing');
+						window.setTimeout(() => {
+							dialog.classList.remove('nav-closing');
+							dialog.close();
+							closing = false;
+						}, 220);
+					};
+
 					openBtn.addEventListener('click', () => dialog.showModal());
-					closeBtn.addEventListener('click', () => dialog.close());
+					closeBtn.addEventListener('click', closeNav);
 					dialog.addEventListener('click', (e) => {
-						if (e.target === dialog) dialog.close();
+						if (e.target === dialog) closeNav();
+					});
+					dialog.addEventListener('cancel', (e) => {
+						e.preventDefault();
+						closeNav();
 					});
 					dialog.querySelectorAll('a').forEach((link) => {
-						link.addEventListener('click', () => dialog.close());
+						link.addEventListener('click', closeNav);
 					});
 				}
 
