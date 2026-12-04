@@ -186,13 +186,24 @@ const galeriCuplikan = galeriList.slice(0, 4);
 
 	<script>
 		const initFurrowHome = () => {
-			// Re-render the Lottie on resize so the animation fills its box
-			const player = document.querySelector('dotlottie-wc');
+			// Rebuild the Lottie on size change: the canvas keeps its old bitmap otherwise
+			let player = document.querySelector('dotlottie-wc');
 			if (player && 'ResizeObserver' in window) {
-				const resize = () => {
-					if (typeof (player as any).resize === 'function') (player as any).resize();
+				let last = { w: player.clientWidth, h: player.clientHeight };
+				let timer: number | undefined;
+				const rebuild = () => {
+					if (!player) return;
+					const next = player.cloneNode(false) as HTMLElement;
+					player.replaceWith(next);
+					player = next;
 				};
-				new ResizeObserver(resize).observe(player);
+				new ResizeObserver((entries) => {
+					const box = entries[0].contentRect;
+					if (Math.abs(box.width - last.w) < 2 && Math.abs(box.height - last.h) < 2) return;
+					last = { w: box.width, h: box.height };
+					window.clearTimeout(timer);
+					timer = window.setTimeout(rebuild, 180);
+				}).observe(player);
 			}
 
 			// Category tabs
