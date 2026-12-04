@@ -119,3 +119,37 @@ const isActive = (href: string) => {
 		<p>{desaInfo.jamLayanan}</p>
 	</div>
 </dialog>
+
+<style>
+	@keyframes nav-slide-in {
+		from {
+			opacity: 0.4;
+			transform: translateX(100%);
+		}
+		to {
+			opacity: 1;
+			transform: translateX(0);
+		}
+	}
+
+	@keyframes nav-backdrop-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	#mobile-nav-dialog[open] {
+		animation: nav-slide-in var(--dur-long) var(--ease-out);
+	}
+
+	#mobile-nav-dialog[open]::backdrop {
+		animation: nav-backdrop-in var(--dur-short) var(--ease-out);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		#mobile-nav-dialog[open],
+		#mobile-nav-dialog[open]::backdrop {
+			animation: none;
+		}
+	}
+</style>

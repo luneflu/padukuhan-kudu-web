@@ -102,7 +102,10 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 		class="fixed inset-0 z-[400] hidden items-center justify-center p-4 [&:not(.hidden)]:flex"
 	>
 		<div id="galeri-backdrop" class="absolute inset-0 bg-ink/60"></div>
-		<div class="relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-paper-2 text-ink border border-ink rounded-card p-6">
+		<div
+			id="galeri-panel"
+			class="relative w-full max-w-3xl max-h-[92dvh] overflow-y-auto bg-paper-2 text-ink border border-ink rounded-card p-6"
+		>
 		<figure class="ed-photo aspect-[16/10] mb-4 overflow-hidden" id="modal-figure">
 			<img id="modal-gambar" src="" alt="" class="w-full h-full object-cover" />
 		</figure>
@@ -138,6 +141,7 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 			const items = Array.from(document.querySelectorAll<HTMLElement>('[data-galeri-item]'));
 			const modal = document.getElementById('galeri_modal') as HTMLElement | null;
 			const backdrop = document.getElementById('galeri-backdrop');
+			const panel = document.getElementById('galeri-panel');
 			const modalGambar = document.getElementById('modal-gambar') as HTMLImageElement | null;
 			const modalKategori = document.getElementById('modal-kategori');
 			const modalTanggal = document.getElementById('modal-tanggal');
@@ -250,13 +254,18 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 			});
 
 			const openModal = () => {
-				modal.classList.remove('hidden');
+				modal.classList.remove('hidden', 'galeri-closing');
 				document.body.style.overflow = 'hidden';
 				closeBtn?.focus();
 			};
 			const closeModal = () => {
-				modal.classList.add('hidden');
+				if (modal.classList.contains('hidden') || modal.classList.contains('galeri-closing')) return;
+				modal.classList.add('galeri-closing');
 				document.body.style.overflow = '';
+				window.setTimeout(() => {
+					modal.classList.add('hidden');
+					modal.classList.remove('galeri-closing');
+				}, 180);
 			};
 
 			prevBtn?.addEventListener('click', () => showAt(currentIndex - 1, 'prev'));
@@ -317,9 +326,53 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 			animation-timing-function: var(--ease-out);
 		}
 
+		@keyframes galeri-backdrop-in {
+			from {
+				opacity: 0;
+			}
+		}
+
+		@keyframes galeri-panel-in {
+			from {
+				opacity: 0;
+				transform: translateY(1.25rem) scale(0.985);
+			}
+		}
+
+		@keyframes galeri-backdrop-out {
+			to {
+				opacity: 0;
+			}
+		}
+
+		@keyframes galeri-panel-out {
+			to {
+				opacity: 0;
+				transform: translateY(0.75rem) scale(0.99);
+			}
+		}
+
+		#galeri_modal:not(.hidden) #galeri-backdrop {
+			animation: galeri-backdrop-in var(--dur-short) var(--ease-out);
+		}
+
+		#galeri_modal:not(.hidden) #galeri-panel {
+			animation: galeri-panel-in var(--dur-long) var(--ease-out);
+		}
+
+		#galeri_modal.galeri-closing #galeri-backdrop {
+			animation: galeri-backdrop-out 180ms var(--ease-out) forwards;
+		}
+
+		#galeri_modal.galeri-closing #galeri-panel {
+			animation: galeri-panel-out 180ms var(--ease-out) forwards;
+		}
+
 		@media (prefers-reduced-motion: reduce) {
 			.galeri-slide-next,
-			.galeri-slide-prev {
+			.galeri-slide-prev,
+			#galeri_modal #galeri-backdrop,
+			#galeri_modal #galeri-panel {
 				animation: none;
 			}
 		}
