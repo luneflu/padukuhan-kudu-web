@@ -88,21 +88,6 @@ const currentPath = Astro.url.pathname;
 						link.addEventListener('click', closeNav);
 					});
 				}
-
-				const header = document.getElementById('site-header');
-				if (header && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-					let lastY = window.scrollY;
-					const onScroll = () => {
-						const y = window.scrollY;
-						if (y > 140 && y > lastY) {
-							header.style.transform = 'translateY(-100%)';
-						} else {
-							header.style.transform = 'translateY(0)';
-						}
-						lastY = y;
-					};
-					window.addEventListener('scroll', onScroll, { passive: true });
-				}
 			};
 
 			document.addEventListener('astro:page-load', initNavAndChrome);
