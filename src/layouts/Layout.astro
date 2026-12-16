@@ -16,6 +16,15 @@ const {
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+
+const mcpCatalog = {
+	nama: desaInfo.nama,
+	alamat: desaInfo.alamat,
+	telepon: desaInfo.telepon,
+	email: desaInfo.email,
+	jamLayanan: desaInfo.jamLayanan,
+	deskripsi: desaInfo.deskripsi,
+};
 ---
 
 <!doctype html>
@@ -52,11 +61,29 @@ const currentPath = Astro.url.pathname;
 		</main>
 		<Footer />
 
+		<script is:inline define:vars={{ mcpCatalog }}>
+			window.__DESA_INFO__ = mcpCatalog;
+		</script>
 		<script is:inline src="/webmcp.js"></script>
 		<script is:inline>
 			const initWebMCP = () => {
 				if (document.querySelector('[data-webmcp-widget]')) return;
-				window.webMCP = new WebMCP({ color: '#168D91' });
+				const mcp = new WebMCP({ color: '#168D91' });
+				window.webMCP = mcp;
+
+				mcp.registerTool(
+					'info_desa',
+					'Info kontak dan layanan Padukuhan Kudu',
+					{},
+					() => ({
+						content: [
+							{
+								type: 'text',
+								text: JSON.stringify(window.__DESA_INFO__ ?? {}, null, 2),
+							},
+						],
+					})
+				);
 			};
 			initWebMCP();
 			document.addEventListener('astro:page-load', initWebMCP);
