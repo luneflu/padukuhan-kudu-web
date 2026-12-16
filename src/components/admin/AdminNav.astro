@@ -17,18 +17,19 @@ const isActive = (href: string) =>
 ---
 
 <header class="sticky top-0 z-[300] bg-ink text-paper border-b border-marigold/40">
-	<div class="container py-3 flex items-center justify-between gap-4">
+	<div class="container py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 		<a
 			href="/admin"
-			class="text-lg md:text-xl font-display font-semibold tracking-tight text-paper no-underline flex items-center gap-2.5 hover:text-paper"
+			class="text-xl md:text-2xl font-display font-semibold tracking-tight text-paper no-underline flex items-center gap-2.5 hover:text-paper"
 		>
 			<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
-				<img src="/padukuhan-kudu.png" alt="Logo Padukuhan Kudu" class="h-6 w-6 object-contain" />
+				<img src="/padukuhan-kudu.png" alt="Logo Padukuhan Kudu" class="h-7 w-7 object-contain" />
 			</span>
-			<span>Admin {desaInfo.nama}</span>
+			<span>{desaInfo.nama}</span>
+			<span class="ed-tag-warm text-[0.7rem] hidden sm:inline-block">Admin</span>
 		</a>
 
-		<nav aria-label="Navigasi admin" class="flex items-center gap-5">
+		<nav aria-label="Navigasi admin" class="flex flex-wrap items-center gap-x-6 gap-y-2">
 			{
 				links.map((item) => (
 					<a
@@ -44,12 +45,13 @@ const isActive = (href: string) =>
 					</a>
 				))
 			}
-			<a href="/" class="text-sm text-paper/70 no-underline hover:text-paper">Situs</a>
-			<button
-				type="button"
-				data-admin-logout
-				class="ed-btn-secondary min-h-9 px-4 text-sm gap-2"
+			<a
+				href="/"
+				class="text-sm text-paper/85 no-underline hover:text-paper hover:underline decoration-1 decoration-accent underline-offset-4"
 			>
+				Situs
+			</a>
+			<button type="button" data-admin-logout class="ed-btn-secondary min-h-9 px-4 text-sm gap-2">
 				<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
 				<span>Keluar</span>
 			</button>
