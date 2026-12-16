@@ -11,7 +11,7 @@ const { item, priority = false } = Astro.props;
 
 <article class="group flex flex-col h-full border-t border-rule pt-4">
 	<a href={`/potensi/${item.slug}`} class="block no-underline">
-		<figure class="ed-photo aspect-[3/2] mb-4">
+		<figure class="ed-photo aspect-[4/3] mb-3 overflow-hidden">
 			<img
 				src={item.gambar}
 				alt={item.alt}
@@ -25,10 +25,10 @@ const { item, priority = false } = Astro.props;
 			<span class="ed-tag">{item.kategori}</span>
 			{item.unggulan && <span class="ed-tag-warm">Unggulan</span>}
 		</div>
-		<h3 class="text-xl md:text-2xl text-ink group-hover:text-accent transition-colors duration-200">
+		<h3 class="text-xl text-ink group-hover:text-accent transition-colors duration-200">
 			{item.judul}
 		</h3>
-		<p class="text-sm md:text-base text-muted mt-2 line-clamp-3">{item.ringkasan}</p>
+		<p class="text-sm text-muted mt-1.5 line-clamp-3">{item.ringkasan}</p>
 		<span class="inline-block mt-3 text-sm ed-label text-ink underline decoration-rule-2 group-hover:decoration-accent underline-offset-4">
 			Baca selengkapnya
 		</span>
