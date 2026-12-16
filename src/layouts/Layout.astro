@@ -52,5 +52,14 @@ const currentPath = Astro.url.pathname;
 		</main>
 		<Footer />
 
+		<script is:inline src="/webmcp.js"></script>
+		<script is:inline>
+			const initWebMCP = () => {
+				if (document.querySelector('[data-webmcp-widget]')) return;
+				window.webMCP = new WebMCP({ color: '#168D91' });
+			};
+			initWebMCP();
+			document.addEventListener('astro:page-load', initWebMCP);
+		</script>
 	</body>
 </html>
