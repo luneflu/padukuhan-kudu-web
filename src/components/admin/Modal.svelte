@@ -27,7 +27,7 @@
 		event.preventDefault();
 		open = false;
 	}}
-	class="m-auto w-[min(36rem,calc(100vw-2rem))] bg-transparent p-0 backdrop:bg-ink/50"
+	class="m-auto w-[min(36rem,calc(100vw-2rem))] max-h-none overflow-visible bg-transparent p-0 backdrop:bg-ink/50"
 >
 	<div class="ed-well bg-paper-2 p-6 space-y-5">
 		<h3 class="text-lg font-display font-semibold text-ink">{title}</h3>
