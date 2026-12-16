@@ -1,29 +1,61 @@
 package main
 
 import (
+	"context"
 	"embed"
 	"encoding/json"
+	"flag"
 	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"path"
 	"strings"
+
+	"padukuhan-kudu-web/internal/auth"
+	"padukuhan-kudu-web/internal/db"
+	"padukuhan-kudu-web/internal/user"
 )
 
 //go:embed all:dist
 var buildFS embed.FS
 
 func main() {
+	migrate := flag.Bool("migrate", false, "run database migrations")
+	seed := flag.Bool("seed", false, "seed hardcoded users (skips existing emails)")
+	flag.Parse()
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "20130"
 	}
 
+	database, err := db.Open(os.Getenv("DATABASE_URL"))
+	if err != nil {
+		log.Fatalf("Database: %v", err)
+	}
+	defer database.Close()
+	log.Printf("database: %s", database.Dialect)
+
+	if *migrate {
+		if err := database.Migrate(); err != nil {
+			log.Fatalf("Migrate: %v", err)
+		}
+		log.Println("migrations applied")
+	}
+	if *seed {
+		if err := database.UserSeeder(context.Background()); err != nil {
+			log.Fatalf("Seed: %v", err)
+		}
+	}
+
 	distFS, err := fs.Sub(buildFS, "dist")
 	if err != nil {
-		log.Fatalf("Failed to load embedded frontend: %v", err)
+		log.Fatalf("Embedded frontend: %v", err)
 	}
+
+	userRepo := user.NewRepo(database.DB)
+	sessions := auth.NewManager(os.Getenv("SESSION_SECRET"), os.Getenv("SESSION_SECURE") == "true")
 
 	mux := http.NewServeMux()
 
@@ -31,6 +63,9 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"message": "Hello World"})
 	})
+
+	auth.NewHandler(sessions, userRepo).Register(mux)
+	user.NewHandler(userRepo).Register(mux, sessions.Require)
 
 	mux.Handle("/", staticHandler(distFS))
 

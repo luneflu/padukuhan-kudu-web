@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+import AdminNav from '../components/admin/AdminNav.astro';
+import { desaInfo } from '../data/desa';
+
+interface Props {
+	title?: string;
+	description?: string;
+	/** Set false on the login page (no nav). */
+	nav?: boolean;
+}
+
+const {
+	title = `Admin — ${desaInfo.nama}`,
+	description = 'Panel admin Padukuhan Kudu.',
+	nav = true,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="id" class="overflow-x-clip">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="robots" content="noindex, nofollow" />
+		<meta name="description" content={description} />
+		<link
+			rel="stylesheet"
+			href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+			referrerpolicy="no-referrer"
+		/>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
+	</head>
+	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
+		{nav && <AdminNav currentPath={currentPath} />}
+		<main class="flex-1">
+			<slot />
+		</main>
+		<footer class="border-t border-rule mt-16">
+			<div class="container py-6 text-xs text-muted ed-label flex flex-wrap items-center justify-between gap-2">
+				<p>© {new Date().getFullYear()} Pemerintah {desaInfo.nama}</p>
+				<p>Panel admin</p>
+			</div>
+		</footer>
+
+		<script>
+			document.addEventListener('astro:page-load', () => {
+				document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
+					btn.addEventListener('click', async () => {
+						await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+						window.location.href = '/admin/login';
+					});
+				});
+			});
+		</script>
+	</body>
+</html>

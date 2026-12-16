@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import Dashboard from '../../components/admin/Dashboard.svelte';
+---
+
+<AdminLayout title="Ringkasan — Admin Padukuhan Kudu">
+	<div class="container py-10 md:py-14 space-y-10">
+		<PageHeader title="Ringkasan" description="Panel admin Padukuhan Kudu." />
+		<Dashboard client:load />
+	</div>
+</AdminLayout>

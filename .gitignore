@@ -27,3 +27,6 @@ pnpm-debug.log*
 # Go build output
 /padukuhan-kudu-web
 padukuhan-kudu-web-*
+
+# Local db
+/data/

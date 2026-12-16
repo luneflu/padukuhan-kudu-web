@@ -1,0 +1,19 @@
+<script lang="ts">
+	let loading = $state(false);
+
+	async function logout() {
+		loading = true;
+		await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+		window.location.href = '/admin/login';
+	}
+</script>
+
+<button
+	type="button"
+	class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+	onclick={logout}
+	disabled={loading}
+>
+	<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+	<span>{loading ? 'Keluar…' : 'Keluar'}</span>
+</button>

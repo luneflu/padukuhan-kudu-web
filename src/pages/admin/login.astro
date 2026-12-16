@@ -1,0 +1,26 @@
+---
+import LoginLayout from '../../layouts/LoginLayout.astro';
+import LoginForm from '../../components/admin/LoginForm.svelte';
+import { desaInfo } from '../../data/desa';
+---
+
+<LoginLayout>
+	<main class="min-h-screen flex items-center justify-center px-6 py-12">
+		<div class="w-full max-w-md space-y-6">
+			<div class="border-b border-ink pb-5 space-y-2">
+				<a href="/" class="inline-flex items-center gap-2.5 no-underline">
+					<span class="bg-ink rounded-pill p-1 inline-flex items-center justify-center shrink-0">
+						<img src="/padukuhan-kudu.png" alt="Logo Padukuhan Kudu" class="h-6 w-6 object-contain" />
+					</span>
+					<span class="text-lg font-display font-semibold text-ink">{desaInfo.nama}</span>
+				</a>
+				<h1 class="text-2xl md:text-3xl font-display font-semibold text-ink">Masuk panel admin</h1>
+				<p class="text-sm text-muted">Gunakan akun yang terdaftar untuk mengelola konten.</p>
+			</div>
+			<div class="ed-well p-6">
+				<LoginForm client:load />
+			</div>
+			<p class="text-xs text-muted ed-label"><a href="/">← Kembali ke situs</a></p>
+		</div>
+	</main>
+</LoginLayout>

@@ -7,6 +7,16 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
 	vite: {
 		plugins: [tailwindcss()],
+		server: {
+			proxy: {
+				'/api': 'http://localhost:20130',
+			},
+		},
+		preview: {
+			proxy: {
+				'/api': 'http://localhost:20130',
+			},
+		},
 	},
 	integrations: [svelte()],
 });

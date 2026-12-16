@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import UsersTable from '../../components/admin/UsersTable.svelte';
+---
+
+<AdminLayout title="Pengguna — Admin Padukuhan Kudu">
+	<div class="container py-10 md:py-14 space-y-10">
+		<PageHeader title="Pengguna" description="Kelola akun yang dapat mengakses panel admin." />
+		<UsersTable client:load />
+	</div>
+</AdminLayout>
