@@ -52,45 +52,5 @@ const currentPath = Astro.url.pathname;
 		</main>
 		<Footer />
 
-		<script>
-			const initNavAndChrome = () => {
-				const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
-				const openBtn = document.getElementById('mobile-menu-open');
-				const closeBtn = document.getElementById('mobile-menu-close');
-
-				if (dialog && openBtn && closeBtn) {
-					let closing = false;
-					const closeNav = () => {
-						if (closing || !dialog.open) return;
-						if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-							dialog.close();
-							return;
-						}
-						closing = true;
-						dialog.classList.add('nav-closing');
-						window.setTimeout(() => {
-							dialog.classList.remove('nav-closing');
-							dialog.close();
-							closing = false;
-						}, 220);
-					};
-
-					openBtn.addEventListener('click', () => dialog.showModal());
-					closeBtn.addEventListener('click', closeNav);
-					dialog.addEventListener('click', (e) => {
-						if (e.target === dialog) closeNav();
-					});
-					dialog.addEventListener('cancel', (e) => {
-						e.preventDefault();
-						closeNav();
-					});
-					dialog.querySelectorAll('a').forEach((link) => {
-						link.addEventListener('click', closeNav);
-					});
-				}
-			};
-
-			document.addEventListener('astro:page-load', initNavAndChrome);
-		</script>
 	</body>
 </html>

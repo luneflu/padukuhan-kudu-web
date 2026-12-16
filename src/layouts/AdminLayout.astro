@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import AdminNav from '../components/admin/AdminNav.astro';
+import Navbar from '../components/Navbar.astro';
 import { desaInfo } from '../data/desa';
 
 interface Props {
@@ -17,6 +17,11 @@ const {
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
+
+const adminLinks = [
+	{ href: '/admin', label: 'Ringkasan' },
+	{ href: '/admin/users', label: 'Pengguna' },
+];
 ---
 
 <!doctype html>
@@ -42,7 +47,36 @@ const currentPath = Astro.url.pathname;
 		<title>{title}</title>
 	</head>
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
-		{nav && <AdminNav currentPath={currentPath} />}
+		{
+			nav && (
+				<Navbar
+					currentPath={currentPath}
+					links={adminLinks}
+					brandHref="/admin"
+					navLabel="Navigasi admin"
+					showDialogInfo={false}
+				>
+					<button
+						slot="actions"
+						type="button"
+						data-admin-logout
+						class="ed-btn-secondary min-h-9 px-4 text-sm gap-2"
+					>
+						<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+						<span>Keluar</span>
+					</button>
+					<button
+						slot="dialog-actions"
+						type="button"
+						data-admin-logout
+						class="ed-btn-secondary w-full min-h-11 px-4 text-sm gap-2"
+					>
+						<i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+						<span>Keluar</span>
+					</button>
+				</Navbar>
+			)
+		}
 		<main class="flex-1">
 			<slot />
 		</main>
@@ -54,14 +88,19 @@ const currentPath = Astro.url.pathname;
 		</footer>
 
 		<script>
-			document.addEventListener('astro:page-load', () => {
+			const initAdminChrome = () => {
 				document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
+					if (btn.hasAttribute('data-bound')) return;
+					btn.setAttribute('data-bound', '');
 					btn.addEventListener('click', async () => {
 						await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
 						window.location.href = '/admin/login';
 					});
 				});
-			});
+			};
+
+			initAdminChrome();
+			document.addEventListener('astro:page-load', initAdminChrome);
 		</script>
 	</body>
 </html>

@@ -33,8 +33,4 @@
 		<p class="ed-label text-xs text-muted">Kelola pengguna</p>
 		<p class="text-base text-ink">Tambah, ubah, atau hapus akun</p>
 	</a>
-	<a href="/" class="ed-well block p-5 space-y-1 no-underline hover:border-accent transition-colors">
-		<p class="ed-label text-xs text-muted">Situs publik</p>
-		<p class="text-base text-ink">Lihat halaman beranda</p>
-	</a>
 </div>

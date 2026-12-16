@@ -1,22 +1,40 @@
 ---
 import { desaInfo } from '../data/desa';
 
-interface Props {
-	currentPath?: string;
+interface NavLink {
+	href: string;
+	label: string;
 }
 
-const { currentPath = '/' } = Astro.props;
+interface Props {
+	currentPath?: string;
+	links?: NavLink[];
+	brandHref?: string;
+	navLabel?: string;
+	/** Show address/service-hours block at the bottom of the mobile dialog. */
+	showDialogInfo?: boolean;
+}
 
-const navLinks = [
-	{ href: '/', label: 'Beranda' },
-	{ href: '/profil', label: 'Profil desa' },
-	{ href: '/potensi', label: 'Potensi' },
-	{ href: '/galeri', label: 'Galeri' },
-];
+const {
+	currentPath = '/',
+	links = [
+		{ href: '/', label: 'Beranda' },
+		{ href: '/profil', label: 'Profil desa' },
+		{ href: '/potensi', label: 'Potensi' },
+		{ href: '/galeri', label: 'Galeri' },
+	],
+	brandHref = '/',
+	navLabel = 'Navigasi utama',
+	showDialogInfo = true,
+} = Astro.props;
 
 const isActive = (href: string) => {
 	if (href === '/') return currentPath === '/';
-	return currentPath.startsWith(href);
+	// Longest matching href wins, so /admin does not stay active on /admin/users.
+	const best = [...links.map((l) => l.href), brandHref]
+		.filter((h) => h !== '/' && currentPath.startsWith(h))
+		.sort((a, b) => b.length - a.length)[0];
+	return best === href;
 };
 ---
 
@@ -24,19 +42,9 @@ const isActive = (href: string) => {
 	id="site-header"
 	class="sticky top-0 z-[300] bg-ink text-paper border-b border-marigold/40 transition-transform duration-200 ease-out"
 >
-	<!-- <div class="border-b border-paper/15 bg-ink-2">
-		<div class="container py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-paper/80 ed-label">
-			<span>{desaInfo.alamat}</span>
-			<span class="inline-flex items-center gap-1.5">
-				<i class="fa-regular fa-clock" aria-hidden="true"></i>
-				<span>{desaInfo.jamLayanan}</span>
-			</span>
-		</div>
-	</div> -->
-
 	<div class="container py-3 flex items-center justify-between gap-4">
 		<a
-			href="/"
+			href={brandHref}
 			class="text-xl md:text-2xl font-display font-semibold tracking-tight text-paper no-underline flex items-center gap-2.5 hover:text-paper"
 		>
 			<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
@@ -45,9 +53,9 @@ const isActive = (href: string) => {
 			<span>{desaInfo.nama}</span>
 		</a>
 
-		<nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-6">
+		<nav aria-label={navLabel} class="hidden md:flex items-center gap-6">
 			{
-				navLinks.map((item) => (
+				links.map((item) => (
 					<a
 						href={item.href}
 						aria-current={isActive(item.href) ? 'page' : undefined}
@@ -61,10 +69,7 @@ const isActive = (href: string) => {
 					</a>
 				))
 			}
-			<!-- <a href="/potensi" class="ed-btn-primary text-sm min-h-10 px-4 inline-flex items-center gap-2">
-				<i class="fa-solid fa-compass" aria-hidden="true"></i>
-				<span>Jelajahi potensi</span>
-			</a> -->
+			<slot name="actions" />
 		</nav>
 
 		<div class="md:hidden">
@@ -75,7 +80,6 @@ const isActive = (href: string) => {
 				class="ed-btn-secondary min-h-11 px-3 text-sm gap-2"
 			>
 				<i class="fa-solid fa-bars" aria-hidden="true"></i>
-				<!-- <span>Menu</span> -->
 			</button>
 		</div>
 	</div>
@@ -83,7 +87,7 @@ const isActive = (href: string) => {
 
 <dialog
 	id="mobile-nav-dialog"
-	aria-label="Menu navigasi"
+	aria-label={navLabel}
 	class="m-0 ml-auto h-dvh max-h-dvh w-full max-w-full bg-ink text-paper border-l border-marigold/40 p-6 backdrop:bg-ink/50"
 >
 	<div class="flex items-center justify-between pb-4 border-b border-paper/20">
@@ -91,9 +95,7 @@ const isActive = (href: string) => {
 			<span class="bg-paper rounded-pill p-1 inline-flex items-center justify-center shrink-0">
 				<img src="/padukuhan-kudu.png" alt="Logo Padukuhan Kudu" class="h-6 w-6 object-contain" />
 			</span>
-			<span class="font-display font-semibold text-lg text-paper">
-				{desaInfo.nama}
-			</span>
+			<span class="font-display font-semibold text-lg text-paper">{desaInfo.nama}</span>
 		</div>
 		<button
 			id="mobile-menu-close"
@@ -102,12 +104,11 @@ const isActive = (href: string) => {
 			class="ed-btn-secondary min-h-11 px-3 text-sm inline-flex items-center gap-2"
 		>
 			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
-			<!-- <span>Tutup</span> -->
 		</button>
 	</div>
-	<nav aria-label="Navigasi seluler" class="flex flex-col py-6 divide-y divide-paper/15">
+	<nav aria-label={`${navLabel} seluler`} class="flex flex-col py-6 divide-y divide-paper/15">
 		{
-			navLinks.map((item) => (
+			links.map((item) => (
 				<a
 					href={item.href}
 					aria-current={isActive(item.href) ? 'page' : undefined}
@@ -122,11 +123,57 @@ const isActive = (href: string) => {
 			))
 		}
 	</nav>
-	<div class="pt-4 border-t border-paper/15 text-xs text-paper/75 space-y-1 ed-label">
-		<p>{desaInfo.alamat}</p>
-		<p>{desaInfo.jamLayanan}</p>
+	{
+		showDialogInfo && (
+			<div class="pt-4 border-t border-paper/15 text-xs text-paper/75 space-y-1 ed-label">
+				<p>{desaInfo.alamat}</p>
+				<p>{desaInfo.jamLayanan}</p>
+			</div>
+		)
+	}
+	<div class="pt-4 mt-4 border-t border-paper/15 empty:hidden">
+		<slot name="dialog-actions" />
 	</div>
 </dialog>
+
+<script>
+	const initNav = () => {
+		const dialog = document.getElementById('mobile-nav-dialog') as HTMLDialogElement | null;
+		const openBtn = document.getElementById('mobile-menu-open');
+		const closeBtn = document.getElementById('mobile-menu-close');
+		if (!dialog || !openBtn || !closeBtn) return;
+
+		let closing = false;
+		const closeNav = () => {
+			if (closing || !dialog.open) return;
+			if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				dialog.close();
+				return;
+			}
+			closing = true;
+			dialog.classList.add('nav-closing');
+			window.setTimeout(() => {
+				dialog.classList.remove('nav-closing');
+				dialog.close();
+				closing = false;
+			}, 220);
+		};
+
+		openBtn.addEventListener('click', () => dialog.showModal());
+		closeBtn.addEventListener('click', closeNav);
+		dialog.addEventListener('click', (e) => {
+			if (e.target === dialog) closeNav();
+		});
+		dialog.addEventListener('cancel', (e) => {
+			e.preventDefault();
+			closeNav();
+		});
+		dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeNav));
+	};
+
+	initNav();
+	document.addEventListener('astro:page-load', initNav);
+</script>
 
 <style>
 	@keyframes nav-slide-in {
