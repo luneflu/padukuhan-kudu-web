@@ -2015,3 +2015,5 @@ class WebMCP {
 if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
     module.exports = WebMCP;
 }
+
+export { WebMCP };

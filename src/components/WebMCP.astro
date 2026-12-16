@@ -1,0 +1,76 @@
+---
+import { desaInfo } from '../data/desa';
+
+interface Props {
+	/** Extra tool: daftar pengguna admin (requires session). */
+	admin?: boolean;
+}
+
+const { admin = false } = Astro.props;
+
+const mcpCatalog = {
+	nama: desaInfo.nama,
+	alamat: desaInfo.alamat,
+	telepon: desaInfo.telepon,
+	email: desaInfo.email,
+	jamLayanan: desaInfo.jamLayanan,
+	deskripsi: desaInfo.deskripsi,
+};
+---
+
+{
+	import.meta.env.DEV && (
+		<>
+			<script is:inline define:vars={{ mcpCatalog, admin }}>
+				window.__DESA_INFO__ = mcpCatalog;
+				window.__WEBMCP_ADMIN__ = admin;
+			</script>
+			<script>
+				const initWebMCP = async () => {
+					if (document.querySelector('[data-webmcp-widget]')) return;
+					const { WebMCP } = await import('../scripts/webmcp.js');
+					const mcp = new WebMCP({ color: '#168D91' });
+					window.webMCP = mcp;
+
+					mcp.registerTool(
+						'info_desa',
+						'Info kontak dan layanan Padukuhan Kudu',
+						{},
+						() => ({
+							content: [
+								{
+									type: 'text',
+									text: JSON.stringify(window.__DESA_INFO__ ?? {}, null, 2),
+								},
+							],
+						})
+					);
+
+					if (!window.__WEBMCP_ADMIN__) return;
+
+					mcp.registerTool(
+						'daftar_pengguna',
+						'Daftar akun admin (butuh sesi login)',
+						{},
+						async () => {
+							const res = await fetch('/api/users', { credentials: 'include' });
+							if (!res.ok) {
+								return {
+									content: [
+										{ type: 'text', text: `HTTP ${res.status} — login dulu di /admin/login` },
+									],
+								};
+							}
+							const body = await res.json();
+							return {
+								content: [{ type: 'text', text: JSON.stringify(body.data ?? [], null, 2) }],
+							};
+						}
+					);
+				};
+				initWebMCP();
+				document.addEventListener('astro:page-load', initWebMCP);
+			</script>
+		</>
+	)
+}

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
+import WebMCP from '../components/WebMCP.astro';
 import { desaInfo } from '../data/desa';
 
 interface Props {
@@ -86,6 +87,8 @@ const adminLinks = [
 				<p>Panel admin</p>
 			</div>
 		</footer>
+
+		<WebMCP admin />
 
 		<script>
 			const initAdminChrome = () => {
