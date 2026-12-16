@@ -23,3 +23,7 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 
+
+# Go build output
+/padukuhan-kudu-web
+padukuhan-kudu-web-*
