@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import { desaInfo } from '../data/desa';
 
@@ -29,6 +30,7 @@ const { title = `Masuk — ${desaInfo.nama}` } = Astro.props;
 			rel="stylesheet"
 		/>
 		<title>{title}</title>
+		<ClientRouter />
 	</head>
 	<body class="min-h-screen bg-paper text-ink">
 		<slot />

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { navigate } from 'astro:transitions/client';
 
 	let email = $state('');
 	let password = $state('');
@@ -8,7 +9,7 @@
 
 	onMount(async () => {
 		const res = await fetch('/api/auth/me', { credentials: 'include' });
-		if (res.ok) window.location.href = '/admin/users';
+		if (res.ok) navigate('/admin/users');
 	});
 
 	async function submit(event: SubmitEvent) {
@@ -27,7 +28,7 @@
 				error = body.error ?? 'Gagal masuk';
 				return;
 			}
-			window.location.href = '/admin/users';
+			await navigate('/admin/users');
 		} finally {
 			loading = false;
 		}

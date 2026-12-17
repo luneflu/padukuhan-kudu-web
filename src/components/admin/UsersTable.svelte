@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { navigate } from 'astro:transitions/client';
 	import Select from './Select.svelte';
 	import Modal from './Modal.svelte';
 
@@ -38,7 +39,7 @@
 		try {
 			const res = await api('/api/users');
 			if (res.status === 401) {
-				window.location.href = '/admin/login';
+				await navigate('/admin/login');
 				return;
 			}
 			const body = await res.json();

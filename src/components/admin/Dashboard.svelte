@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { navigate } from 'astro:transitions/client';
 
 	let totalUsers = $state<number | null>(null);
 	let error = $state('');
@@ -7,7 +8,7 @@
 	onMount(async () => {
 		const res = await fetch('/api/users', { credentials: 'include' });
 		if (res.status === 401) {
-			window.location.href = '/admin/login';
+			await navigate('/admin/login');
 			return;
 		}
 		if (!res.ok) {
