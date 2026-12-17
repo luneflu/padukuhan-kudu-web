@@ -36,6 +36,25 @@
 	$effect(() => {
 		value = day && month && year && !invalid ? `${year}-${month}-${day}` : '';
 	});
+
+	// Fast typing for people who know their birth date by heart.
+	let typed = $state('');
+
+	function applyTyped(raw: string) {
+		typed = raw;
+		const parts = raw.split(/[^0-9]+/).filter(Boolean);
+		if (parts.length !== 3) return;
+		const [d, m, y] = parts;
+		if (y.length !== 4) return;
+		const dd = d.padStart(2, '0');
+		const mm = m.padStart(2, '0');
+		if (Number(dd) < 1 || Number(dd) > 31) return;
+		if (Number(mm) < 1 || Number(mm) > 12) return;
+		if (Number(y) < 1900 || Number(y) > maxYear) return;
+		day = dd;
+		month = mm;
+		year = y;
+	}
 </script>
 
 <div>
@@ -45,6 +64,14 @@
 		<Select bind:value={year} options={yearOpts} label={`${label ?? 'Tanggal'} — tahun`} placeholder="Tahun" />
 	</div>
 	{#if invalid}
-		<p class="text-xs text-error mt-1" role="alert">Tanggal tidak valid untuk bulan tersebut.</p>
+		<p class="text-sm text-error mt-1" role="alert">Tanggal tidak valid untuk bulan tersebut.</p>
 	{/if}
+	<input
+		value={typed}
+		oninput={(e) => applyTyped(e.currentTarget.value)}
+		inputmode="numeric"
+		placeholder="Atau ketik: 17-08-1965"
+		aria-label={`${label ?? 'Tanggal lahir'} — ketik cepat`}
+		class="ed-input w-full mt-2 num"
+	/>
 </div>
