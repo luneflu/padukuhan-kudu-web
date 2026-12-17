@@ -1,0 +1,15 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import SuratTable from '../../components/admin/SuratTable.svelte';
+---
+
+<AdminLayout title="Surat pengantar — Admin Padukuhan Kudu">
+	<div class="container py-10 md:py-14 space-y-10">
+		<PageHeader
+			title="Surat pengantar"
+			description="Permohonan surat pengantar dari warga. Unduh sebagai PDF setelah diverifikasi."
+		/>
+		<SuratTable client:load />
+	</div>
+</AdminLayout>

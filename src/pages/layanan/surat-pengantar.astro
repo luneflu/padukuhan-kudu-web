@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SuratForm from '../../components/SuratForm.svelte';
+import { desaInfo } from '../../data/desa';
+---
+
+<Layout
+	title={`Surat pengantar — ${desaInfo.nama}`}
+	description="Ajukan surat pengantar RT/RW Padukuhan Kudu secara daring."
+>
+	<div class="container py-10 md:py-14 space-y-10">
+		<div class="border-b border-ink pb-8">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label mb-3">
+				<ol class="flex items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true"><i class="fa-solid fa-chevron-right text-[0.6rem] opacity-60"></i></li>
+					<li class="text-ink">Surat pengantar</li>
+				</ol>
+			</nav>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">Surat pengantar RT/RW</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">
+				Isi formulir di bawah untuk mengajukan surat pengantar. Pengurus RT/RW akan memverifikasi
+				dan menyiapkan surat yang sudah ditandatangani.
+			</p>
+		</div>
+
+		<div class="max-w-4xl ed-well p-6 md:p-8">
+			<SuratForm client:load />
+		</div>
+	</div>
+</Layout>

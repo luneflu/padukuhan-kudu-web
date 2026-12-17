@@ -14,6 +14,7 @@ import (
 
 	"padukuhan-kudu-web/internal/auth"
 	"padukuhan-kudu-web/internal/db"
+	"padukuhan-kudu-web/internal/surat"
 	"padukuhan-kudu-web/internal/user"
 )
 
@@ -66,6 +67,9 @@ func main() {
 
 	auth.NewHandler(sessions, userRepo).Register(mux)
 	user.NewHandler(userRepo).Register(mux, sessions.Require)
+
+	suratRepo := surat.NewRepo(database.DB)
+	surat.NewHandler(suratRepo, surat.NewLimiter(5, 20)).Register(mux, sessions.Require)
 
 	mux.Handle("/", staticHandler(distFS))
 
