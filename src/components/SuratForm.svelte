@@ -89,6 +89,7 @@
 	onMount(() => {
 		loadDraft();
 		loadMine();
+		if (new URLSearchParams(location.search).get('tab') === 'riwayat') tab = 'riwayat';
 	});
 
 	let form = $state({
@@ -117,6 +118,7 @@
 	let sending = $state(false);
 	let error = $state('');
 	let nomor = $state('');
+	let tab = $state<'form' | 'riwayat'>('form');
 
 	const opts = {
 		jk: [
@@ -178,6 +180,7 @@
 			nomor = body.nomor ?? '';
 			clearDraft();
 			await loadMine();
+			tab = 'riwayat';
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		} finally {
 			sending = false;
@@ -185,35 +188,31 @@
 	}
 </script>
 
-{#if nomor}
-	<div class="ed-well p-6 space-y-3">
-		<h2 class="text-xl font-display font-semibold text-ink">
-			<i class="fa-solid fa-circle-check text-green mr-2" aria-hidden="true"></i>
-			Permohonan terkirim
-		</h2>
-		<p class="text-sm text-ink-2">
-			Nomor surat Anda: <strong class="text-ink num">{nomor}</strong>
-		</p>
-		<p class="text-sm text-muted">
-			Silakan hubungi pengurus RT atau balai padukuhan untuk mengambil surat yang sudah ditandatangani.
-		</p>
-		<div class="flex flex-wrap gap-2">
-			<a href="/" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2 inline-flex">
-				<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-				<span>Kembali ke beranda</span>
-			</a>
-			<button
-				type="button"
-				class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
-				onclick={() => (nomor = '')}
-			>
-				<i class="fa-solid fa-plus" aria-hidden="true"></i>
-				<span>Ajukan surat lain</span>
-			</button>
-		</div>
-	</div>
-{:else}
-	<form onsubmit={submit} class="space-y-8">
+<div role="tablist" aria-label="Bagian formulir surat" class="flex flex-wrap gap-2 border-b border-rule pb-4">
+	<button
+		type="button"
+		role="tab"
+		aria-selected={tab === 'form'}
+		class={tab === 'form' ? 'ed-btn-primary min-h-11 px-4 text-sm gap-2' : 'ed-btn-secondary min-h-11 px-4 text-sm gap-2'}
+		onclick={() => (tab = 'form')}
+	>
+		<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+		<span>Ajukan surat</span>
+	</button>
+	<button
+		type="button"
+		role="tab"
+		aria-selected={tab === 'riwayat'}
+		class={tab === 'riwayat' ? 'ed-btn-primary min-h-11 px-4 text-sm gap-2' : 'ed-btn-secondary min-h-11 px-4 text-sm gap-2'}
+		onclick={() => (tab = 'riwayat')}
+	>
+		<i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+		<span>Riwayat {mine.length > 0 ? `(${mine.length})` : ''}</span>
+	</button>
+</div>
+
+{#if tab === 'form'}
+	<form onsubmit={submit} class="space-y-8 mt-6">
 		{#if error}
 			<p class="ed-alert-error" role="alert">{error}</p>
 		{/if}
@@ -340,14 +339,54 @@
 			</button>
 		</div>
 	</form>
-{/if}
+{:else}
+	{#if nomor}
+		<div class="ed-well p-6 space-y-3 mt-6">
+			<h2 class="text-xl font-display font-semibold text-ink">
+				<i class="fa-solid fa-circle-check text-green mr-2" aria-hidden="true"></i>
+				Permohonan terkirim
+			</h2>
+			<p class="text-base text-ink-2">
+				Nomor surat Anda: <strong class="text-ink num">{nomor}</strong>
+			</p>
+			<p class="text-sm text-muted">
+				Silakan hubungi pengurus RT atau balai padukuhan untuk mengambil surat yang sudah
+				ditandatangani.
+			</p>
+			<button
+				type="button"
+				class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
+				onclick={() => {
+					nomor = '';
+					tab = 'form';
+				}}
+			>
+				<i class="fa-solid fa-plus" aria-hidden="true"></i>
+				<span>Ajukan surat lain</span>
+			</button>
+		</div>
+	{/if}
 
-{#if mine.length > 0}
-	<section class="mt-10 pt-6 border-t border-rule space-y-4">
-		<h2 class="text-lg font-display font-semibold text-ink">Permohonan saya</h2>
-		<p class="text-xs text-muted">
+	<section class="space-y-4 mt-6">
+		<h2 class="text-lg font-display font-semibold text-ink">Riwayat permohonan</h2>
+		<p class="text-sm text-muted">
 			Permohonan yang dikirim dari perangkat ini. Batalkan bila salah isi.
 		</p>
+		{#if mineLoading}
+			<p class="text-sm text-muted">Memuat…</p>
+		{:else if mine.length === 0}
+			<div class="ed-well p-6 space-y-3">
+				<p class="text-base text-ink-2">Belum ada permohonan dari perangkat ini.</p>
+				<button
+					type="button"
+					class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
+					onclick={() => (tab = 'form')}
+				>
+					<i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+					<span>Ajukan surat</span>
+				</button>
+			</div>
+		{/if}
 		<ul class="space-y-2 list-none p-0 m-0">
 			{#each mine as m (m.id)}
 				<li class="ed-well p-4 flex flex-wrap items-center justify-between gap-3">
