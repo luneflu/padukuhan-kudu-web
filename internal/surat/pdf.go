@@ -104,23 +104,29 @@ func body(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 		{"Keperluan", s.Keperluan},
 	}
 
-	const gutter = 2.0
-	labelW := 30.0
-	valueW := width() - labelW - gutter
+	// Two columns keep the form short enough for half-F4 landscape.
+	const gutter = 3.0
+	labelW := 26.0
+	colGap := 8.0
+	colW := (width() - colGap) / 2
+	valueW := colW - labelW - gutter
 
-	for _, row := range rows {
-		pdf.SetXY(ml, y)
-		pdf.CellFormat(labelW, 3.9, row[0], "", 0, "L", false, 0, "")
-		pdf.SetXY(ml+labelW, y)
-		pdf.CellFormat(gutter, 3.9, ":", "", 0, "L", false, 0, "")
-		pdf.SetXY(ml+labelW+gutter, y)
-		lines := pdf.SplitLines([]byte(row[1]), valueW)
-		pdf.MultiCell(valueW, 3.9, row[1], "", "L", false)
-		h := float64(len(lines)) * 3.9
-		if h < 3.9 {
-			h = 3.9
+	half := (len(rows) + 1) / 2
+	for i := 0; i < half; i++ {
+		for col := 0; col < 2; col++ {
+			idx := i + col*half
+			if idx >= len(rows) {
+				continue
+			}
+			x := ml + float64(col)*(colW+colGap)
+			pdf.SetXY(x, y)
+			pdf.CellFormat(labelW, 3.9, rows[idx][0], "", 0, "L", false, 0, "")
+			pdf.SetXY(x+labelW, y)
+			pdf.CellFormat(gutter, 3.9, ":", "", 0, "L", false, 0, "")
+			pdf.SetXY(x+labelW+gutter, y)
+			pdf.MultiCell(valueW, 3.9, rows[idx][1], "", "L", false)
 		}
-		y += h
+		y += 3.9
 	}
 
 	return y + 2
@@ -142,42 +148,43 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 	pdf.SetFont("Times", "", 9.5)
 	pdf.SetXY(ml, y)
 	pdf.CellFormat(width(), 4.5, fmt.Sprintf("%s, .................. %d", s.Padukuhan, yearOf(s)), "", 0, "R", false, 0, "")
-	return y + 8
+	return y + 6
 }
 
 func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
-	colW := width() / 3
-
+	colW3 := width() / 3
 	const dots = "(...........................................)"
+	const dotsGap = 8.0
 
 	pdf.SetFont("Times", "", 9.5)
-	pdf.SetXY(ml+colW, y)
-	pdf.CellFormat(colW, 4.5, "Ketua RT", "", 0, "C", false, 0, "")
-	pdf.SetXY(ml+colW, y+10)
-	pdf.CellFormat(colW, 4, dots, "", 0, "C", false, 0, "")
 
-	y += 18
+	// Ketua RT sits alone, centred in the middle column.
+	pdf.SetXY(ml+colW3, y)
+	pdf.CellFormat(colW3, 4.5, "Ketua RT", "", 0, "C", false, 0, "")
+	ketuaDotsY := y + 4.5 + dotsGap
+	pdf.SetXY(ml+colW3, ketuaDotsY)
+	pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+
+	// Second row: Dukuh (left) and Ketua RW (right).
+	rowY := ketuaDotsY + 4 + 5
 	cols := []struct {
 		label string
 		x     float64
 	}{
 		{"Mengetahui :\nDukuh", ml},
-		{"", ml + colW},
-		{"Mengetahui :\nKetua RW", ml + colW*2},
+		{"Mengetahui :\nKetua RW", ml + colW3*2},
 	}
 
 	for _, c := range cols {
-		if c.label != "" {
-			pdf.SetXY(c.x, y)
-			pdf.MultiCell(colW, 4.2, c.label, "", "C", false)
-			pdf.SetXY(c.x, y+11)
-			pdf.CellFormat(colW, 4, dots, "", 0, "C", false, 0, "")
-		}
+		pdf.SetXY(c.x, rowY)
+		pdf.MultiCell(colW3, 4.2, c.label, "", "C", false)
+		pdf.SetXY(c.x, pdf.GetY()+dotsGap)
+		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
 	}
 
+	// Pinned to the bottom margin (inside the auto page-break guard).
 	pdf.SetFont("Times", "", 8)
-	y += 16
-	pdf.SetXY(ml, y)
+	pdf.SetXY(ml, pageH-mt-5)
 	pdf.CellFormat(width(), 4,
 		"Dinas Kependudukan dan Pencatatan Sipil Kabupaten "+dot(s.Kabupaten),
 		"", 0, "C", false, 0, "")
