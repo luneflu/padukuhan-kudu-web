@@ -59,12 +59,18 @@
 		}
 	}
 
-	function onFocusOut(event: FocusEvent) {
-		if (root && !root.contains(event.relatedTarget as Node | null)) open = false;
+	function onDocumentPointerDown(event: PointerEvent) {
+		if (open && root && !root.contains(event.target as Node)) open = false;
 	}
+
+	$effect(() => {
+		if (!open) return;
+		document.addEventListener('pointerdown', onDocumentPointerDown);
+		return () => document.removeEventListener('pointerdown', onDocumentPointerDown);
+	});
 </script>
 
-<div class="relative" bind:this={root} onfocusout={onFocusOut}>
+<div class="relative" bind:this={root}>
 	<button
 		type="button"
 		{id}
@@ -96,6 +102,7 @@
 					class="px-3 py-2.5 rounded-[var(--radius-pill)] text-sm cursor-pointer flex items-center justify-between gap-2"
 					class:bg-green-soft={option.value === value}
 					class:bg-paper-3={index === activeIndex && option.value !== value}
+					onpointerdown={(event) => event.preventDefault()}
 					onclick={() => pick(option)}
 					onmouseenter={() => (activeIndex = index)}
 					onkeydown={(event) => {
