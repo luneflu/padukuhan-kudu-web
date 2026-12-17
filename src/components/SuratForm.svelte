@@ -1,8 +1,40 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import Select from './admin/Select.svelte';
 	import BirthDateInput from './BirthDateInput.svelte';
 
 	const start = Date.now();
+
+	type Mine = { id: number; nomor: string; nama: string; keperluan: string; created_at: string };
+
+	let mine = $state<Mine[]>([]);
+	let mineLoading = $state(true);
+	let cancelling = $state<number | null>(null);
+
+	const fmtDate = (v: string) =>
+		new Date(v).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+	async function loadMine() {
+		mineLoading = true;
+		try {
+			const res = await fetch('/api/surat-pengantar/saya');
+			if (res.ok) mine = (await res.json()).data ?? [];
+		} finally {
+			mineLoading = false;
+		}
+	}
+
+	async function cancel(id: number) {
+		cancelling = id;
+		try {
+			const res = await fetch(`/api/surat-pengantar/saya/${id}`, { method: 'DELETE' });
+			if (res.ok || res.status === 404) await loadMine();
+		} finally {
+			cancelling = null;
+		}
+	}
+
+	onMount(loadMine);
 
 	let form = $state({
 		rt: '',
@@ -87,6 +119,7 @@
 				return;
 			}
 			nomor = body.nomor ?? '';
+			await loadMine();
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		} finally {
 			sending = false;
@@ -106,10 +139,20 @@
 		<p class="text-sm text-muted">
 			Silakan hubungi pengurus RT atau balai padukuhan untuk mengambil surat yang sudah ditandatangani.
 		</p>
-		<a href="/" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2 inline-flex">
-			<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-			<span>Kembali ke beranda</span>
-		</a>
+		<div class="flex flex-wrap gap-2">
+			<a href="/" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2 inline-flex">
+				<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+				<span>Kembali ke beranda</span>
+			</a>
+			<button
+				type="button"
+				class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
+				onclick={() => (nomor = '')}
+			>
+				<i class="fa-solid fa-plus" aria-hidden="true"></i>
+				<span>Ajukan surat lain</span>
+			</button>
+		</div>
 	</div>
 {:else}
 	<form onsubmit={submit} class="space-y-8">
@@ -219,4 +262,34 @@
 			</button>
 		</div>
 	</form>
+{/if}
+
+{#if mine.length > 0}
+	<section class="mt-10 pt-6 border-t border-rule space-y-4">
+		<h2 class="text-lg font-display font-semibold text-ink">Permohonan saya</h2>
+		<p class="text-xs text-muted">
+			Permohonan yang dikirim dari perangkat ini. Batalkan bila salah isi.
+		</p>
+		<ul class="space-y-2 list-none p-0 m-0">
+			{#each mine as m (m.id)}
+				<li class="ed-well p-4 flex flex-wrap items-center justify-between gap-3">
+					<div class="space-y-0.5">
+						<p class="text-sm text-ink num">{m.nomor}</p>
+						<p class="text-xs text-muted">
+							{m.nama} · {m.keperluan} · {fmtDate(m.created_at)}
+						</p>
+					</div>
+					<button
+						type="button"
+						class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+						onclick={() => cancel(m.id)}
+						disabled={cancelling === m.id}
+					>
+						<i class="fa-solid fa-trash" aria-hidden="true"></i>
+						<span>{cancelling === m.id ? 'Membatalkan…' : 'Batalkan'}</span>
+					</button>
+				</li>
+			{/each}
+		</ul>
+	</section>
 {/if}

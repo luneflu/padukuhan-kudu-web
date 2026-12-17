@@ -1,6 +1,7 @@
 package surat
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -10,6 +11,11 @@ import (
 	"strconv"
 	"strings"
 	"time"
+)
+
+const (
+	tokenCookie = "pk_surat"
+	tokenTTL    = 90 * 24 * time.Hour
 )
 
 type Handler struct {
@@ -34,6 +40,8 @@ func writeErr(w http.ResponseWriter, status int, msg string) {
 func (h *Handler) Register(mux *http.ServeMux, require func(http.HandlerFunc) http.HandlerFunc) {
 	// Public
 	mux.HandleFunc("POST /api/surat-pengantar", h.create)
+	mux.HandleFunc("GET /api/surat-pengantar/saya", h.mine)
+	mux.HandleFunc("DELETE /api/surat-pengantar/saya/{id}", h.removeMine)
 	// Admin
 	mux.HandleFunc("GET /api/surat-pengantar", require(h.list))
 	mux.HandleFunc("GET /api/surat-pengantar/{id}", require(h.get))
@@ -54,6 +62,35 @@ func clientHash(r *http.Request) string {
 	}
 	sum := sha256.Sum256([]byte(ip))
 	return hex.EncodeToString(sum[:])
+}
+
+func newToken() string {
+	b := make([]byte, 24)
+	if _, err := rand.Read(b); err != nil {
+		return ""
+	}
+	return hex.EncodeToString(b)
+}
+
+// submitterToken reads the browser's submission cookie, creating one if needed.
+func submitterToken(w http.ResponseWriter, r *http.Request) string {
+	if c, err := r.Cookie(tokenCookie); err == nil && len(c.Value) >= 32 {
+		return c.Value
+	}
+	t := newToken()
+	if t == "" {
+		return ""
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     tokenCookie,
+		Value:    t,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   r.TLS != nil,
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   int(tokenTTL.Seconds()),
+	})
+	return t
 }
 
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
@@ -86,7 +123,8 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	s, err := h.repo.Create(r.Context(), in, ipHash)
+	token := submitterToken(w, r)
+	s, err := h.repo.Create(r.Context(), in, ipHash, token)
 	if err != nil {
 		status := http.StatusBadRequest
 		if errors.Is(err, ErrNama) || errors.Is(err, ErrNIK) ||
@@ -97,6 +135,42 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusCreated, s)
+}
+
+func (h *Handler) mine(w http.ResponseWriter, r *http.Request) {
+	c, err := r.Cookie(tokenCookie)
+	if err != nil || c.Value == "" {
+		writeJSON(w, http.StatusOK, map[string]any{"data": []Surat{}})
+		return
+	}
+	items, err := h.repo.ListByToken(r.Context(), c.Value)
+	if err != nil {
+		writeErr(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"data": items})
+}
+
+func (h *Handler) removeMine(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, "id tidak valid")
+		return
+	}
+	c, err := r.Cookie(tokenCookie)
+	if err != nil {
+		writeErr(w, http.StatusNotFound, "permohonan tidak ditemukan")
+		return
+	}
+	if err := h.repo.DeleteByToken(r.Context(), id, c.Value); err != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(err, ErrNotFound) {
+			status = http.StatusNotFound
+		}
+		writeErr(w, status, err.Error())
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {

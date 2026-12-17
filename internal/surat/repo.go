@@ -111,7 +111,7 @@ func digitsOnly(s string) string {
 	return b.String()
 }
 
-func (r *Repo) Create(ctx context.Context, in Input, ipHash string) (Surat, error) {
+func (r *Repo) Create(ctx context.Context, in Input, ipHash, token string) (Surat, error) {
 	if err := in.normalize(); err != nil {
 		return Surat{}, err
 	}
@@ -126,12 +126,12 @@ func (r *Repo) Create(ctx context.Context, in Input, ipHash string) (Surat, erro
 	res, err := r.db.ExecContext(ctx, `INSERT INTO surat_pengantar
 		(nomor, rt, rw, padukuhan, desa, kecamatan, kabupaten, nama, tempat_lahir, tanggal_lahir,
 		 jenis_kelamin, status_perkawinan, agama, pendidikan, golongan_darah, pekerjaan, alamat,
-		 no_kk, nik, keperluan, ip_hash, created_at, updated_at)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		 no_kk, nik, keperluan, ip_hash, submitter_token, created_at, updated_at)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		nomor, in.RT, in.RW, in.Padukuhan, in.Desa, in.Kecamatan, in.Kabupaten,
 		in.Nama, in.TempatLahir, in.TanggalLahir, in.JenisKelamin, in.StatusPerkawinan,
 		in.Agama, in.Pendidikan, in.GolonganDarah, in.Pekerjaan, in.Alamat,
-		in.NoKK, in.NIK, in.Keperluan, ipHash, now, now)
+		in.NoKK, in.NIK, in.Keperluan, ipHash, nullStr(token), now, now)
 	if err != nil {
 		return Surat{}, err
 	}
@@ -164,6 +164,44 @@ func (r *Repo) List(ctx context.Context) ([]Surat, error) {
 		out = append(out, s)
 	}
 	return out, rows.Err()
+}
+
+// ListByToken returns submissions belonging to one browser (submitter_token).
+func (r *Repo) ListByToken(ctx context.Context, token string) ([]Surat, error) {
+	rows, err := r.db.QueryContext(ctx, `SELECT `+columns+` FROM surat_pengantar
+		WHERE submitter_token = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 50`, token)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := []Surat{}
+	for rows.Next() {
+		s, err := scan(rows)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
+	}
+	return out, rows.Err()
+}
+
+// DeleteByToken soft-deletes only if the token matches.
+func (r *Repo) DeleteByToken(ctx context.Context, id int64, token string) error {
+	if token == "" {
+		return ErrNotFound
+	}
+	res, err := r.db.ExecContext(ctx,
+		`UPDATE surat_pengantar SET deleted_at = ?, updated_at = ?
+		 WHERE id = ? AND submitter_token = ? AND deleted_at IS NULL`,
+		time.Now().UTC(), time.Now().UTC(), id, token)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (r *Repo) Get(ctx context.Context, id int64) (Surat, error) {
@@ -204,6 +242,13 @@ func scan(row scanner) (Surat, error) {
 		&s.StatusPerkawinan, &s.Agama, &s.Pendidikan, &s.GolonganDarah, &s.Pekerjaan,
 		&s.Alamat, &s.NoKK, &s.NIK, &s.Keperluan, &s.CreatedAt)
 	return s, err
+}
+
+func nullStr(s string) any {
+	if s == "" {
+		return nil
+	}
+	return s
 }
 
 func defaultStr(s, fallback string) string {
