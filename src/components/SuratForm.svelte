@@ -6,9 +6,10 @@
 	let form = $state({
 		rt: '',
 		rw: '',
-		padukuhan: '',
-		desa: '',
-		kecamatan: '',
+		padukuhan: 'Kudu',
+		desa: 'Kudu',
+		kecamatan: 'Tanjungsari',
+		kabupaten: 'Gunungkidul',
 		agama: 'Islam',
 		nama: '',
 		tempat_lahir: '',
@@ -126,22 +127,6 @@
 					<span class="ed-label text-xs text-muted">RW</span>
 					<input bind:value={form.rw} required placeholder="02" class="ed-input w-full mt-1" />
 				</label>
-				<label class="block">
-					<span class="ed-label text-xs text-muted">Padukuhan</span>
-					<input bind:value={form.padukuhan} required class="ed-input w-full mt-1" />
-				</label>
-				<label class="block">
-					<span class="ed-label text-xs text-muted">Desa</span>
-					<input bind:value={form.desa} required class="ed-input w-full mt-1" />
-				</label>
-				<label class="block">
-					<span class="ed-label text-xs text-muted">Kecamatan</span>
-					<input bind:value={form.kecamatan} required class="ed-input w-full mt-1" />
-				</label>
-				<label class="block">
-					<span class="ed-label text-xs text-muted">Kabupaten</span>
-					<input value="Gunungkidul" readonly class="ed-input w-full mt-1 opacity-70" />
-				</label>
 			</div>
 		</fieldset>
 
@@ -186,7 +171,7 @@
 				</label>
 				<label class="block sm:col-span-2">
 					<span class="ed-label text-xs text-muted">Alamat</span>
-					<input bind:value={form.alamat} required class="ed-input w-full mt-1" />
+					<textarea bind:value={form.alamat} required rows="3" class="ed-input w-full mt-1 py-3"></textarea>
 				</label>
 				<label class="block">
 					<span class="ed-label text-xs text-muted">No. KK</span>
