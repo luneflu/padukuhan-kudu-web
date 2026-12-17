@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Select from './admin/Select.svelte';
+	import BirthDateInput from './BirthDateInput.svelte';
 
 	const start = Date.now();
 
@@ -121,11 +122,11 @@
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 				<label class="block">
 					<span class="ed-label text-xs text-muted">RT</span>
-					<input bind:value={form.rt} required placeholder="01" class="ed-input w-full mt-1" />
+					<input bind:value={form.rt} required class="ed-input w-full mt-1" />
 				</label>
 				<label class="block">
 					<span class="ed-label text-xs text-muted">RW</span>
-					<input bind:value={form.rw} required placeholder="02" class="ed-input w-full mt-1" />
+					<input bind:value={form.rw} required class="ed-input w-full mt-1" />
 				</label>
 			</div>
 		</fieldset>
@@ -143,7 +144,7 @@
 				</label>
 				<label class="block">
 					<span class="ed-label text-xs text-muted">Tanggal lahir</span>
-					<input type="date" bind:value={form.tanggal_lahir} required class="ed-input w-full mt-1" />
+					<div class="mt-1"><BirthDateInput bind:value={form.tanggal_lahir} label="Tanggal lahir" /></div>
 				</label>
 				<div class="block">
 					<span class="ed-label text-xs text-muted">Jenis kelamin</span>

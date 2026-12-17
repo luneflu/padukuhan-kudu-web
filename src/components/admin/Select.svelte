@@ -9,15 +9,17 @@
 		options: Option[];
 		label?: string;
 		id?: string;
+		placeholder?: string;
 	}
 
-	let { value = $bindable(''), options, label, id }: Props = $props();
+	let { value = $bindable(''), options, label, id, placeholder }: Props = $props();
 
 	let open = $state(false);
 	let activeIndex = $state(0);
 	let root: HTMLDivElement;
 
-	const current = $derived(options.find((o) => o.value === value) ?? options[0]);
+	const current = $derived(options.find((o) => o.value === value));
+	const shown = $derived(current?.label ?? placeholder ?? options[0]?.label ?? '—');
 
 	function toggle() {
 		open = !open;
@@ -73,7 +75,7 @@
 		onclick={toggle}
 		onkeydown={onKeydown}
 	>
-		<span>{current?.label ?? '—'}</span>
+		<span class:opacity-60={!current}>{shown}</span>
 		<i
 			class="fa-solid fa-chevron-down text-[0.65rem] text-muted transition-transform duration-150"
 			class:rotate-180={open}
