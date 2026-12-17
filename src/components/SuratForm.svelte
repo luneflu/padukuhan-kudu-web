@@ -14,45 +14,6 @@
 	let confirmTarget = $state<Mine | null>(null);
 	let confirmOpen = $state(false);
 
-	const DRAFT_KEY = 'surat-pengantar-draft';
-
-	function saveDraft() {
-		try {
-			localStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-		} catch {
-			/* private mode */
-		}
-	}
-
-	function loadDraft() {
-		try {
-			const raw = localStorage.getItem(DRAFT_KEY);
-			if (!raw) return;
-			const saved = JSON.parse(raw);
-			for (const k of Object.keys(form)) {
-				if (typeof saved[k] === 'string') (form as Record<string, string>)[k] = saved[k];
-			}
-		} catch {
-			/* ignore corrupt draft */
-		}
-	}
-
-	function clearDraft() {
-		try {
-			localStorage.removeItem(DRAFT_KEY);
-		} catch {
-			/* ignore */
-		}
-	}
-
-	// Debounced autosave on any field change.
-	let saveTimer: ReturnType<typeof setTimeout> | undefined;
-	$effect(() => {
-		JSON.stringify(form); // touch all fields
-		clearTimeout(saveTimer);
-		saveTimer = setTimeout(saveDraft, 400);
-	});
-
 	const rtOpts = Array.from({ length: 10 }, (_, i) => {
 		const v = String(i + 1).padStart(2, '0');
 		return { value: v, label: v };
@@ -93,10 +54,7 @@
 		}
 	}
 
-	onMount(() => {
-		loadDraft();
-		loadMine();
-	});
+	onMount(loadMine);
 
 	let form = $state({
 		rt: '',
@@ -183,7 +141,6 @@
 				return;
 			}
 			nomor = body.nomor ?? '';
-			clearDraft();
 			await loadMine();
 			window.scrollTo({ top: 0, behavior: 'smooth' });
 		} finally {
@@ -226,64 +183,64 @@
 		{/if}
 
 		<fieldset class="space-y-4">
-			<legend class="ed-label text-base text-ink-2 uppercase tracking-wide">Wilayah</legend>
+			<legend class="ed-label text-sm text-ink-2 uppercase tracking-wide">Wilayah</legend>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">RT</span>
+					<span class="ed-label text-sm text-ink-2">RT</span>
 					<div class="mt-1"><Select bind:value={form.rt} options={rtOpts} label="RT" placeholder="Pilih RT" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">RW</span>
+					<span class="ed-label text-sm text-ink-2">RW</span>
 					<div class="mt-1"><Select bind:value={form.rw} options={rwOpts} label="RW" placeholder="Pilih RW" /></div>
 				</div>
 			</div>
 		</fieldset>
 
 		<fieldset class="space-y-4">
-			<legend class="ed-label text-base text-ink-2 uppercase tracking-wide">Data pemohon</legend>
+			<legend class="ed-label text-sm text-ink-2 uppercase tracking-wide">Data pemohon</legend>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-base text-ink-2">Nama</span>
+					<span class="ed-label text-sm text-ink-2">Nama</span>
 					<input bind:value={form.nama} required class="ed-input w-full mt-1" />
 				</label>
 				<label class="block">
-					<span class="ed-label text-base text-ink-2">Tempat lahir</span>
+					<span class="ed-label text-sm text-ink-2">Tempat lahir</span>
 					<input bind:value={form.tempat_lahir} required class="ed-input w-full mt-1" />
 				</label>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Tanggal lahir</span>
+					<span class="ed-label text-sm text-ink-2">Tanggal lahir</span>
 					<div class="mt-1"><BirthDateInput bind:value={form.tanggal_lahir} label="Tanggal lahir" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Jenis kelamin</span>
+					<span class="ed-label text-sm text-ink-2">Jenis kelamin</span>
 					<div class="mt-1"><Select bind:value={form.jenis_kelamin} options={opts.jk} label="Jenis kelamin" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Status perkawinan</span>
+					<span class="ed-label text-sm text-ink-2">Status perkawinan</span>
 					<div class="mt-1"><Select bind:value={form.status_perkawinan} options={opts.status} label="Status perkawinan" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Agama</span>
+					<span class="ed-label text-sm text-ink-2">Agama</span>
 					<div class="mt-1"><Select bind:value={form.agama} options={opts.agama} label="Agama" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Pendidikan</span>
+					<span class="ed-label text-sm text-ink-2">Pendidikan</span>
 					<div class="mt-1"><Select bind:value={form.pendidikan} options={opts.pendidikan} label="Pendidikan" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">Golongan darah</span>
+					<span class="ed-label text-sm text-ink-2">Golongan darah</span>
 					<div class="mt-1"><Select bind:value={form.golongan_darah} options={opts.darah} label="Golongan darah" /></div>
 				</div>
 				<label class="block">
-					<span class="ed-label text-base text-ink-2">Pekerjaan</span>
+					<span class="ed-label text-sm text-ink-2">Pekerjaan</span>
 					<input bind:value={form.pekerjaan} required class="ed-input w-full mt-1" />
 				</label>
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-base text-ink-2">Alamat</span>
+					<span class="ed-label text-sm text-ink-2">Alamat</span>
 					<textarea bind:value={form.alamat} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 				<label class="block">
-					<span class="ed-label text-base text-ink-2">
+					<span class="ed-label text-sm text-ink-2">
 						No. KK
 						<span class="text-muted num font-normal">({form.no_kk.length}/16)</span>
 					</span>
@@ -304,7 +261,7 @@
 					{/if}
 				</label>
 				<label class="block">
-					<span class="ed-label text-base text-ink-2">
+					<span class="ed-label text-sm text-ink-2">
 						NIK
 						<span class="text-muted num font-normal">({form.nik.length}/16)</span>
 					</span>
@@ -325,7 +282,7 @@
 					{/if}
 				</label>
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-base text-ink-2">Keperluan</span>
+					<span class="ed-label text-sm text-ink-2">Keperluan</span>
 					<textarea bind:value={form.keperluan} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 			</div>
