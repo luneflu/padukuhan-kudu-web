@@ -148,11 +148,15 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 	colW := width() / 3
 
+	const dots = "(...........................................)"
+
 	pdf.SetFont("Times", "", 9.5)
 	pdf.SetXY(ml+colW, y)
 	pdf.CellFormat(colW, 4.5, "Ketua RT", "", 0, "C", false, 0, "")
+	pdf.SetXY(ml+colW, y+10)
+	pdf.CellFormat(colW, 4, dots, "", 0, "C", false, 0, "")
 
-	y += 13
+	y += 18
 	cols := []struct {
 		label string
 		x     float64
@@ -166,13 +170,13 @@ func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 		if c.label != "" {
 			pdf.SetXY(c.x, y)
 			pdf.MultiCell(colW, 4.2, c.label, "", "C", false)
+			pdf.SetXY(c.x, y+11)
+			pdf.CellFormat(colW, 4, dots, "", 0, "C", false, 0, "")
 		}
-		pdf.SetXY(c.x, y+8)
-		pdf.CellFormat(colW, 4, "(...........................................)", "", 0, "C", false, 0, "")
 	}
 
 	pdf.SetFont("Times", "", 8)
-	y += 13
+	y += 16
 	pdf.SetXY(ml, y)
 	pdf.CellFormat(width(), 4,
 		"Dinas Kependudukan dan Pencatatan Sipil Kabupaten "+dot(s.Kabupaten),
