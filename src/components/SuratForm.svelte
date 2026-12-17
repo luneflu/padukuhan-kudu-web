@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Select from './admin/Select.svelte';
+	import Modal from './admin/Modal.svelte';
 	import BirthDateInput from './BirthDateInput.svelte';
 
 	const start = Date.now();
@@ -10,6 +11,21 @@
 	let mine = $state<Mine[]>([]);
 	let mineLoading = $state(true);
 	let cancelling = $state<number | null>(null);
+	let confirmTarget = $state<Mine | null>(null);
+	let confirmOpen = $state(false);
+
+	const rtOpts = Array.from({ length: 10 }, (_, i) => {
+		const v = String(i + 1).padStart(2, '0');
+		return { value: v, label: v };
+	});
+	const rwOpts = Array.from({ length: 5 }, (_, i) => {
+		const v = String(i + 1).padStart(2, '0');
+		return { value: v, label: v };
+	});
+
+	const digits = (v: string) => v.replace(/\D/g, '').slice(0, 16);
+	const kkInvalid = $derived(form.no_kk.length > 0 && form.no_kk.length !== 16);
+	const nikInvalid = $derived(form.nik.length > 0 && form.nik.length !== 16);
 
 	const fmtDate = (v: string) =>
 		new Date(v).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -24,11 +40,15 @@
 		}
 	}
 
-	async function cancel(id: number) {
+	async function confirmCancel() {
+		if (!confirmTarget) return;
+		const id = confirmTarget.id;
 		cancelling = id;
 		try {
 			const res = await fetch(`/api/surat-pengantar/saya/${id}`, { method: 'DELETE' });
 			if (res.ok || res.status === 404) await loadMine();
+			confirmOpen = false;
+			confirmTarget = null;
 		} finally {
 			cancelling = null;
 		}
@@ -115,7 +135,9 @@
 			});
 			const body = await res.json().catch(() => ({}));
 			if (!res.ok) {
-				error = body.error ?? 'Gagal mengirim permohonan';
+				error =
+					body.error ??
+					'Permohonan gagal dikirim. Periksa koneksi internet lalu coba lagi.';
 				return;
 			}
 			nomor = body.nomor ?? '';
@@ -161,86 +183,106 @@
 		{/if}
 
 		<fieldset class="space-y-4">
-			<legend class="ed-label text-xs text-muted uppercase tracking-wide">Wilayah</legend>
-			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-				<label class="block">
-					<span class="ed-label text-xs text-muted">RT</span>
-					<input bind:value={form.rt} required class="ed-input w-full mt-1" />
-				</label>
-				<label class="block">
-					<span class="ed-label text-xs text-muted">RW</span>
-					<input bind:value={form.rw} required class="ed-input w-full mt-1" />
-				</label>
+			<legend class="ed-label text-sm text-ink-2 uppercase tracking-wide">Wilayah</legend>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<div class="block">
+					<span class="ed-label text-sm text-ink-2">RT</span>
+					<div class="mt-1"><Select bind:value={form.rt} options={rtOpts} label="RT" placeholder="Pilih RT" /></div>
+				</div>
+				<div class="block">
+					<span class="ed-label text-sm text-ink-2">RW</span>
+					<div class="mt-1"><Select bind:value={form.rw} options={rwOpts} label="RW" placeholder="Pilih RW" /></div>
+				</div>
 			</div>
 		</fieldset>
 
 		<fieldset class="space-y-4">
-			<legend class="ed-label text-xs text-muted uppercase tracking-wide">Data pemohon</legend>
+			<legend class="ed-label text-sm text-ink-2 uppercase tracking-wide">Data pemohon</legend>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-xs text-muted">Nama</span>
+					<span class="ed-label text-sm text-ink-2">Nama</span>
 					<input bind:value={form.nama} required class="ed-input w-full mt-1" />
 				</label>
 				<label class="block">
-					<span class="ed-label text-xs text-muted">Tempat lahir</span>
+					<span class="ed-label text-sm text-ink-2">Tempat lahir</span>
 					<input bind:value={form.tempat_lahir} required class="ed-input w-full mt-1" />
 				</label>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Tanggal lahir</span>
+					<span class="ed-label text-sm text-ink-2">Tanggal lahir</span>
 					<div class="mt-1"><BirthDateInput bind:value={form.tanggal_lahir} label="Tanggal lahir" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Jenis kelamin</span>
+					<span class="ed-label text-sm text-ink-2">Jenis kelamin</span>
 					<div class="mt-1"><Select bind:value={form.jenis_kelamin} options={opts.jk} label="Jenis kelamin" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Status perkawinan</span>
+					<span class="ed-label text-sm text-ink-2">Status perkawinan</span>
 					<div class="mt-1"><Select bind:value={form.status_perkawinan} options={opts.status} label="Status perkawinan" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Agama</span>
+					<span class="ed-label text-sm text-ink-2">Agama</span>
 					<div class="mt-1"><Select bind:value={form.agama} options={opts.agama} label="Agama" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Pendidikan</span>
+					<span class="ed-label text-sm text-ink-2">Pendidikan</span>
 					<div class="mt-1"><Select bind:value={form.pendidikan} options={opts.pendidikan} label="Pendidikan" /></div>
 				</div>
 				<div class="block">
-					<span class="ed-label text-xs text-muted">Golongan darah</span>
+					<span class="ed-label text-sm text-ink-2">Golongan darah</span>
 					<div class="mt-1"><Select bind:value={form.golongan_darah} options={opts.darah} label="Golongan darah" /></div>
 				</div>
 				<label class="block">
-					<span class="ed-label text-xs text-muted">Pekerjaan</span>
+					<span class="ed-label text-sm text-ink-2">Pekerjaan</span>
 					<input bind:value={form.pekerjaan} required class="ed-input w-full mt-1" />
 				</label>
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-xs text-muted">Alamat</span>
+					<span class="ed-label text-sm text-ink-2">Alamat</span>
 					<textarea bind:value={form.alamat} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 				<label class="block">
-					<span class="ed-label text-xs text-muted">No. KK</span>
+					<span class="ed-label text-sm text-ink-2">
+						No. KK
+						<span class="text-muted num font-normal">({form.no_kk.length}/16)</span>
+					</span>
 					<input
 						bind:value={form.no_kk}
+						oninput={(e) => (form.no_kk = digits(e.currentTarget.value))}
 						required
 						inputmode="numeric"
 						maxlength="16"
-						placeholder="16 digit"
+						placeholder="16 angka sesuai KK"
 						class="ed-input w-full mt-1 num"
+						class:border-error={kkInvalid}
+						aria-invalid={kkInvalid}
+						aria-describedby="kk-help"
 					/>
+					{#if kkInvalid}
+						<p id="kk-help" class="text-sm text-error mt-1">Nomor KK harus 16 angka.</p>
+					{/if}
 				</label>
 				<label class="block">
-					<span class="ed-label text-xs text-muted">NIK</span>
+					<span class="ed-label text-sm text-ink-2">
+						NIK
+						<span class="text-muted num font-normal">({form.nik.length}/16)</span>
+					</span>
 					<input
 						bind:value={form.nik}
+						oninput={(e) => (form.nik = digits(e.currentTarget.value))}
 						required
 						inputmode="numeric"
 						maxlength="16"
-						placeholder="16 digit"
+						placeholder="16 angka sesuai KTP"
 						class="ed-input w-full mt-1 num"
+						class:border-error={nikInvalid}
+						aria-invalid={nikInvalid}
+						aria-describedby="nik-help"
 					/>
+					{#if nikInvalid}
+						<p id="nik-help" class="text-sm text-error mt-1">NIK harus 16 angka.</p>
+					{/if}
 				</label>
 				<label class="block sm:col-span-2">
-					<span class="ed-label text-xs text-muted">Keperluan</span>
+					<span class="ed-label text-sm text-ink-2">Keperluan</span>
 					<textarea bind:value={form.keperluan} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 			</div>
@@ -254,7 +296,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-rule">
 			<p class="text-xs text-muted ed-label">
 				<i class="fa-solid fa-lock mr-1" aria-hidden="true"></i>
-				Data hanya dipakai untuk pembuatan surat.
+				Data hanya dipakai untuk pembuatan surat. Butuh bantuan? Hubungi balai padukuhan.
 			</p>
 			<button type="submit" class="ed-btn-primary min-h-10 px-5 text-sm gap-2" disabled={sending}>
 				<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
@@ -282,7 +324,10 @@
 					<button
 						type="button"
 						class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
-						onclick={() => cancel(m.id)}
+						onclick={() => {
+							confirmTarget = m;
+							confirmOpen = true;
+						}}
 						disabled={cancelling === m.id}
 					>
 						<i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -293,3 +338,32 @@
 		</ul>
 	</section>
 {/if}
+
+<Modal bind:open={confirmOpen} title="Batalkan permohonan?">
+	{#if confirmTarget}
+		<p class="text-base text-ink-2">
+			Permohonan <strong class="text-ink num">{confirmTarget.nomor}</strong> atas nama
+			<strong class="text-ink">{confirmTarget.nama}</strong> akan dihapus dan tidak bisa
+			dikembalikan.
+		</p>
+	{/if}
+	<div class="flex flex-wrap justify-end gap-2">
+		<button
+			type="button"
+			class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
+			onclick={() => (confirmOpen = false)}
+		>
+			<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+			<span>Jangan hapus</span>
+		</button>
+		<button
+			type="button"
+			class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
+			onclick={confirmCancel}
+			disabled={cancelling !== null}
+		>
+			<i class="fa-solid fa-trash" aria-hidden="true"></i>
+			<span>{cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
+		</button>
+	</div>
+</Modal>
