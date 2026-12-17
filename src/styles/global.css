@@ -260,6 +260,14 @@
   outline-offset: 2px;
 }
 
+.ed-textarea {
+  min-height: 6rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-card);
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .ed-select {
   min-height: 48px;
   padding: 0 var(--space-xl) 0 var(--space-md);

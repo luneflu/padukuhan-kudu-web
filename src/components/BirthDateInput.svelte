@@ -39,13 +39,12 @@
 </script>
 
 <div>
-	<div class="grid grid-cols-3 gap-2">
-		<Select bind:value={day} options={dayOpts} label="Tanggal" placeholder="Tgl" />
-		<Select bind:value={month} options={monthOpts} label="Bulan" placeholder="Bulan" />
-		<Select bind:value={year} options={yearOpts} label="Tahun" placeholder="Tahun" />
+	<div class="grid grid-cols-[1fr_1.6fr_1.2fr] gap-2">
+		<Select bind:value={day} options={dayOpts} label={`${label ?? 'Tanggal'} — hari`} placeholder="Tgl" />
+		<Select bind:value={month} options={monthOpts} label={`${label ?? 'Tanggal'} — bulan`} placeholder="Bulan" />
+		<Select bind:value={year} options={yearOpts} label={`${label ?? 'Tanggal'} — tahun`} placeholder="Tahun" />
 	</div>
 	{#if invalid}
 		<p class="text-xs text-error mt-1" role="alert">Tanggal tidak valid untuk bulan tersebut.</p>
 	{/if}
-	{@html `<span hidden aria-hidden="true">${label ?? ''}</span>`}
 </div>

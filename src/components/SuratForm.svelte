@@ -142,10 +142,10 @@
 					<span class="ed-label text-xs text-muted">Tempat lahir</span>
 					<input bind:value={form.tempat_lahir} required class="ed-input w-full mt-1" />
 				</label>
-				<label class="block">
+				<div class="block">
 					<span class="ed-label text-xs text-muted">Tanggal lahir</span>
 					<div class="mt-1"><BirthDateInput bind:value={form.tanggal_lahir} label="Tanggal lahir" /></div>
-				</label>
+				</div>
 				<div class="block">
 					<span class="ed-label text-xs text-muted">Jenis kelamin</span>
 					<div class="mt-1"><Select bind:value={form.jenis_kelamin} options={opts.jk} label="Jenis kelamin" /></div>
@@ -172,7 +172,7 @@
 				</label>
 				<label class="block sm:col-span-2">
 					<span class="ed-label text-xs text-muted">Alamat</span>
-					<textarea bind:value={form.alamat} required rows="3" class="ed-input w-full mt-1 py-3"></textarea>
+					<textarea bind:value={form.alamat} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 				<label class="block">
 					<span class="ed-label text-xs text-muted">No. KK</span>
@@ -198,7 +198,7 @@
 				</label>
 				<label class="block sm:col-span-2">
 					<span class="ed-label text-xs text-muted">Keperluan</span>
-					<textarea bind:value={form.keperluan} required rows="3" class="ed-input w-full mt-1 py-3"></textarea>
+					<textarea bind:value={form.keperluan} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
 				</label>
 			</div>
 		</fieldset>
