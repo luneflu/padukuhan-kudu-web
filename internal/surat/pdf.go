@@ -91,12 +91,12 @@ func body(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 
 	rows := [][2]string{
 		{"Nama", s.Nama},
-		{"Tempat tgl. Lahir", s.TempatLahir + ", " + s.TanggalLahir},
-		{"Jenis Kelamin", s.JenisKelamin},
-		{"Status Perkawinan", s.StatusPerkawinan},
+		{"Tempat, tgl. lahir", s.TempatLahir + ", " + s.TanggalLahir},
+		{"Jenis kelamin", s.JenisKelamin},
+		{"Status perkawinan", s.StatusPerkawinan},
 		{"Agama", s.Agama},
 		{"Pendidikan", s.Pendidikan},
-		{"Golongan Darah", s.GolonganDarah},
+		{"Golongan darah", s.GolonganDarah},
 		{"Pekerjaan", s.Pekerjaan},
 		{"Alamat", s.Alamat},
 		{"No. KK", s.NoKK},
@@ -108,10 +108,11 @@ func body(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 	labelW := 30.0
 	valueW := width() - labelW - gutter
 
-	top := y
 	for _, row := range rows {
 		pdf.SetXY(ml, y)
 		pdf.CellFormat(labelW, 3.9, row[0], "", 0, "L", false, 0, "")
+		pdf.SetXY(ml+labelW, y)
+		pdf.CellFormat(gutter, 3.9, ":", "", 0, "L", false, 0, "")
 		pdf.SetXY(ml+labelW+gutter, y)
 		lines := pdf.SplitLines([]byte(row[1]), valueW)
 		pdf.MultiCell(valueW, 3.9, row[1], "", "L", false)
@@ -121,10 +122,6 @@ func body(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 		}
 		y += h
 	}
-
-	pdf.SetDashPattern([]float64{0.6, 0.6}, 0.2)
-	pdf.Line(ml+labelW+gutter/2, top, ml+labelW+gutter/2, y)
-	pdf.SetDashPattern([]float64{}, 0)
 
 	return y + 2
 }
@@ -178,7 +175,7 @@ func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 	y += 13
 	pdf.SetXY(ml, y)
 	pdf.CellFormat(width(), 4,
-		"Dinas Kependudukan Dan Pencatatan Sipil Kabupaten "+dot(s.Kabupaten),
+		"Dinas Kependudukan dan Pencatatan Sipil Kabupaten "+dot(s.Kabupaten),
 		"", 0, "C", false, 0, "")
 }
 
