@@ -226,13 +226,13 @@
 					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 					<span>Tutup</span>
 				</button>
-				<a
+				<!-- <a
 					href={`/api/surat-pengantar/${detail.id}/pdf`}
 					class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
 				>
 					<i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
 					<span>Unduh PDF</span>
-				</a>
+				</a> -->
 			</div>
 		</div>
 	{/if}

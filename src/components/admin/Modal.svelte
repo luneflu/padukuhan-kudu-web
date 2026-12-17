@@ -8,29 +8,104 @@
 	let { open = $bindable(false), title, children }: Props = $props();
 
 	let dialog: HTMLDialogElement;
+	let closing = $state(false);
+
+	const reduced = () =>
+		typeof window !== 'undefined' &&
+		window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function close() {
+		if (!dialog?.open || closing) return;
+		open = false;
+		if (reduced()) {
+			dialog.close();
+			return;
+		}
+		closing = true;
+		window.setTimeout(() => {
+			closing = false;
+			dialog.close();
+		}, 180);
+	}
 
 	$effect(() => {
 		if (!dialog) return;
-		if (open && !dialog.open) dialog.showModal();
-		if (!open && dialog.open) dialog.close();
+		if (open && !dialog.open) {
+			dialog.showModal();
+			closing = false;
+		}
+		if (!open && dialog.open && !closing) close();
 	});
-
-	function onClose() {
-		open = false;
-	}
 </script>
 
 <dialog
 	bind:this={dialog}
-	onclose={onClose}
+	onclose={() => (open = false)}
 	oncancel={(event) => {
 		event.preventDefault();
-		open = false;
+		close();
 	}}
-	class="m-auto w-[min(36rem,calc(100vw-2rem))] max-h-none overflow-visible bg-transparent p-0 backdrop:bg-ink/50"
+	onclick={(event) => {
+		if (event.target === dialog) close();
+	}}
+	class="m-auto w-[min(36rem,calc(100vw-2rem))] max-h-none overflow-visible bg-transparent p-0"
+	class:closing
 >
 	<div class="ed-well bg-paper-2 p-6 space-y-5">
 		<h3 class="text-lg font-display font-semibold text-ink">{title}</h3>
 		{@render children?.()}
 	</div>
 </dialog>
+
+<style>
+	dialog[open] {
+		animation: modal-in var(--dur-long) var(--ease-out);
+	}
+
+	dialog[open]::backdrop {
+		animation: backdrop-in var(--dur-short) var(--ease-out);
+	}
+
+	dialog[open].closing {
+		animation: modal-out 180ms var(--ease-out) forwards;
+	}
+
+	dialog[open].closing::backdrop {
+		animation: backdrop-out 180ms var(--ease-out) forwards;
+	}
+
+	@keyframes modal-in {
+		from {
+			opacity: 0;
+			transform: translateY(1.25rem) scale(0.985);
+		}
+	}
+
+	@keyframes modal-out {
+		to {
+			opacity: 0;
+			transform: translateY(0.75rem) scale(0.99);
+		}
+	}
+
+	@keyframes backdrop-in {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@keyframes backdrop-out {
+		to {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		dialog[open],
+		dialog[open]::backdrop,
+		dialog[open].closing,
+		dialog[open].closing::backdrop {
+			animation: none;
+		}
+	}
+</style>
