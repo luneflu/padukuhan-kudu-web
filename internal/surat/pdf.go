@@ -148,7 +148,7 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 	pdf.SetFont("Times", "", 9.5)
 	pdf.SetXY(ml, y)
 	pdf.CellFormat(width(), 4.5, fmt.Sprintf("%s, .................. %d", s.Padukuhan, yearOf(s)), "", 0, "R", false, 0, "")
-	return y + 6
+	return y + 8
 }
 
 func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
@@ -158,28 +158,23 @@ func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 
 	pdf.SetFont("Times", "", 9.5)
 
-	// Ketua RT sits alone, centred in the middle column.
-	pdf.SetXY(ml+colW3, y)
-	pdf.CellFormat(colW3, 4.5, "Ketua RT", "", 0, "C", false, 0, "")
-	ketuaDotsY := y + 4.5 + dotsGap
-	pdf.SetXY(ml+colW3, ketuaDotsY)
-	pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
-
-	// Second row: Dukuh (left) and Ketua RW (right).
-	rowY := ketuaDotsY + 4 + 5
-	cols := []struct {
+	// Row 1: Ketua RT (middle). Row 2: Dukuh (left), Ketua RW (right).
+	rows := [][]struct {
 		label string
 		x     float64
 	}{
-		{"Mengetahui :\nDukuh", ml},
-		{"Mengetahui :\nKetua RW", ml + colW3*2},
+		{{"Ketua RT", ml + colW3}},
+		{{"Mengetahui :\nDukuh", ml}, {"Mengetahui :\nKetua RW", ml + colW3*2}},
 	}
 
-	for _, c := range cols {
-		pdf.SetXY(c.x, rowY)
-		pdf.MultiCell(colW3, 4.2, c.label, "", "C", false)
-		pdf.SetXY(c.x, pdf.GetY()+dotsGap)
-		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+	for _, row := range rows {
+		for _, c := range row {
+			pdf.SetXY(c.x, y)
+			pdf.MultiCell(colW3, 4.2, c.label, "", "C", false)
+			pdf.SetXY(c.x, pdf.GetY()+dotsGap)
+			pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+		}
+		y = pdf.GetY() + 4 + dotsGap
 	}
 
 	// Pinned to the bottom margin (inside the auto page-break guard).
