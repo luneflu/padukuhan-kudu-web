@@ -18,26 +18,20 @@ func NewHandler(mgr *Manager, repo *user.Repo) *Handler {
 	return &Handler{mgr: mgr, repo: repo}
 }
 
-func (h *Handler) Register(mux *http.ServeMux) {
-	mux.HandleFunc("POST /api/auth/login", h.login)
-	mux.HandleFunc("POST /api/auth/logout", h.logout)
-	mux.HandleFunc("GET /api/auth/me", h.me)
-}
-
-func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	var in struct {
 		Email    string `json:"email"`
 		Password string `json:"password"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
+		api.FailProblem(w, api.BadBody())
 		return
 	}
 
 	u, err := h.repo.Authenticate(r.Context(), in.Email, in.Password)
 	if err != nil {
 		if errors.Is(err, user.ErrWrongPassword) {
-			api.Error(w, http.StatusUnauthorized, user.ErrWrongPassword.Error())
+			api.Fail(w, 0, user.ErrWrongPassword)
 			return
 		}
 		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
@@ -51,15 +45,15 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 	api.OK(w, u)
 }
 
-func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 	h.mgr.Clear(w)
 	api.NoContent(w)
 }
 
-func (h *Handler) me(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	s, ok := h.mgr.Read(r)
 	if !ok {
-		api.Error(w, http.StatusUnauthorized, api.MsgUnauthorized)
+		api.Fail(w, 0, api.Problem{Status: http.StatusUnauthorized, Code: api.CodeUnauthorized, Message: api.MsgUnauthorized})
 		return
 	}
 	api.OK(w, map[string]any{

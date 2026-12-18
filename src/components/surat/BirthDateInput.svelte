@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Select from './admin/Select.svelte';
+	import Select from '../ui/Select.svelte';
 
 	interface Props {
 		value?: string;

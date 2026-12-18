@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { navigate } from 'astro:transitions/client';
-	import Select from './Select.svelte';
-	import Modal from './Modal.svelte';
-
-	type RW = { id: number; kode: string; ketua: string };
-	type RT = { id: number; kode: string; rw_id: number; rw_kode: string; ketua: string };
+	import Select from '../ui/Select.svelte';
+	import Modal from '../ui/Modal.svelte';
+	import { api } from '../../lib/api';
+	import type { RW, RT, Wilayah } from '../../lib/types';
 
 	let rws = $state<RW[]>([]);
 	let rts = $state<RT[]>([]);
@@ -25,24 +23,19 @@
 	let delOpen = $state(false);
 	let delTarget = $state<{ kind: 'rw' | 'rt'; id: number; label: string } | null>(null);
 
-	const api = (path: string, init?: RequestInit) =>
-		fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init });
-
 	const rwOpts = $derived(rws.map((w) => ({ value: String(w.id), label: `RW ${w.kode}` })));
 
 	async function load() {
 		loading = true;
 		try {
-			const res = await api('/api/wilayah');
-			if (res.status === 401) return void (await navigate('/admin/login'));
+			const res = await api<Wilayah>('/api/wilayah', { auth: true, fallback: 'Gagal memuat data wilayah.' });
 			if (!res.ok) {
-				error = 'Gagal memuat data wilayah';
+				error = res.error;
 				return;
 			}
-			const body = await res.json();
-			rws = body.rw ?? [];
-			rts = body.rt ?? [];
-			dukuh = body.dukuh ?? '';
+			rws = res.data?.rw ?? [];
+			rts = res.data?.rt ?? [];
+			dukuh = res.data?.dukuh ?? '';
 		} finally {
 			loading = false;
 		}
@@ -56,9 +49,14 @@
 	async function saveRW(event: SubmitEvent) {
 		event.preventDefault();
 		error = '';
-		const res = await api('/api/wilayah/rw', { method: 'POST', body: JSON.stringify(rwForm) });
+		const res = await api('/api/wilayah/rw', {
+			method: 'POST',
+			body: JSON.stringify(rwForm),
+			auth: true,
+			fallback: 'Gagal menyimpan RW.',
+		});
 		if (!res.ok) {
-			error = (await res.json().catch(() => ({}))).error ?? 'Gagal menyimpan RW';
+			error = res.error;
 			return;
 		}
 		rwOpen = false;
@@ -76,9 +74,14 @@
 		event.preventDefault();
 		error = '';
 		const payload = { ...rtForm, rw_id: Number(rtForm.rw_id) };
-		const res = await api('/api/wilayah/rt', { method: 'POST', body: JSON.stringify(payload) });
+		const res = await api('/api/wilayah/rt', {
+			method: 'POST',
+			body: JSON.stringify(payload),
+			auth: true,
+			fallback: 'Gagal menyimpan RT.',
+		});
 		if (!res.ok) {
-			error = (await res.json().catch(() => ({}))).error ?? 'Gagal menyimpan RT';
+			error = res.error;
 			return;
 		}
 		rtOpen = false;
@@ -93,9 +96,14 @@
 	async function saveDukuh(event: SubmitEvent) {
 		event.preventDefault();
 		error = '';
-		const res = await api('/api/wilayah/dukuh', { method: 'POST', body: JSON.stringify({ dukuh: dukuhInput }) });
+		const res = await api('/api/wilayah/dukuh', {
+			method: 'POST',
+			body: JSON.stringify({ dukuh: dukuhInput }),
+			auth: true,
+			fallback: 'Gagal menyimpan nama dukuh.',
+		});
 		if (!res.ok) {
-			error = (await res.json().catch(() => ({}))).error ?? 'Gagal menyimpan dukuh';
+			error = res.error;
 			return;
 		}
 		dukuhOpen = false;
@@ -105,9 +113,9 @@
 	async function confirmDelete() {
 		if (!delTarget) return;
 		const path = delTarget.kind === 'rw' ? `/api/wilayah/rw/${delTarget.id}` : `/api/wilayah/rt/${delTarget.id}`;
-		const res = await api(path, { method: 'DELETE' });
+		const res = await api(path, { method: 'DELETE', auth: true, fallback: 'Gagal menghapus wilayah.' });
 		if (!res.ok) {
-			error = 'Gagal menghapus';
+			error = res.error;
 			return;
 		}
 		delOpen = false;

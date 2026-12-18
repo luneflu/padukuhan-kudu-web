@@ -104,7 +104,7 @@ func (m *Manager) Read(r *http.Request) (Session, bool) {
 func (m *Manager) Require(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := m.Read(r); !ok {
-			api.Error(w, http.StatusUnauthorized, api.MsgUnauthorized)
+			api.FailProblem(w, api.Problem{Status: http.StatusUnauthorized, Code: api.CodeUnauthorized, Message: api.MsgUnauthorized})
 			return
 		}
 		next(w, r)

@@ -6,7 +6,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"errors"
 	"net"
 	"net/http"
 	"strconv"
@@ -35,18 +34,6 @@ type Handler struct {
 
 func NewHandler(repo *Repo, limiter *Limiter, officials OfficialsLookup) *Handler {
 	return &Handler{repo: repo, limiter: limiter, officials: officials}
-}
-
-func (h *Handler) Register(mux *http.ServeMux, require func(http.HandlerFunc) http.HandlerFunc) {
-	// Public
-	mux.HandleFunc("POST /api/surat-pengantar", h.create)
-	mux.HandleFunc("GET /api/surat-pengantar/saya", h.mine)
-	mux.HandleFunc("DELETE /api/surat-pengantar/saya/{id}", h.removeMine)
-	// Admin
-	mux.HandleFunc("GET /api/surat-pengantar", require(h.list))
-	mux.HandleFunc("GET /api/surat-pengantar/{id}", require(h.get))
-	mux.HandleFunc("GET /api/surat-pengantar/{id}/pdf", require(h.pdf))
-	mux.HandleFunc("DELETE /api/surat-pengantar/{id}", require(h.remove))
 }
 
 func clientHash(r *http.Request) string {
@@ -93,10 +80,10 @@ func submitterToken(w http.ResponseWriter, r *http.Request) string {
 	return t
 }
 
-func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var in Input
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&in); err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
+		api.FailProblem(w, api.BadBody())
 		return
 	}
 
@@ -110,7 +97,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	if t0 := strings.TrimSpace(r.Header.Get("X-Form-Start")); t0 != "" {
 		if ms, err := strconv.ParseInt(t0, 10, 64); err == nil {
 			if time.Since(time.UnixMilli(ms)) < 3*time.Second {
-				api.Error(w, http.StatusTooManyRequests, "Formulir terkirim terlalu cepat. Isi formulir lalu kirim ulang.")
+				api.FailProblem(w, api.Problem{Status: http.StatusTooManyRequests, Code: api.CodeTooMany, Message: "Formulir terkirim terlalu cepat. Isi formulir lalu kirim ulang."})
 				return
 			}
 		}
@@ -119,25 +106,20 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	ipHash := clientHash(r)
 	if ok, retry := h.limiter.Allow(ipHash); !ok {
 		w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
-		api.Error(w, http.StatusTooManyRequests, "Terlalu banyak pengajuan dari jaringan ini. Coba lagi nanti.")
+		api.FailProblem(w, api.Problem{Status: http.StatusTooManyRequests, Code: api.CodeTooMany, Message: "Terlalu banyak pengajuan dari jaringan ini. Coba lagi nanti."})
 		return
 	}
 
 	token := submitterToken(w, r)
 	s, err := h.repo.Create(r.Context(), in, ipHash, token)
 	if err != nil {
-		status := http.StatusBadRequest
-		if errors.Is(err, ErrNama) || errors.Is(err, ErrNIK) ||
-			errors.Is(err, ErrNoKK) || errors.Is(err, ErrKeperluan) {
-			status = http.StatusUnprocessableEntity
-		}
-		api.Fail(w, status, err)
+		api.Fail(w, 0, err)
 		return
 	}
 	api.Created(w, s)
 }
 
-func (h *Handler) mine(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Mine(w http.ResponseWriter, r *http.Request) {
 	c, err := r.Cookie(tokenCookie)
 	if err != nil || c.Value == "" {
 		api.OK(w, map[string]any{"data": []Surat{}})
@@ -151,10 +133,10 @@ func (h *Handler) mine(w http.ResponseWriter, r *http.Request) {
 	api.OK(w, map[string]any{"data": items})
 }
 
-func (h *Handler) removeMine(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) DeleteMine(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadID)
+		api.FailProblem(w, api.BadID())
 		return
 	}
 	c, err := r.Cookie(tokenCookie)
@@ -163,17 +145,13 @@ func (h *Handler) removeMine(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.repo.DeleteByToken(r.Context(), id, c.Value); err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrNotFound) {
-			status = http.StatusNotFound
-		}
-		api.Fail(w, status, err)
+		api.Fail(w, 0, err)
 		return
 	}
 	api.NoContent(w)
 }
 
-func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	items, err := h.repo.List(r.Context())
 	if err != nil {
 		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
@@ -182,54 +160,42 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	api.OK(w, map[string]any{"data": items})
 }
 
-func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadID)
+		api.FailProblem(w, api.BadID())
 		return
 	}
 	s, err := h.repo.Get(r.Context(), id)
 	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrNotFound) {
-			status = http.StatusNotFound
-		}
-		api.Fail(w, status, err)
+		api.Fail(w, 0, err)
 		return
 	}
 	api.OK(w, s)
 }
 
-func (h *Handler) remove(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadID)
+		api.FailProblem(w, api.BadID())
 		return
 	}
 	if err := h.repo.Delete(r.Context(), id); err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrNotFound) {
-			status = http.StatusNotFound
-		}
-		api.Fail(w, status, err)
+		api.Fail(w, 0, err)
 		return
 	}
 	api.NoContent(w)
 }
 
-func (h *Handler) pdf(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) PDF(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		api.Error(w, http.StatusBadRequest, api.MsgBadID)
+		api.FailProblem(w, api.BadID())
 		return
 	}
 	s, err := h.repo.Get(r.Context(), id)
 	if err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrNotFound) {
-			status = http.StatusNotFound
-		}
-		api.Fail(w, status, err)
+		api.Fail(w, 0, err)
 		return
 	}
 

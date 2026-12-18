@@ -1,22 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { navigate } from 'astro:transitions/client';
+	import { api } from '../../lib/api';
+	import type { User } from '../../lib/types';
 
 	let totalUsers = $state<number | null>(null);
 	let error = $state('');
 
 	onMount(async () => {
-		const res = await fetch('/api/users', { credentials: 'include' });
-		if (res.status === 401) {
-			await navigate('/admin/login');
-			return;
-		}
+		const res = await api<{ data: User[] }>('/api/users', { auth: true, fallback: 'Gagal memuat data.' });
 		if (!res.ok) {
-			error = 'Gagal memuat data';
+			error = res.error;
 			return;
 		}
-		const body = await res.json();
-		totalUsers = body.data?.length ?? 0;
+		totalUsers = res.data?.data?.length ?? 0;
 	});
 </script>
 

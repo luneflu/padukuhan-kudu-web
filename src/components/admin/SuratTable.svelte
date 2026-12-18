@@ -1,32 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { navigate } from 'astro:transitions/client';
-	import Modal from './Modal.svelte';
-
-	type Surat = {
-		id: number;
-		nomor: string;
-		rt: string;
-		rw: string;
-		padukuhan: string;
-		desa: string;
-		kecamatan: string;
-		kabupaten: string;
-		nama: string;
-		tempat_lahir: string;
-		tanggal_lahir: string;
-		jenis_kelamin: string;
-		status_perkawinan: string;
-		agama: string;
-		pendidikan: string;
-		golongan_darah: string;
-		pekerjaan: string;
-		alamat: string;
-		no_kk: string;
-		nik: string;
-		keperluan: string;
-		created_at: string;
-	};
+	import Modal from '../ui/Modal.svelte';
+	import { api } from '../../lib/api';
+	import { fmtDate } from '../../lib/format';
+	import type { Surat } from '../../lib/types';
 
 	let items = $state<Surat[]>([]);
 	let loading = $state(true);
@@ -37,20 +14,19 @@
 	let deleteOpen = $state(false);
 	let deleting = $state(false);
 
-	const api = (path: string, init?: RequestInit) =>
-		fetch(path, { credentials: 'include', headers: { 'Content-Type': 'application/json' }, ...init });
-
 	async function load() {
 		loading = true;
 		error = '';
 		try {
-			const res = await api('/api/surat-pengantar');
-			if (res.status === 401) return void (await navigate('/admin/login'));
+			const res = await api<{ data: Surat[] }>('/api/surat-pengantar', {
+				auth: true,
+				fallback: 'Gagal memuat data surat.',
+			});
 			if (!res.ok) {
-				error = 'Gagal memuat data';
+				error = res.error;
 				return;
 			}
-			items = (await res.json()).data ?? [];
+			items = res.data?.data ?? [];
 		} finally {
 			loading = false;
 		}
@@ -65,9 +41,9 @@
 		if (!detail) return;
 		deleting = true;
 		try {
-			const res = await api(`/api/surat-pengantar/${detail.id}`, { method: 'DELETE' });
+			const res = await api(`/api/surat-pengantar/${detail.id}`, { method: 'DELETE', auth: true });
 			if (!res.ok) {
-				error = 'Gagal menghapus';
+				error = res.error;
 				return;
 			}
 			deleteOpen = false;
@@ -79,8 +55,6 @@
 	}
 
 	const mask = (v: string) => (v ? v.slice(0, 4) + '••••••••' + v.slice(-4) : '—');
-	const fmtDate = (v: string) =>
-		new Date(v).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
 
 	onMount(load);
 </script>

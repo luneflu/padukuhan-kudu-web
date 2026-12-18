@@ -7,14 +7,16 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"padukuhan-kudu-web/internal/api"
 )
 
 var (
-	ErrNotFound  = errors.New("Surat tidak ditemukan.")
-	ErrNama      = errors.New("Nama wajib diisi.")
-	ErrNIK       = errors.New("NIK harus 16 angka.")
-	ErrNoKK      = errors.New("Nomor KK harus 16 angka.")
-	ErrKeperluan = errors.New("Keperluan wajib diisi.")
+	ErrNotFound  = api.NewProblem(api.CodeNotFound, "Surat tidak ditemukan.")
+	ErrNama      = api.NewProblem(api.CodeNama, "Nama wajib diisi.")
+	ErrNIK       = api.NewProblem(api.CodeNIK, "NIK harus 16 angka.")
+	ErrNoKK      = api.NewProblem(api.CodeNoKK, "Nomor KK harus 16 angka.")
+	ErrKeperluan = api.NewProblem(api.CodeKeperluan, "Keperluan wajib diisi.")
 )
 
 type Surat struct {

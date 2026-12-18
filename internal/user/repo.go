@@ -8,15 +8,17 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+
+	"padukuhan-kudu-web/internal/api"
 )
 
 var (
-	ErrNotFound      = errors.New("Pengguna tidak ditemukan.")
-	ErrEmailTaken    = errors.New("Email sudah terdaftar.")
-	ErrInvalidEmail  = errors.New("Format email tidak valid.")
-	ErrEmptyPassword = errors.New("Kata sandi wajib diisi.")
-	ErrEmptyName     = errors.New("Nama wajib diisi.")
-	ErrWrongPassword = errors.New("Email atau kata sandi salah.")
+	ErrNotFound      = api.NewProblem(api.CodeNotFound, "Pengguna tidak ditemukan.")
+	ErrEmailTaken    = api.NewProblem(api.CodeEmailTaken, "Email sudah terdaftar.")
+	ErrInvalidEmail  = api.NewProblem(api.CodeInvalidEmail, "Format email tidak valid.")
+	ErrEmptyPassword = api.NewProblem(api.CodeEmptyPass, "Kata sandi wajib diisi.")
+	ErrEmptyName     = api.NewProblem(api.CodeEmptyName, "Nama wajib diisi.")
+	ErrWrongPassword = api.NewProblem(api.CodeWrongPass, "Email atau kata sandi salah.")
 	DefaultRoles     = []string{"admin", "editor"}
 )
 

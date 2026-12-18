@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { navigate } from 'astro:transitions/client';
+	import { api } from '../../lib/api';
 
 	let email = $state('');
 	let password = $state('');
@@ -8,7 +9,7 @@
 	let loading = $state(false);
 
 	onMount(async () => {
-		const res = await fetch('/api/auth/me', { credentials: 'include' });
+		const res = await api('/api/auth/me');
 		if (res.ok) navigate('/admin/users');
 	});
 
@@ -17,15 +18,13 @@
 		error = '';
 		loading = true;
 		try {
-			const res = await fetch('/api/auth/login', {
+			const res = await api('/api/auth/login', {
 				method: 'POST',
-				credentials: 'include',
-				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ email, password }),
+				fallback: 'Gagal masuk.',
 			});
 			if (!res.ok) {
-				const body = await res.json().catch(() => ({}));
-				error = body.error ?? 'Gagal masuk';
+				error = res.error;
 				return;
 			}
 			await navigate('/admin/users');

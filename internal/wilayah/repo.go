@@ -7,13 +7,15 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"padukuhan-kudu-web/internal/api"
 )
 
 var (
-	ErrNotFound  = errors.New("Wilayah tidak ditemukan.")
-	ErrKode      = errors.New("Kode wilayah harus 3 angka, misalnya 001.")
-	ErrKodeTaken = errors.New("Kode wilayah itu sudah dipakai.")
-	ErrRWMissing = errors.New("RW untuk RT ini belum ada. Tambah RW dahulu.")
+	ErrNotFound  = api.NewProblem(api.CodeNotFound, "Wilayah tidak ditemukan.")
+	ErrKode      = api.NewProblem(api.CodeKode, "Kode wilayah harus 3 angka, misalnya 001.")
+	ErrKodeTaken = api.NewProblem(api.CodeCodeTaken, "Kode wilayah itu sudah dipakai.")
+	ErrRWMissing = api.NewProblem(api.CodeRWMissing, "RW untuk RT ini belum ada. Tambah RW dahulu.")
 )
 
 type RW struct {

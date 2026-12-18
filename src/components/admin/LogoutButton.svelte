@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { navigate } from 'astro:transitions/client';
+	import { api } from '../../lib/api';
 
 	let loading = $state(false);
 
 	async function logout() {
 		loading = true;
-		await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+		await api('/api/auth/logout', { method: 'POST' });
 		await navigate('/admin/login');
 	}
 </script>

@@ -28,14 +28,17 @@ func Error(w http.ResponseWriter, status int, msg string) {
 	JSON(w, status, map[string]string{"error": msg})
 }
 
-// Fail writes err.Error(), except for 5xx where the raw database or driver
-// text would leak internals and confuse users.
+// Fail writes a Problem for err, keeping the caller-selected status when the
+// error carries none. 5xx becomes a generic message so internals never leak.
 func Fail(w http.ResponseWriter, status int, err error) {
-	if status >= 500 {
-		Error(w, status, MsgServerError)
-		return
+	p := AsProblem(err)
+	if p.Status == 0 || status >= 500 || p.Code == CodeServer {
+		p.Status = status
 	}
-	Error(w, status, err.Error())
+	if status >= 500 {
+		p = Problem{Status: status, Code: CodeServer, Message: MsgServerError}
+	}
+	FailProblem(w, p)
 }
 
 // OK writes v with 200.

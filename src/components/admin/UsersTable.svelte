@@ -1,17 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { navigate } from 'astro:transitions/client';
-	import Select from './Select.svelte';
-	import Modal from './Modal.svelte';
-
-	type User = {
-		id: number;
-		name: string;
-		email: string;
-		role: string;
-		created_at: string;
-		updated_at: string;
-	};
+	import Select from '../ui/Select.svelte';
+	import Modal from '../ui/Modal.svelte';
+	import { api } from '../../lib/api';
+	import type { User } from '../../lib/types';
 
 	let users = $state<User[]>([]);
 	let error = $state('');
@@ -26,26 +18,16 @@
 	let deleteOpen = $state(false);
 	let deleting = $state(false);
 
-	const api = (path: string, init?: RequestInit) =>
-		fetch(path, {
-			credentials: 'include',
-			headers: { 'Content-Type': 'application/json' },
-			...init,
-		});
-
 	async function load() {
 		loading = true;
 		error = '';
 		try {
-			const res = await api('/api/users');
-			if (res.status === 401) {
-				await navigate('/admin/login');
+			const res = await api<{ data: User[] }>('/api/users', { auth: true, fallback: 'Gagal memuat pengguna.' });
+			if (!res.ok) {
+				error = res.error;
 				return;
 			}
-			const body = await res.json();
-			users = body.data ?? [];
-		} catch (e) {
-			error = String(e);
+			users = res.data?.data ?? [];
 		} finally {
 			loading = false;
 		}
@@ -72,12 +54,11 @@
 			if (editing && !form.password) delete payload.password;
 
 			const res = editing
-				? await api(`/api/users/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload) })
-				: await api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
+				? await api(`/api/users/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload), auth: true })
+				: await api('/api/users', { method: 'POST', body: JSON.stringify(payload), auth: true });
 
 			if (!res.ok) {
-				const body = await res.json().catch(() => ({}));
-				error = body.error ?? 'Gagal menyimpan';
+				error = res.error;
 				return;
 			}
 			formOpen = false;
@@ -92,10 +73,9 @@
 		error = '';
 		deleting = true;
 		try {
-			const res = await api(`/api/users/${deleteTarget.id}`, { method: 'DELETE' });
+			const res = await api(`/api/users/${deleteTarget.id}`, { method: 'DELETE', auth: true });
 			if (!res.ok) {
-				const body = await res.json().catch(() => ({}));
-				error = body.error ?? 'Gagal menghapus';
+				error = res.error;
 				return;
 			}
 			deleteOpen = false;

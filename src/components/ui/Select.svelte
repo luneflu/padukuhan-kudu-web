@@ -1,8 +1,5 @@
 <script lang="ts">
-	interface Option {
-		value: string;
-		label: string;
-	}
+	import type { Option } from '../../lib/types';
 
 	interface Props {
 		value?: string;
