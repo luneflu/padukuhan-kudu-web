@@ -41,9 +41,13 @@ func normalizeKode(s string) string {
 	}
 	n := 0
 	for _, r := range s {
-		if r >= '0' && r <= '9' {
-			n = n*10 + int(r-'0')
+		if r < '0' || r > '9' {
+			return ""
 		}
+		n = n*10 + int(r-'0')
+	}
+	if n > 999 {
+		return ""
 	}
 	return fmt.Sprintf("%03d", n)
 }
