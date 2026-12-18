@@ -154,7 +154,7 @@
 	{:else}
 		{#each rws as w (w.id)}
 			<div class="ed-well p-5 space-y-4">
-				<div class="flex flex-wrap items-start justify-between gap-3">
+				<div class="flex flex-wrap items-center justify-between gap-3">
 					<div class="space-y-1">
 						<p class="text-base font-display font-semibold text-ink">RW {w.kode}</p>
 						<p class="text-sm text-ink-2">
@@ -180,11 +180,13 @@
 
 				<div class="border-t border-rule pt-3 space-y-2">
 					{#each rtsOf(w.id) as t (t.id)}
-						<div class="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-rule/60 last:border-0">
-							<p class="text-sm text-ink-2">
-								<strong class="text-ink">RT {t.kode}</strong>
-								<span class="text-muted">— {t.ketua || 'ketua belum diisi'}</span>
-							</p>
+						<div class="flex flex-wrap items-center justify-between gap-3 py-2">
+							<div class="space-y-1">
+								<p class="text-base font-display font-semibold text-ink">RT {t.kode}</p>
+								<p class="text-sm text-ink-2">
+									Ketua RT: <strong class={t.ketua ? 'text-ink' : 'text-muted'}>{t.ketua || '—'}</strong>
+								</p>
+							</div>
 							<div class="flex gap-2">
 								<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={() => editRT(t)}>
 									<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>
