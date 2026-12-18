@@ -30,6 +30,7 @@
 			for (const k of Object.keys(form)) {
 				if (typeof saved[k] === 'string') (form as Record<string, string>)[k] = saved[k];
 			}
+
 		} catch {}
 	}
 
@@ -46,14 +47,53 @@
 		saveTimer = setTimeout(saveDraft, 400);
 	});
 
-	const rtOpts = Array.from({ length: 10 }, (_, i) => {
-		const v = String(i + 1).padStart(2, '0');
-		return { value: v, label: v };
-	});
-	const rwOpts = Array.from({ length: 5 }, (_, i) => {
-		const v = String(i + 1).padStart(2, '0');
-		return { value: v, label: v };
-	});
+	type WilayahRW = { id: number; kode: string; ketua: string };
+	type WilayahRT = { id: number; kode: string; rw_id: number; rw_kode: string; ketua: string };
+	let wilayahRT = $state<WilayahRT[]>([]);
+	let wilayahRW = $state<WilayahRW[]>([]);
+	let wilayahLoaded = $state(false);
+
+	// Fallback codes when wilayah tables are empty.
+	const fallbackRT = Array.from({ length: 10 }, (_, i) => ({
+		id: -(i + 1),
+		kode: String(i + 1).padStart(3, '0'),
+		rw_id: 0,
+		rw_kode: '001',
+		ketua: '',
+	}));
+	const fallbackRW = [{ id: 0, kode: '001', ketua: '' }];
+
+	const rtSource = $derived(wilayahLoaded && wilayahRT.length > 0 ? wilayahRT : fallbackRT);
+	const rwSource = $derived(wilayahLoaded && wilayahRW.length > 0 ? wilayahRW : fallbackRW);
+
+	const rtOpts = $derived(
+		rtSource.map((t) => ({
+			value: t.kode,
+			label: t.ketua ? `RT ${t.kode} — ${t.ketua}` : `RT ${t.kode}`,
+		}))
+	);
+	const rwOpts = $derived(
+		rwSource.map((w) => ({
+			value: w.kode,
+			label: w.ketua ? `RW ${w.kode} — ${w.ketua}` : `RW ${w.kode}`,
+		}))
+	);
+
+	const selectedRT = $derived(rtSource.find((t) => t.kode === form.rt));
+	const selectedRW = $derived(rwSource.find((w) => w.kode === form.rw));
+
+	async function loadWilayah() {
+		try {
+			const res = await fetch('/api/wilayah');
+			if (res.ok) {
+				const body = await res.json();
+				wilayahRT = body.rt ?? [];
+				wilayahRW = body.rw ?? [];
+			}
+		} finally {
+			wilayahLoaded = true;
+		}
+	}
 
 	const digits = (v: string) => v.replace(/\D/g, '').slice(0, 16);
 	const kkInvalid = $derived(form.no_kk.length > 0 && form.no_kk.length !== 16);
@@ -88,6 +128,7 @@
 
 	onMount(() => {
 		loadDraft();
+		loadWilayah();
 		loadMine();
 		if (new URLSearchParams(location.search).get('tab') === 'riwayat') tab = 'riwayat';
 	});
@@ -221,12 +262,22 @@
 			<legend class="ed-label text-base text-ink-2 uppercase tracking-wide">Wilayah</legend>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">RT</span>
-					<div class="mt-1"><Select bind:value={form.rt} options={rtOpts} label="RT" placeholder="Pilih RT" /></div>
+					<span class="ed-label text-base text-ink-2">Pilih RT</span>
+					<div class="mt-1">
+						<Select bind:value={form.rt} options={rtOpts} label="RT" placeholder="Pilih RT" />
+					</div>
+					{#if selectedRT?.ketua}
+						<p class="text-sm text-muted mt-1">Ketua RT: {selectedRT.ketua}</p>
+					{/if}
 				</div>
 				<div class="block">
-					<span class="ed-label text-base text-ink-2">RW</span>
-					<div class="mt-1"><Select bind:value={form.rw} options={rwOpts} label="RW" placeholder="Pilih RW" /></div>
+					<span class="ed-label text-base text-ink-2">Pilih RW</span>
+					<div class="mt-1">
+						<Select bind:value={form.rw} options={rwOpts} label="RW" placeholder="Pilih RW" />
+					</div>
+					{#if selectedRW?.ketua}
+						<p class="text-sm text-muted mt-1">Ketua RW: {selectedRW.ketua}</p>
+					{/if}
 				</div>
 			</div>
 		</fieldset>

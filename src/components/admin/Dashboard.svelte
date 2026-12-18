@@ -21,7 +21,7 @@
 </script>
 
 {#if error}
-	<p class="ed-alert-error" role="alert">{error}</p>
+	<p class="ed-alert-error mb-6" role="alert">{error}</p>
 {/if}
 
 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

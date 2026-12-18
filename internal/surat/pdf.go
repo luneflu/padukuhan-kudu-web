@@ -17,8 +17,16 @@ const (
 	mt    = 8.0
 )
 
+// Officials carries the names printed above the signature lines.
+// Empty strings fall back to blank dotted lines.
+type Officials struct {
+	KetuaRT string
+	KetuaRW string
+	Dukuh   string
+}
+
 // RenderPDF draws the Surat Pengantar on half-F4 (215x165mm) landscape.
-func RenderPDF(s Surat) ([]byte, error) {
+func RenderPDF(s Surat, o Officials) ([]byte, error) {
 	pdf := fpdf.NewCustom(&fpdf.InitType{
 		OrientationStr: "P",
 		UnitStr:        "mm",
@@ -32,7 +40,7 @@ func RenderPDF(s Surat) ([]byte, error) {
 	y = header(pdf, s, y)
 	y = body(pdf, s, y)
 	y = closing(pdf, s, y)
-	signatures(pdf, s, y)
+	signatures(pdf, s, o, y)
 
 	var buf bytes.Buffer
 	if err := pdf.Output(&buf); err != nil {
@@ -145,7 +153,7 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 	return y + 16
 }
 
-func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
+func signatures(pdf *fpdf.Fpdf, s Surat, o Officials, y float64) {
 	colW3 := width() / 3
 	const dots = "(...........................................)"
 	const dotsGap = 8.0
@@ -162,8 +170,15 @@ func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 	ketuaY := mengetahuiY - ketuaRTUp
 	pdf.SetXY(ml+colW3, ketuaY)
 	pdf.MultiCell(colW3, 4.2, "Ketua RT", "", "C", false)
-	pdf.SetXY(ml+colW3, ketuaY+4.2+4.2+dotsGap)
-	pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+	if o.KetuaRT != "" {
+		pdf.SetXY(ml+colW3, ketuaY+4.2+1)
+		pdf.CellFormat(colW3, 4, o.KetuaRT, "", 0, "C", false, 0, "")
+		pdf.SetXY(ml+colW3, ketuaY+4.2+5)
+		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+	} else {
+		pdf.SetXY(ml+colW3, ketuaY+4.2+4.2+dotsGap)
+		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+	}
 
 	for _, c := range []struct {
 		label string
@@ -174,8 +189,22 @@ func signatures(pdf *fpdf.Fpdf, s Surat, y float64) {
 	} {
 		pdf.SetXY(c.x, mengetahuiY)
 		pdf.MultiCell(colW3, 4.2, c.label, "", "C", false)
-		pdf.SetXY(c.x, mengetahuiY+4.2+4.2+dotsGap)
-		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+		name := ""
+		switch c.x {
+		case ml:
+			name = o.Dukuh
+		default:
+			name = o.KetuaRW
+		}
+		if name != "" {
+			pdf.SetXY(c.x, mengetahuiY+4.2+3)
+			pdf.CellFormat(colW3, 4, name, "", 0, "C", false, 0, "")
+			pdf.SetXY(c.x, mengetahuiY+4.2+7)
+			pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+		} else {
+			pdf.SetXY(c.x, mengetahuiY+4.2+4.2+dotsGap)
+			pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+		}
 	}
 
 	// Pinned to the bottom margin (inside the auto page-break guard).

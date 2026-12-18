@@ -1,0 +1,13 @@
+-- +goose Up
+CREATE TABLE IF NOT EXISTS padukuhan (
+	id INTEGER PRIMARY KEY CHECK (id = 1),
+	dukuh TEXT NOT NULL DEFAULT '',
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO padukuhan (id, dukuh, created_at, updated_at)
+VALUES (1, '', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- +goose Down
+DROP TABLE IF EXISTS padukuhan;

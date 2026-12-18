@@ -1,6 +1,7 @@
 package surat
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
@@ -11,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"padukuhan-kudu-web/internal/wilayah"
 )
 
 const (
@@ -18,13 +21,19 @@ const (
 	tokenTTL    = 90 * 24 * time.Hour
 )
 
-type Handler struct {
-	repo    *Repo
-	limiter *Limiter
+// OfficialsLookup resolves signature names for a surat's wilayah.
+type OfficialsLookup interface {
+	Officials(ctx context.Context, rt, rw string) (wilayah.RW, wilayah.RT, string, error)
 }
 
-func NewHandler(repo *Repo, limiter *Limiter) *Handler {
-	return &Handler{repo: repo, limiter: limiter}
+type Handler struct {
+	repo      *Repo
+	limiter   *Limiter
+	officials OfficialsLookup
+}
+
+func NewHandler(repo *Repo, limiter *Limiter, officials OfficialsLookup) *Handler {
+	return &Handler{repo: repo, limiter: limiter, officials: officials}
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
@@ -233,7 +242,14 @@ func (h *Handler) pdf(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	buf, err := RenderPDF(s)
+	var off Officials
+	if h.officials != nil {
+		if wil, rt, dukuh, err := h.officials.Officials(r.Context(), s.RT, s.RW); err == nil {
+			off = Officials{KetuaRT: rt.Ketua, KetuaRW: wil.Ketua, Dukuh: dukuh}
+		}
+	}
+
+	buf, err := RenderPDF(s, off)
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err.Error())
 		return

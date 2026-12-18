@@ -16,6 +16,7 @@ import (
 	"padukuhan-kudu-web/internal/db"
 	"padukuhan-kudu-web/internal/surat"
 	"padukuhan-kudu-web/internal/user"
+	"padukuhan-kudu-web/internal/wilayah"
 )
 
 //go:embed all:dist
@@ -48,6 +49,9 @@ func main() {
 		if err := database.UserSeeder(context.Background()); err != nil {
 			log.Fatalf("Seed: %v", err)
 		}
+		if err := database.WilayahSeeder(context.Background()); err != nil {
+			log.Fatalf("Seed wilayah: %v", err)
+		}
 	}
 
 	distFS, err := fs.Sub(buildFS, "dist")
@@ -68,8 +72,11 @@ func main() {
 	auth.NewHandler(sessions, userRepo).Register(mux)
 	user.NewHandler(userRepo).Register(mux, sessions.Require)
 
+	wilayahRepo := wilayah.NewRepo(database.DB)
+	wilayah.NewHandler(wilayahRepo).Register(mux, sessions.Require)
+
 	suratRepo := surat.NewRepo(database.DB)
-	surat.NewHandler(suratRepo, surat.NewLimiter(5, 20)).Register(mux, sessions.Require)
+	surat.NewHandler(suratRepo, surat.NewLimiter(5, 20), wilayahRepo).Register(mux, sessions.Require)
 
 	mux.Handle("/", staticHandler(distFS))
 
