@@ -1,11 +1,11 @@
 <script lang="ts">
 	import Modal from '../ui/Modal.svelte';
-	import { api } from '../../lib/api';
 	import { fmtDate } from '../../lib/format';
+	import { Riwayat } from '../../lib/surat/riwayat.svelte';
 	import type { Mine } from '../../lib/types';
 
 	interface Props {
-		items: Mine[];
+		items?: Mine[];
 		loading?: boolean;
 		nomor?: string;
 		onBackToForm?: () => void;
@@ -14,23 +14,10 @@
 
 	let { items = $bindable([]), loading = false, nomor = '', onBackToForm, onChanged }: Props = $props();
 
-	let cancelling = $state<number | null>(null);
-	let confirmTarget = $state<Mine | null>(null);
-	let confirmOpen = $state(false);
+	const vm = new Riwayat();
 
-	async function confirmCancel() {
-		if (!confirmTarget) return;
-		const id = confirmTarget.id;
-		cancelling = id;
-		try {
-			// 404 means it is already gone — treat as success.
-			await api(`/api/surat-pengantar/saya/${id}`, { method: 'DELETE', silent: [404] });
-			await onChanged?.();
-		} finally {
-			cancelling = null;
-			confirmOpen = false;
-			confirmTarget = null;
-		}
+	async function cancel() {
+		if (await vm.confirm()) await onChanged?.();
 	}
 </script>
 
@@ -81,40 +68,39 @@
 					type="button"
 					class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
 					onclick={() => {
-						confirmTarget = m;
-						confirmOpen = true;
+						vm.ask(m);
 					}}
-					disabled={cancelling === m.id}
+					disabled={vm.cancelling === m.id}
 				>
 					<i class="fa-solid fa-trash" aria-hidden="true"></i>
-					<span>{cancelling === m.id ? 'Membatalkan…' : 'Batalkan'}</span>
+					<span>{vm.cancelling === m.id ? 'Membatalkan…' : 'Batalkan'}</span>
 				</button>
 			</li>
 		{/each}
 	</ul>
 </section>
 
-<Modal bind:open={confirmOpen} title="Batalkan permohonan?">
-	{#if confirmTarget}
+<Modal bind:open={vm.confirmOpen} title="Batalkan permohonan?">
+	{#if vm.confirmTarget}
 		<p class="text-base text-ink-2">
-			Permohonan <strong class="text-ink num">{confirmTarget.nomor}</strong> atas nama
-			<strong class="text-ink">{confirmTarget.nama}</strong> akan dihapus dan tidak bisa
+			Permohonan <strong class="text-ink num">{vm.confirmTarget.nomor}</strong> atas nama
+			<strong class="text-ink">{vm.confirmTarget.nama}</strong> akan dihapus dan tidak bisa
 			dikembalikan.
 		</p>
 	{/if}
 	<div class="flex flex-wrap justify-end gap-2">
-		<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (confirmOpen = false)}>
+		<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.confirmOpen = false)}>
 			<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
 			<span>Jangan hapus</span>
 		</button>
 		<button
 			type="button"
 			class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
-			onclick={confirmCancel}
-			disabled={cancelling !== null}
+			onclick={cancel}
+			disabled={vm.cancelling !== null}
 		>
 			<i class="fa-solid fa-trash" aria-hidden="true"></i>
-			<span>{cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
+			<span>{vm.cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
 		</button>
 	</div>
 </Modal>

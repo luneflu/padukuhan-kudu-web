@@ -2,104 +2,28 @@
 	import { onMount } from 'svelte';
 	import Select from '../ui/Select.svelte';
 	import Modal from '../ui/Modal.svelte';
-	import { api } from '../../lib/api';
-	import type { User } from '../../lib/types';
+	import { UsersTable } from '../../lib/admin/users.svelte';
 
-	let users = $state<User[]>([]);
-	let error = $state('');
-	let loading = $state(true);
+	const vm = new UsersTable();
+	onMount(() => vm.load());
 
-	let formOpen = $state(false);
-	let editing = $state<User | null>(null);
-	let form = $state({ name: '', email: '', password: '', role: 'admin' });
-	let saving = $state(false);
-
-	let deleteTarget = $state<User | null>(null);
-	let deleteOpen = $state(false);
-	let deleting = $state(false);
-
-	async function load() {
-		loading = true;
-		error = '';
-		try {
-			const res = await api<{ data: User[] }>('/api/users', { auth: true, fallback: 'Gagal memuat pengguna.' });
-			if (!res.ok) {
-				error = res.error;
-				return;
-			}
-			users = res.data?.data ?? [];
-		} finally {
-			loading = false;
-		}
-	}
-
-	function startCreate() {
-		editing = null;
-		form = { name: '', email: '', password: '', role: 'admin' };
-		formOpen = true;
-	}
-
-	function startEdit(u: User) {
-		editing = u;
-		form = { name: u.name, email: u.email, password: '', role: u.role };
-		formOpen = true;
-	}
-
-	async function save(event: SubmitEvent) {
-		event.preventDefault();
-		error = '';
-		saving = true;
-		try {
-			const payload: Record<string, unknown> = { ...form };
-			if (editing && !form.password) delete payload.password;
-
-			const res = editing
-				? await api(`/api/users/${editing.id}`, { method: 'PUT', body: JSON.stringify(payload), auth: true })
-				: await api('/api/users', { method: 'POST', body: JSON.stringify(payload), auth: true });
-
-			if (!res.ok) {
-				error = res.error;
-				return;
-			}
-			formOpen = false;
-			await load();
-		} finally {
-			saving = false;
-		}
-	}
-
-	async function confirmDelete() {
-		if (!deleteTarget) return;
-		error = '';
-		deleting = true;
-		try {
-			const res = await api(`/api/users/${deleteTarget.id}`, { method: 'DELETE', auth: true });
-			if (!res.ok) {
-				error = res.error;
-				return;
-			}
-			deleteOpen = false;
-			deleteTarget = null;
-			await load();
-		} finally {
-			deleting = false;
-		}
-	}
-
-	onMount(load);
+	const roleOpts = [
+		{ value: 'admin', label: 'admin' },
+		{ value: 'editor', label: 'editor' },
+	];
 </script>
 
 <section class="space-y-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">Daftar pengguna</h2>
-		<button type="button" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" onclick={startCreate}>
+		<button type="button" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" onclick={() => vm.create()}>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
 			<span>Tambah pengguna</span>
 		</button>
 	</div>
 
-	{#if error}
-		<p class="ed-alert-error" role="alert">{error}</p>
+	{#if vm.error}
+		<p class="ed-alert-error" role="alert">{vm.error}</p>
 	{/if}
 
 	<div class="ed-well overflow-x-auto">
@@ -114,12 +38,12 @@
 				</tr>
 			</thead>
 			<tbody>
-				{#if loading}
+				{#if vm.loading}
 					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
-				{:else if users.length === 0}
+				{:else if vm.users.length === 0}
 					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Belum ada pengguna.</td></tr>
 				{:else}
-					{#each users as u (u.id)}
+					{#each vm.users as u (u.id)}
 						<tr class="border-b border-rule/60 last:border-0">
 							<td class="px-4 py-3 num text-muted">{u.id}</td>
 							<td class="px-4 py-3 text-ink">{u.name}</td>
@@ -130,7 +54,7 @@
 									<button
 										type="button"
 										class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
-										onclick={() => startEdit(u)}
+										onclick={() => vm.edit(u)}
 									>
 										<i class="fa-solid fa-pen" aria-hidden="true"></i>
 										<span>Ubah</span>
@@ -139,8 +63,7 @@
 										type="button"
 										class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
 										onclick={() => {
-										deleteTarget = u;
-										deleteOpen = true;
+										vm.confirmDelete(u);
 									}}
 									>
 										<i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -156,25 +79,25 @@
 	</div>
 </section>
 
-<Modal bind:open={formOpen} title={editing ? 'Ubah pengguna' : 'Pengguna baru'}>
-	<form onsubmit={save} class="space-y-4">
+<Modal bind:open={vm.formOpen} title={vm.editing ? 'Ubah pengguna' : 'Pengguna baru'}>
+	<form onsubmit={(e) => vm.save(e)} class="space-y-4">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="block">
 				<span class="ed-label text-xs text-muted">Nama</span>
-				<input bind:value={form.name} required class="ed-input w-full mt-1" />
+				<input bind:value={vm.form.name} required class="ed-input w-full mt-1" />
 			</label>
 			<label class="block">
 				<span class="ed-label text-xs text-muted">Email</span>
-				<input type="email" bind:value={form.email} required class="ed-input w-full mt-1" />
+				<input type="email" bind:value={vm.form.email} required class="ed-input w-full mt-1" />
 			</label>
 			<label class="block">
 				<span class="ed-label text-xs text-muted">
-					Kata sandi {editing ? '(kosongkan bila tetap)' : ''}
+					Kata sandi {vm.editing ? '(kosongkan bila tetap)' : ''}
 				</span>
 				<input
 					type="password"
-					bind:value={form.password}
-					required={!editing}
+					bind:value={vm.form.password}
+					required={!vm.editing}
 					class="ed-input w-full mt-1"
 				/>
 			</label>
@@ -182,12 +105,9 @@
 				<span class="ed-label text-xs text-muted">Peran</span>
 				<div class="mt-1">
 					<Select
-						bind:value={form.role}
+						bind:value={vm.form.role}
 						label="Peran"
-						options={[
-							{ value: 'admin', label: 'admin' },
-							{ value: 'editor', label: 'editor' },
-						]}
+						options={roleOpts}
 					/>
 				</div>
 			</div>
@@ -196,23 +116,23 @@
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
-				onclick={() => (formOpen = false)}
+				onclick={() => (vm.formOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				<span>Batal</span>
 			</button>
-			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" disabled={saving}>
+			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" disabled={vm.saving}>
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-				<span>{saving ? 'Menyimpan…' : 'Simpan'}</span>
+				<span>{vm.saving ? 'Menyimpan…' : 'Simpan'}</span>
 			</button>
 		</div>
 	</form>
 </Modal>
 
-<Modal bind:open={deleteOpen} title="Hapus pengguna">
-	{#if deleteTarget}
+<Modal bind:open={vm.deleteOpen} title="Hapus pengguna">
+	{#if vm.deleteTarget}
 		<p class="text-sm text-ink-2">
-			Hapus <strong class="text-ink">{deleteTarget.name}</strong> ({deleteTarget.email})? Tindakan ini
+			Hapus <strong class="text-ink">{vm.deleteTarget.name}</strong> ({vm.deleteTarget.email})? Tindakan ini
 			dapat dibatalkan hanya lewat pemulihan basis data.
 		</p>
 	{/if}
@@ -220,7 +140,7 @@
 		<button
 			type="button"
 			class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
-			onclick={() => (deleteOpen = false)}
+			onclick={() => (vm.deleteOpen = false)}
 		>
 			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 			<span>Batal</span>
@@ -228,11 +148,11 @@
 		<button
 			type="button"
 			class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
-			onclick={confirmDelete}
-			disabled={deleting}
+			onclick={() => vm.remove()}
+			disabled={vm.deleting}
 		>
 			<i class="fa-solid fa-trash" aria-hidden="true"></i>
-			<span>{deleting ? 'Menghapus…' : 'Hapus'}</span>
+			<span>{vm.deleting ? 'Menghapus…' : 'Hapus'}</span>
 		</button>
 	</div>
 </Modal>
