@@ -126,7 +126,7 @@
 	<div class="ed-well p-5 flex flex-wrap items-center justify-between gap-3">
 		<div class="space-y-1">
 			<p class="text-base font-display font-semibold text-ink">Dukuh</p>
-			<p class="text-sm text-ink-2">Nama dukuh: <strong class="text-ink">{dukuh || '—'}</strong></p>
+			<p class="text-sm text-ink-2">Nama Dukuh: <strong class="text-ink">{dukuh || '—'}</strong></p>
 		</div>
 		<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={editDukuh}>
 			<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>

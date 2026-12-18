@@ -86,6 +86,26 @@ func (in *Input) normalize() error {
 	in.Alamat, in.Keperluan = trim(in.Alamat), trim(in.Keperluan)
 	in.NoKK, in.NIK = digitsOnly(in.NoKK), digitsOnly(in.NIK)
 
+	// Fill wilayah defaults server-side so the PDF never prints dotted blanks.
+	if in.Padukuhan == "" {
+		in.Padukuhan = "Kudu"
+	}
+	if in.Desa == "" {
+		in.Desa = "Kudu"
+	}
+	if in.Kecamatan == "" {
+		in.Kecamatan = "Tanjungsari"
+	}
+	if in.Kabupaten == "" {
+		in.Kabupaten = "Gunungkidul"
+	}
+	if in.RT == "" {
+		in.RT = "001"
+	}
+	if in.RW == "" {
+		in.RW = "001"
+	}
+
 	if in.Nama == "" {
 		return ErrNama
 	}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/go-pdf/fpdf"
 )
@@ -99,7 +100,7 @@ func body(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 
 	rows := [][2]string{
 		{"Nama", s.Nama},
-		{"Tempat, tgl. lahir", s.TempatLahir + ", " + s.TanggalLahir},
+		{"Tempat, tgl. lahir", dot(s.TempatLahir) + ", " + tglLahirIndo(s.TanggalLahir)},
 		{"Jenis kelamin", s.JenisKelamin},
 		{"Status perkawinan", s.StatusPerkawinan},
 		{"Agama", s.Agama},
@@ -149,7 +150,7 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 
 	pdf.SetFont("Times", "", 9.5)
 	pdf.SetXY(ml, y)
-	pdf.CellFormat(width(), 4.5, fmt.Sprintf("%s, .................. %d", s.Padukuhan, yearOf(s)), "", 0, "R", false, 0, "")
+	pdf.CellFormat(width(), 4.5, fmt.Sprintf("%s, %s", dot(s.Padukuhan), tanggalIndo(s.CreatedAt)), "", 0, "R", false, 0, "")
 	return y + 16
 }
 
@@ -215,6 +216,15 @@ func signatures(pdf *fpdf.Fpdf, s Surat, o Officials, y float64) {
 		"", 0, "C", false, 0, "")
 }
 
+// tglLahirIndo turns "1990-05-12" into "12 Mei 1990".
+func tglLahirIndo(v string) string {
+	t, err := time.Parse("2006-01-02", strings.TrimSpace(v))
+	if err != nil {
+		return dot(v)
+	}
+	return tanggalIndo(t)
+}
+
 func dot(s string) string {
 	if s == "" {
 		return "...................."
@@ -222,4 +232,15 @@ func dot(s string) string {
 	return s
 }
 
-func yearOf(s Surat) int { return s.CreatedAt.Year() }
+var bulanIndo = [...]string{
+	"Januari", "Februari", "Maret", "April", "Mei", "Juni",
+	"Juli", "Agustus", "September", "Oktober", "November", "Desember",
+}
+
+// tanggalIndo renders "17 Desember 2026" from a timestamp.
+func tanggalIndo(t time.Time) string {
+	if t.IsZero() {
+		t = time.Now()
+	}
+	return fmt.Sprintf("%d %s %d", t.Day(), bulanIndo[int(t.Month())-1], t.Year())
+}
