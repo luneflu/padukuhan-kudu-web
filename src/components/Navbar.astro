@@ -90,9 +90,10 @@ const isActive = (href: string) => {
                     aria-hidden="true"
                 ></i>
                 <i
-                    class="fa-solid fa-xmark hidden"
+                    class="fa-solid fa-xmark"
                     data-icon-close
                     aria-hidden="true"
+                    style="display: none"
                 ></i>
             </button>
         </div>
@@ -153,8 +154,8 @@ const isActive = (href: string) => {
                 "aria-label",
                 open ? "Tutup menu navigasi" : "Buka menu navigasi",
             );
-            iconOpen?.classList.toggle("hidden", open);
-            iconClose?.classList.toggle("hidden", !open);
+            if (iconOpen instanceof HTMLElement) iconOpen.style.display = open ? "none" : "";
+            if (iconClose instanceof HTMLElement) iconClose.style.display = open ? "" : "none";
         };
 
         let closing = false;
