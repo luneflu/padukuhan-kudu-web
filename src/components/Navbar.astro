@@ -103,11 +103,11 @@ const isActive = (href: string) => {
 <dialog
     id="mobile-nav-dialog"
     aria-label={navLabel}
-    class="m-0 mt-[4.25rem] ml-auto h-[calc(100dvh-4.25rem)] max-h-[calc(100dvh-4.25rem)] w-full max-w-full bg-ink text-paper border-l border-t border-marigold/40 px-[var(--gutter)] pb-6 pt-6 backdrop:bg-ink/50"
+    class="m-0 mt-[4.25rem] ml-auto h-[calc(100dvh-4.25rem)] max-h-[calc(100dvh-4.25rem)] w-full max-w-full bg-ink text-paper border-l border-t border-marigold/40 px-[var(--gutter)] pb-4 pt-0 backdrop:bg-transparent"
 >
     <nav
         aria-label={`${navLabel} seluler`}
-        class="flex flex-col py-6 divide-y divide-paper/15"
+        class="flex flex-col py-2 divide-y divide-paper/15"
     >
         {links.map((item) => (
             <a
@@ -115,8 +115,8 @@ const isActive = (href: string) => {
                 aria-current={isActive(item.href) ? "page" : undefined}
                 class={
                     isActive(item.href)
-                        ? "py-3.5 text-base font-medium text-paper underline decoration-marigold decoration-2 underline-offset-4"
-                        : "py-3.5 text-base text-paper/85 no-underline hover:text-paper"
+                        ? "py-3 text-base font-medium text-paper underline decoration-marigold decoration-2 underline-offset-4"
+                        : "py-3 text-base text-paper/85 no-underline hover:text-paper"
                 }
             >
                 {item.label}
