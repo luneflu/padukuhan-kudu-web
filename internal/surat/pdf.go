@@ -156,59 +156,32 @@ func closing(pdf *fpdf.Fpdf, s Surat, y float64) float64 {
 
 func signatures(pdf *fpdf.Fpdf, s Surat, o Officials, y float64) {
 	colW3 := width() / 3
-	const dots = "(...........................................)"
-	const dotsGap = 8.0
+	const gap = 6.0
+	// All three blocks reserve a 2-line label area so names share one baseline.
+	const labelH = 4.2 * 2
 
 	pdf.SetFont("Times", "", 9.5)
+	nameY := y + labelH + gap
 
-	// How far above "Mengetahui" the Ketua RT block sits. 0 = aligned.
-	const ketuaRTUp = 0.0
-
-	// Dukuh and Ketua RW share this baseline.
-	mengetahuiY := y
-
-	// Ketua RT: same baseline as Mengetahui, minus the tuning offset.
-	ketuaY := mengetahuiY - ketuaRTUp
-	pdf.SetXY(ml+colW3, ketuaY)
-	pdf.MultiCell(colW3, 4.2, "Ketua RT", "", "C", false)
-	if o.KetuaRT != "" {
-		pdf.SetXY(ml+colW3, ketuaY+4.2+1)
-		pdf.CellFormat(colW3, 4, o.KetuaRT, "", 0, "C", false, 0, "")
-		pdf.SetXY(ml+colW3, ketuaY+4.2+5)
-		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
-	} else {
-		pdf.SetXY(ml+colW3, ketuaY+4.2+4.2+dotsGap)
-		pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
-	}
-
-	for _, c := range []struct {
+	cols := []struct {
 		label string
+		name  string
 		x     float64
 	}{
-		{"Mengetahui :\nDukuh", ml},
-		{"Mengetahui :\nKetua RW", ml + colW3*2},
-	} {
-		pdf.SetXY(c.x, mengetahuiY)
+		{"Ketua RT", o.KetuaRT, ml + colW3},
+		{"Mengetahui :\nDukuh", o.Dukuh, ml},
+		{"Mengetahui :\nKetua RW", o.KetuaRW, ml + colW3*2},
+	}
+
+	for _, c := range cols {
+		pdf.SetXY(c.x, y)
 		pdf.MultiCell(colW3, 4.2, c.label, "", "C", false)
-		name := ""
-		switch c.x {
-		case ml:
-			name = o.Dukuh
-		default:
-			name = o.KetuaRW
-		}
-		if name != "" {
-			pdf.SetXY(c.x, mengetahuiY+4.2+3)
-			pdf.CellFormat(colW3, 4, name, "", 0, "C", false, 0, "")
-			pdf.SetXY(c.x, mengetahuiY+4.2+7)
-			pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
-		} else {
-			pdf.SetXY(c.x, mengetahuiY+4.2+4.2+dotsGap)
-			pdf.CellFormat(colW3, 4, dots, "", 0, "C", false, 0, "")
+		if c.name != "" {
+			pdf.SetXY(c.x, nameY)
+			pdf.CellFormat(colW3, 4.2, c.name, "", 0, "C", false, 0, "")
 		}
 	}
 
-	// Pinned to the bottom margin (inside the auto page-break guard).
 	pdf.SetFont("Times", "", 8)
 	pdf.SetXY(ml, pageH-mt-5)
 	pdf.CellFormat(width(), 4,
