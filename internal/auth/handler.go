@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 
+	"padukuhan-kudu-web/internal/api"
 	"padukuhan-kudu-web/internal/user"
 )
 
@@ -15,12 +16,6 @@ type Handler struct {
 
 func NewHandler(mgr *Manager, repo *user.Repo) *Handler {
 	return &Handler{mgr: mgr, repo: repo}
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
 }
 
 func (h *Handler) Register(mux *http.ServeMux) {
@@ -35,39 +30,39 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 		Password string `json:"password"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid body"})
+		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
 		return
 	}
 
 	u, err := h.repo.Authenticate(r.Context(), in.Email, in.Password)
 	if err != nil {
 		if errors.Is(err, user.ErrWrongPassword) {
-			writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "invalid credentials"})
+			api.Error(w, http.StatusUnauthorized, user.ErrWrongPassword.Error())
 			return
 		}
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
 
 	if err := h.mgr.Set(w, Session{UserID: u.ID, Email: u.Email, Role: u.Role}); err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "session failed"})
+		api.Error(w, http.StatusInternalServerError, "Sesi login tidak dapat dibuat. Coba lagi.")
 		return
 	}
-	writeJSON(w, http.StatusOK, u)
+	api.OK(w, u)
 }
 
 func (h *Handler) logout(w http.ResponseWriter, r *http.Request) {
 	h.mgr.Clear(w)
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }
 
 func (h *Handler) me(w http.ResponseWriter, r *http.Request) {
 	s, ok := h.mgr.Read(r)
 	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+		api.Error(w, http.StatusUnauthorized, api.MsgUnauthorized)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	api.OK(w, map[string]any{
 		"id":    s.UserID,
 		"email": s.Email,
 		"role":  s.Role,

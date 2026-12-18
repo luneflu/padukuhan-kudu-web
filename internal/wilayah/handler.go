@@ -5,21 +5,13 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+
+	"padukuhan-kudu-web/internal/api"
 )
 
 type Handler struct{ repo *Repo }
 
 func NewHandler(repo *Repo) *Handler { return &Handler{repo: repo} }
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
-}
-
-func writeErr(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
-}
 
 // Register mounts public read + admin write routes.
 func (h *Handler) Register(mux *http.ServeMux, require func(http.HandlerFunc) http.HandlerFunc) {
@@ -33,36 +25,44 @@ func (h *Handler) Register(mux *http.ServeMux, require func(http.HandlerFunc) ht
 	mux.HandleFunc("DELETE /api/wilayah/rt/{id}", require(h.removeRT))
 }
 
+// statusOf maps repo errors to HTTP status codes.
+func statusOf(err error) int {
+	if errors.Is(err, ErrNotFound) {
+		return http.StatusNotFound
+	}
+	return http.StatusInternalServerError
+}
+
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	rws, err := h.repo.ListRW(r.Context())
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
 	rts, err := h.repo.ListRT(r.Context())
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
 	dukuh, err := h.repo.Dukuh(r.Context())
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"rw": rws, "rt": rts, "dukuh": dukuh})
+	api.OK(w, map[string]any{"rw": rws, "rt": rts, "dukuh": dukuh})
 }
 
 func (h *Handler) officials(w http.ResponseWriter, r *http.Request) {
 	wil, rt, dukuh, err := h.repo.Officials(r.Context(), r.URL.Query().Get("rt"), r.URL.Query().Get("rw"))
 	if err != nil {
-		status := http.StatusInternalServerError
 		if errors.Is(err, ErrNotFound) {
-			status = http.StatusNotFound
+			api.Fail(w, http.StatusNotFound, ErrNotFound)
+			return
 		}
-		writeErr(w, status, "wilayah tidak ditemukan")
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{
+	api.OK(w, map[string]any{
 		"ketua_rt": rt.Ketua,
 		"ketua_rw": wil.Ketua,
 		"dukuh":    dukuh,
@@ -78,18 +78,18 @@ func (h *Handler) saveRW(w http.ResponseWriter, r *http.Request) {
 		Ketua string `json:"ketua"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeErr(w, http.StatusBadRequest, "data tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
 		return
 	}
 	if err := h.repo.SaveRW(r.Context(), in.ID, in.Kode, in.Ketua); err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrKode) {
-			status = http.StatusUnprocessableEntity
+		if errors.Is(err, ErrKode) || errors.Is(err, ErrKodeTaken) || errors.Is(err, ErrRWMissing) {
+			api.Fail(w, http.StatusUnprocessableEntity, err)
+			return
 		}
-		writeErr(w, status, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }
 
 func (h *Handler) saveRT(w http.ResponseWriter, r *http.Request) {
@@ -100,36 +100,44 @@ func (h *Handler) saveRT(w http.ResponseWriter, r *http.Request) {
 		Ketua string `json:"ketua"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeErr(w, http.StatusBadRequest, "data tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
 		return
 	}
 	if err := h.repo.SaveRT(r.Context(), in.ID, in.Kode, in.RWID, in.Ketua); err != nil {
-		status := http.StatusInternalServerError
-		if errors.Is(err, ErrKode) {
-			status = http.StatusUnprocessableEntity
+		if errors.Is(err, ErrKode) || errors.Is(err, ErrKodeTaken) || errors.Is(err, ErrRWMissing) {
+			api.Fail(w, http.StatusUnprocessableEntity, err)
+			return
 		}
-		writeErr(w, status, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }
 
 func (h *Handler) removeRW(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err := h.repo.DeleteRW(r.Context(), id); err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	if err := h.repo.DeleteRW(r.Context(), id); err != nil {
+		api.Fail(w, statusOf(err), err)
+		return
+	}
+	api.NoContent(w)
 }
 
 func (h *Handler) removeRT(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err := h.repo.DeleteRT(r.Context(), id); err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	if err := h.repo.DeleteRT(r.Context(), id); err != nil {
+		api.Fail(w, statusOf(err), err)
+		return
+	}
+	api.NoContent(w)
 }
 
 func (h *Handler) saveDukuh(w http.ResponseWriter, r *http.Request) {
@@ -137,12 +145,12 @@ func (h *Handler) saveDukuh(w http.ResponseWriter, r *http.Request) {
 		Dukuh string `json:"dukuh"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeErr(w, http.StatusBadRequest, "data tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
 		return
 	}
 	if err := h.repo.SaveDukuh(r.Context(), in.Dukuh); err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }

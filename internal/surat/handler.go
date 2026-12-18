@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"padukuhan-kudu-web/internal/api"
 	"padukuhan-kudu-web/internal/wilayah"
 )
 
@@ -34,16 +35,6 @@ type Handler struct {
 
 func NewHandler(repo *Repo, limiter *Limiter, officials OfficialsLookup) *Handler {
 	return &Handler{repo: repo, limiter: limiter, officials: officials}
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	json.NewEncoder(w).Encode(v)
-}
-
-func writeErr(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
 }
 
 func (h *Handler) Register(mux *http.ServeMux, require func(http.HandlerFunc) http.HandlerFunc) {
@@ -105,13 +96,13 @@ func submitterToken(w http.ResponseWriter, r *http.Request) string {
 func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	var in Input
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64<<10)).Decode(&in); err != nil {
-		writeErr(w, http.StatusBadRequest, "data tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadBody)
 		return
 	}
 
 	// Honeypot: real users never fill this hidden field.
 	if in.Website != "" {
-		writeJSON(w, http.StatusOK, map[string]string{"message": "terkirim"})
+		api.OK(w, map[string]string{"message": "Permohonan diterima."})
 		return
 	}
 
@@ -119,7 +110,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	if t0 := strings.TrimSpace(r.Header.Get("X-Form-Start")); t0 != "" {
 		if ms, err := strconv.ParseInt(t0, 10, 64); err == nil {
 			if time.Since(time.UnixMilli(ms)) < 3*time.Second {
-				writeErr(w, http.StatusTooManyRequests, "kirim ulang setelah mengisi formulir")
+				api.Error(w, http.StatusTooManyRequests, "Formulir terkirim terlalu cepat. Isi formulir lalu kirim ulang.")
 				return
 			}
 		}
@@ -128,7 +119,7 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 	ipHash := clientHash(r)
 	if ok, retry := h.limiter.Allow(ipHash); !ok {
 		w.Header().Set("Retry-After", strconv.Itoa(int(retry.Seconds())+1))
-		writeErr(w, http.StatusTooManyRequests, "terlalu banyak pengajuan, coba lagi nanti")
+		api.Error(w, http.StatusTooManyRequests, "Terlalu banyak pengajuan dari jaringan ini. Coba lagi nanti.")
 		return
 	}
 
@@ -140,35 +131,35 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 			errors.Is(err, ErrNoKK) || errors.Is(err, ErrKeperluan) {
 			status = http.StatusUnprocessableEntity
 		}
-		writeErr(w, status, err.Error())
+		api.Fail(w, status, err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, s)
+	api.Created(w, s)
 }
 
 func (h *Handler) mine(w http.ResponseWriter, r *http.Request) {
 	c, err := r.Cookie(tokenCookie)
 	if err != nil || c.Value == "" {
-		writeJSON(w, http.StatusOK, map[string]any{"data": []Surat{}})
+		api.OK(w, map[string]any{"data": []Surat{}})
 		return
 	}
 	items, err := h.repo.ListByToken(r.Context(), c.Value)
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"data": items})
+	api.OK(w, map[string]any{"data": items})
 }
 
 func (h *Handler) removeMine(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, "id tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
 	c, err := r.Cookie(tokenCookie)
 	if err != nil {
-		writeErr(w, http.StatusNotFound, "permohonan tidak ditemukan")
+		api.Fail(w, http.StatusNotFound, ErrNotFound)
 		return
 	}
 	if err := h.repo.DeleteByToken(r.Context(), id, c.Value); err != nil {
@@ -176,25 +167,25 @@ func (h *Handler) removeMine(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, ErrNotFound) {
 			status = http.StatusNotFound
 		}
-		writeErr(w, status, err.Error())
+		api.Fail(w, status, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }
 
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	items, err := h.repo.List(r.Context())
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"data": items})
+	api.OK(w, map[string]any{"data": items})
 }
 
 func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, "id tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
 	s, err := h.repo.Get(r.Context(), id)
@@ -203,16 +194,16 @@ func (h *Handler) get(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, ErrNotFound) {
 			status = http.StatusNotFound
 		}
-		writeErr(w, status, err.Error())
+		api.Fail(w, status, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, s)
+	api.OK(w, s)
 }
 
 func (h *Handler) remove(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, "id tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
 	if err := h.repo.Delete(r.Context(), id); err != nil {
@@ -220,16 +211,16 @@ func (h *Handler) remove(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, ErrNotFound) {
 			status = http.StatusNotFound
 		}
-		writeErr(w, status, err.Error())
+		api.Fail(w, status, err)
 		return
 	}
-	w.WriteHeader(http.StatusNoContent)
+	api.NoContent(w)
 }
 
 func (h *Handler) pdf(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
 	if err != nil {
-		writeErr(w, http.StatusBadRequest, "id tidak valid")
+		api.Error(w, http.StatusBadRequest, api.MsgBadID)
 		return
 	}
 	s, err := h.repo.Get(r.Context(), id)
@@ -238,7 +229,7 @@ func (h *Handler) pdf(w http.ResponseWriter, r *http.Request) {
 		if errors.Is(err, ErrNotFound) {
 			status = http.StatusNotFound
 		}
-		writeErr(w, status, err.Error())
+		api.Fail(w, status, err)
 		return
 	}
 
@@ -251,7 +242,7 @@ func (h *Handler) pdf(w http.ResponseWriter, r *http.Request) {
 
 	buf, err := RenderPDF(s, off)
 	if err != nil {
-		writeErr(w, http.StatusInternalServerError, err.Error())
+		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
 		return
 	}
 

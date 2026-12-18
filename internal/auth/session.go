@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"padukuhan-kudu-web/internal/api"
 )
 
 const (
@@ -102,9 +104,7 @@ func (m *Manager) Read(r *http.Request) (Session, bool) {
 func (m *Manager) Require(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if _, ok := m.Read(r); !ok {
-			w.Header().Set("Content-Type", "application/json")
-			w.WriteHeader(http.StatusUnauthorized)
-			w.Write([]byte(`{"error":"unauthorized"}`))
+			api.Error(w, http.StatusUnauthorized, api.MsgUnauthorized)
 			return
 		}
 		next(w, r)

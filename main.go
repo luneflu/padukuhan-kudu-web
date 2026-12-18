@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"embed"
-	"encoding/json"
 	"flag"
 	"io/fs"
 	"log"
@@ -12,6 +11,7 @@ import (
 	"path"
 	"strings"
 
+	"padukuhan-kudu-web/internal/api"
 	"padukuhan-kudu-web/internal/auth"
 	"padukuhan-kudu-web/internal/db"
 	"padukuhan-kudu-web/internal/surat"
@@ -65,8 +65,7 @@ func main() {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /api/hello", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"message": "Hello World"})
+		api.OK(w, map[string]string{"message": "Halo dari server Padukuhan Kudu."})
 	})
 
 	auth.NewHandler(sessions, userRepo).Register(mux)

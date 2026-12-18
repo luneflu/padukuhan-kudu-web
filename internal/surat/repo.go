@@ -10,11 +10,11 @@ import (
 )
 
 var (
-	ErrNotFound  = errors.New("surat not found")
-	ErrNama      = errors.New("nama wajib diisi")
-	ErrNIK       = errors.New("NIK harus 16 digit")
-	ErrNoKK      = errors.New("No. KK harus 16 digit")
-	ErrKeperluan = errors.New("keperluan wajib diisi")
+	ErrNotFound  = errors.New("Surat tidak ditemukan.")
+	ErrNama      = errors.New("Nama wajib diisi.")
+	ErrNIK       = errors.New("NIK harus 16 angka.")
+	ErrNoKK      = errors.New("Nomor KK harus 16 angka.")
+	ErrKeperluan = errors.New("Keperluan wajib diisi.")
 )
 
 type Surat struct {

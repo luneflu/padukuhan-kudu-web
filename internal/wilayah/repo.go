@@ -10,8 +10,10 @@ import (
 )
 
 var (
-	ErrNotFound = errors.New("wilayah not found")
-	ErrKode     = errors.New("kode harus 3 digit")
+	ErrNotFound  = errors.New("Wilayah tidak ditemukan.")
+	ErrKode      = errors.New("Kode wilayah harus 3 angka, misalnya 001.")
+	ErrKodeTaken = errors.New("Kode wilayah itu sudah dipakai.")
+	ErrRWMissing = errors.New("RW untuk RT ini belum ada. Tambah RW dahulu.")
 )
 
 type RW struct {
@@ -123,6 +125,21 @@ func (r *Repo) SaveDukuh(ctx context.Context, name string) error {
 	return err
 }
 
+// uniqueErr turns a driver duplicate-key error into a friendly message.
+func uniqueErr(err error) error {
+	if err == nil {
+		return nil
+	}
+	msg := strings.ToLower(err.Error())
+	switch {
+	case strings.Contains(msg, "unique"):
+		return ErrKodeTaken
+	case strings.Contains(msg, "foreign key"):
+		return ErrRWMissing
+	}
+	return err
+}
+
 func (r *Repo) SaveRW(ctx context.Context, id int64, kode, ketua string) error {
 	kode = normalizeKode(kode)
 	if len(kode) != 3 {
@@ -134,6 +151,7 @@ func (r *Repo) SaveRW(ctx context.Context, id int64, kode, ketua string) error {
 		_, err = r.db.ExecContext(ctx,
 			`INSERT INTO rw (kode, ketua, created_at, updated_at) VALUES (?,?,?,?)`,
 			kode, ketua, now, now)
+		return uniqueErr(err)
 	} else {
 		_, err = r.db.ExecContext(ctx,
 			`UPDATE rw SET kode = ?, ketua = ?, updated_at = ? WHERE id = ?`,
@@ -153,6 +171,7 @@ func (r *Repo) SaveRT(ctx context.Context, id int64, kode string, rwID int64, ke
 		_, err = r.db.ExecContext(ctx,
 			`INSERT INTO rt (kode, rw_id, ketua, created_at, updated_at) VALUES (?,?,?,?,?)`,
 			kode, rwID, ketua, now, now)
+		return uniqueErr(err)
 	} else {
 		_, err = r.db.ExecContext(ctx,
 			`UPDATE rt SET kode = ?, rw_id = ?, ketua = ?, updated_at = ? WHERE id = ?`,
@@ -162,11 +181,24 @@ func (r *Repo) SaveRT(ctx context.Context, id int64, kode string, rwID int64, ke
 }
 
 func (r *Repo) DeleteRW(ctx context.Context, id int64) error {
-	_, err := r.db.ExecContext(ctx, `DELETE FROM rw WHERE id = ?`, id)
-	return err
+	return r.deleteRow(ctx, `DELETE FROM rw WHERE id = ?`, id)
 }
 
 func (r *Repo) DeleteRT(ctx context.Context, id int64) error {
-	_, err := r.db.ExecContext(ctx, `DELETE FROM rt WHERE id = ?`, id)
-	return err
+	return r.deleteRow(ctx, `DELETE FROM rt WHERE id = ?`, id)
+}
+
+func (r *Repo) deleteRow(ctx context.Context, query string, id int64) error {
+	res, err := r.db.ExecContext(ctx, query, id)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }

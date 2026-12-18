@@ -11,12 +11,12 @@ import (
 )
 
 var (
-	ErrNotFound      = errors.New("user not found")
-	ErrEmailTaken    = errors.New("email already registered")
-	ErrInvalidEmail  = errors.New("invalid email")
-	ErrEmptyPassword = errors.New("password required")
-	ErrEmptyName     = errors.New("name required")
-	ErrWrongPassword = errors.New("invalid credentials")
+	ErrNotFound      = errors.New("Pengguna tidak ditemukan.")
+	ErrEmailTaken    = errors.New("Email sudah terdaftar.")
+	ErrInvalidEmail  = errors.New("Format email tidak valid.")
+	ErrEmptyPassword = errors.New("Kata sandi wajib diisi.")
+	ErrEmptyName     = errors.New("Nama wajib diisi.")
+	ErrWrongPassword = errors.New("Email atau kata sandi salah.")
 	DefaultRoles     = []string{"admin", "editor"}
 )
 
