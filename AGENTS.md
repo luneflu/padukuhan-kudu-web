@@ -55,6 +55,8 @@ Rules:
 ```
 src/lib/            api.ts (the only fetch wrapper), types.ts (Go API shapes),
                     format.ts (dates/digits), draft.ts (localStorage drafts).
+src/lib/admin/      view models: users, surat, wilayah, session (class + $state).
+src/lib/surat/      view models: form, wilayah, riwayat.
 src/components/ui/  primitives usable anywhere: Select, Modal.
 src/components/surat/  public surat-pengantar feature.
 src/components/admin/  admin-only tables and forms.
@@ -74,6 +76,42 @@ Rules:
   vendored and excluded in `tsconfig.json`; do not edit it.
 - Soft cap ~250 lines per `.svelte`. Split by section or tab, as
   `surat/SuratForm.svelte` does (form shell + `SuratFields` + `RiwayatList`).
+
+### View models
+
+State, rules and API calls live in an exported class in `src/lib/<area>/<name>.svelte.ts`.
+The component imports it, instantiates it once, calls actions in markup.
+
+```ts
+// src/lib/admin/users.svelte.ts
+export class UsersTable {
+  users = $state<User[]>([]);
+  loading = $state(true);
+  error = $state('');
+  async load() { /* api<{ data: User[] }>(...) */ }
+  async save(e: SubmitEvent) { /* POST or PUT, then load() */ }
+}
+```
+
+```svelte
+<script lang="ts">
+  const vm = new UsersTable();
+  onMount(() => vm.load());
+</script>
+{#each vm.users as u (u.id)}...{/each}
+```
+
+Rules:
+
+- The `.svelte.ts` extension is required; plain `.ts` has no `$state`.
+- A component holds no `$state` of its own except tiny local UI (none today).
+- Pass the event through: `<form onsubmit={(e) => vm.save(e)}>`. Never
+  `onsubmit={vm.save}` — `this` would be unbound.
+- Bind into the object once (`bind:form={vm.form}`, `bind:value={vm.form.name}`);
+  a getter cannot be bound two-way.
+- One VM per component, named after it (`WilayahTable` -> `new WilayahTable()`).
+- Keep the VM free of markup, Svelte components and `document` access except in
+  the action that must touch it (`window.scrollTo` in `SuratForm.submit`).
 
 ## Documentation
 
