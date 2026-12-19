@@ -97,7 +97,7 @@
 </section>
 
 <Modal bind:open={vm.rwOpen} title={vm.rwForm.id ? 'Ubah RW' : 'RW baru'}>
-	<form onsubmit={(e) => vm.saveRW(e)} class="space-y-4">
+	<form id="rw-form" onsubmit={(e) => vm.saveRW(e)} class="space-y-4">
 		<label class="block">
 			<span class="ed-label text-base text-ink-2">Kode RW</span>
 			<input bind:value={vm.rwForm.kode} required placeholder="001" class="ed-input w-full mt-1 num" />
@@ -106,19 +106,22 @@
 			<span class="ed-label text-base text-ink-2">Ketua RW</span>
 			<input bind:value={vm.rwForm.ketua} class="ed-input w-full mt-1" />
 		</label>
-		<div class="flex justify-end gap-2 pt-1">
+	</form>
+
+	{#snippet footer()}
+		<div class="flex justify-end gap-2">
 			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.rwOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="rw-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>
-	</form>
+	{/snippet}
 </Modal>
 
 <Modal bind:open={vm.rtOpen} title={vm.rtForm.id ? 'Ubah RT' : 'RT baru'}>
-	<form onsubmit={(e) => vm.saveRT(e)} class="space-y-4">
+	<form id="rt-form" onsubmit={(e) => vm.saveRT(e)} class="space-y-4">
 		<label class="block">
 			<span class="ed-label text-base text-ink-2">Kode RT</span>
 			<input bind:value={vm.rtForm.kode} required placeholder="001" class="ed-input w-full mt-1 num" />
@@ -138,15 +141,18 @@
 			<span class="ed-label text-base text-ink-2">Ketua RT</span>
 			<input bind:value={vm.rtForm.ketua} class="ed-input w-full mt-1" />
 		</label>
-		<div class="flex justify-end gap-2 pt-1">
+	</form>
+
+	{#snippet footer()}
+		<div class="flex justify-end gap-2">
 			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.rtOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="rt-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>
-	</form>
+	{/snippet}
 </Modal>
 
 <Modal bind:open={vm.delOpen} title="Hapus wilayah?">
@@ -154,29 +160,35 @@
 		Hapus <strong class="text-ink">{vm.delTarget?.label}</strong>?
 		{#if vm.delTarget?.kind === 'rw'}Semua RT di bawahnya ikut terhapus.{/if}
 	</p>
-	<div class="flex justify-end gap-2">
-		<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.delOpen = false)}>
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
-		</button>
-		<button type="button" class="ed-btn-danger min-h-10 px-4 text-sm gap-2" onclick={() => vm.remove()}>
-			<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Hapus</span>
-		</button>
-	</div>
+
+	{#snippet footer()}
+		<div class="flex justify-end gap-2">
+			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.delOpen = false)}>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
+			</button>
+			<button type="button" class="ed-btn-danger min-h-10 px-4 text-sm gap-2" onclick={() => vm.remove()}>
+				<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Hapus</span>
+			</button>
+		</div>
+	{/snippet}
 </Modal>
 
 <Modal bind:open={vm.dukuhOpen} title="Nama Dukuh">
-	<form onsubmit={(e) => vm.saveDukuh(e)} class="space-y-4">
+	<form id="dukuh-form" onsubmit={(e) => vm.saveDukuh(e)} class="space-y-4">
 		<label class="block">
 			<span class="ed-label text-base text-ink-2">Dukuh</span>
 			<input bind:value={vm.dukuhInput} class="ed-input w-full mt-1" placeholder="Nama dukuh padukuhan" />
 		</label>
-		<div class="flex justify-end gap-2 pt-1">
+	</form>
+
+	{#snippet footer()}
+		<div class="flex justify-end gap-2">
 			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.dukuhOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="dukuh-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>
-	</form>
+	{/snippet}
 </Modal>

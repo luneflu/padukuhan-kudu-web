@@ -3,9 +3,11 @@
 		open?: boolean;
 		title: string;
 		children?: import('svelte').Snippet;
+		/** Sticky action row, stays visible while the body scrolls. */
+		footer?: import('svelte').Snippet;
 	}
 
-	let { open = $bindable(false), title, children }: Props = $props();
+	let { open = $bindable(false), title, children, footer }: Props = $props();
 
 	let dialog: HTMLDialogElement;
 	let closing = $state(false);
@@ -58,6 +60,11 @@
 		<div class="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 space-y-5">
 			{@render children?.()}
 		</div>
+		{#if footer}
+			<div class="shrink-0 border-t border-rule bg-paper-2 px-6 py-4">
+				{@render footer()}
+			</div>
+		{/if}
 	</div>
 </dialog>
 

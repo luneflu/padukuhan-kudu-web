@@ -80,7 +80,7 @@
 </section>
 
 <Modal bind:open={vm.formOpen} title={vm.editing ? 'Ubah pengguna' : 'Pengguna baru'}>
-	<form onsubmit={(e) => vm.save(e)} class="space-y-4">
+	<form id="user-form" onsubmit={(e) => vm.save(e)} class="space-y-4">
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="block">
 				<span class="ed-label text-xs text-muted">Nama</span>
@@ -112,7 +112,10 @@
 				</div>
 			</div>
 		</div>
-		<div class="flex flex-wrap justify-end gap-2 pt-1">
+	</form>
+
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
@@ -121,12 +124,12 @@
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				<span>Batal</span>
 			</button>
-			<button type="submit" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" disabled={vm.saving}>
+			<button type="submit" form="user-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" disabled={vm.saving}>
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
 				<span>{vm.saving ? 'Menyimpan…' : 'Simpan'}</span>
 			</button>
 		</div>
-	</form>
+	{/snippet}
 </Modal>
 
 <Modal bind:open={vm.deleteOpen} title="Hapus pengguna">
@@ -136,23 +139,26 @@
 			dapat dibatalkan hanya lewat pemulihan basis data.
 		</p>
 	{/if}
-	<div class="flex flex-wrap justify-end gap-2">
-		<button
-			type="button"
-			class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
-			onclick={() => (vm.deleteOpen = false)}
-		>
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
-			<span>Batal</span>
-		</button>
-		<button
-			type="button"
-			class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
-			onclick={() => vm.remove()}
-			disabled={vm.deleting}
-		>
-			<i class="fa-solid fa-trash" aria-hidden="true"></i>
-			<span>{vm.deleting ? 'Menghapus…' : 'Hapus'}</span>
-		</button>
-	</div>
+
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-end gap-2">
+			<button
+				type="button"
+				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				onclick={() => (vm.deleteOpen = false)}
+			>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<span>Batal</span>
+			</button>
+			<button
+				type="button"
+				class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
+				onclick={() => vm.remove()}
+				disabled={vm.deleting}
+			>
+				<i class="fa-solid fa-trash" aria-hidden="true"></i>
+				<span>{vm.deleting ? 'Menghapus…' : 'Hapus'}</span>
+			</button>
+		</div>
+	{/snippet}
 </Modal>

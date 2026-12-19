@@ -130,8 +130,10 @@
 				<dd class="text-ink">{fmtDate(vm.detail.created_at)}</dd>
 			</div>
 		</dl>
+	{/if}
 
-		<div class="flex flex-wrap justify-between gap-2 pt-2">
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-between gap-2">
 			<button
 				type="button"
 				class="ed-btn-danger-ghost min-h-10 px-4 text-sm gap-2"
@@ -140,25 +142,16 @@
 				<i class="fa-solid fa-trash" aria-hidden="true"></i>
 				<span>Hapus</span>
 			</button>
-			<div class="flex gap-2">
-				<button
-					type="button"
-					class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
-					onclick={() => (vm.detailOpen = false)}
-				>
-					<i class="fa-solid fa-xmark" aria-hidden="true"></i>
-					<span>Tutup</span>
-				</button>
-				<!-- <a
-					href={`/api/surat-pengantar/${vm.detail.id}/pdf`}
-					class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
-				>
-					<i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
-					<span>Unduh PDF</span>
-				</a> -->
-			</div>
+			<button
+				type="button"
+				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				onclick={() => (vm.detailOpen = false)}
+			>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<span>Tutup</span>
+			</button>
 		</div>
-	{/if}
+	{/snippet}
 </Modal>
 
 <Modal bind:open={vm.deleteOpen} title="Hapus permohonan">
@@ -166,23 +159,26 @@
 		Hapus permohonan <strong class="text-ink">{vm.detail?.nomor}</strong> atas nama
 		<strong class="text-ink">{vm.detail?.nama}</strong>?
 	</p>
-	<div class="flex flex-wrap justify-end gap-2">
-		<button
-			type="button"
-			class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
-			onclick={() => (deleteOpen = false)}
-		>
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
-			<span>Batal</span>
-		</button>
-		<button
-			type="button"
-			class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
-			onclick={() => vm.remove()}
-			disabled={vm.deleting}
-		>
-			<i class="fa-solid fa-trash" aria-hidden="true"></i>
-			<span>{vm.deleting ? 'Menghapus…' : 'Hapus'}</span>
-		</button>
-	</div>
+
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-end gap-2">
+			<button
+				type="button"
+				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				onclick={() => (vm.deleteOpen = false)}
+			>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<span>Batal</span>
+			</button>
+			<button
+				type="button"
+				class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
+				onclick={() => vm.remove()}
+				disabled={vm.deleting}
+			>
+				<i class="fa-solid fa-trash" aria-hidden="true"></i>
+				<span>{vm.deleting ? 'Menghapus…' : 'Hapus'}</span>
+			</button>
+		</div>
+	{/snippet}
 </Modal>

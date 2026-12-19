@@ -88,19 +88,22 @@
 			dikembalikan.
 		</p>
 	{/if}
-	<div class="flex flex-wrap justify-end gap-2">
-		<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.confirmOpen = false)}>
-			<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-			<span>Jangan hapus</span>
-		</button>
-		<button
-			type="button"
-			class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
-			onclick={cancel}
-			disabled={vm.cancelling !== null}
-		>
-			<i class="fa-solid fa-trash" aria-hidden="true"></i>
-			<span>{vm.cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
-		</button>
-	</div>
+
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-end gap-2">
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.confirmOpen = false)}>
+				<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+				<span>Jangan hapus</span>
+			</button>
+			<button
+				type="button"
+				class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
+				onclick={cancel}
+				disabled={vm.cancelling !== null}
+			>
+				<i class="fa-solid fa-trash" aria-hidden="true"></i>
+				<span>{vm.cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
+			</button>
+		</div>
+	{/snippet}
 </Modal>
