@@ -85,7 +85,10 @@ func (a *App) Seed(ctx context.Context) error {
 	if err := a.db.UserSeeder(ctx); err != nil {
 		return err
 	}
-	return a.db.WilayahSeeder(ctx)
+	if err := a.db.WilayahSeeder(ctx); err != nil {
+		return err
+	}
+	return a.db.SuratSeeder(ctx)
 }
 
 func init() {

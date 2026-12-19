@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log"
 
+	"padukuhan-kudu-web/internal/surat"
 	"padukuhan-kudu-web/internal/user"
 	"padukuhan-kudu-web/internal/wilayah"
 )
@@ -88,6 +89,36 @@ func (d *DB) WilayahSeeder(ctx context.Context) error {
 			return err
 		}
 		log.Printf("seeder: created RT %s (RW %s)", s.Kode, s.RwKode)
+	}
+	return nil
+}
+
+// SuratSeeder inserts sample surat_pengantar rows when the table is empty.
+func (d *DB) SuratSeeder(ctx context.Context) error {
+	repo := surat.NewRepo(d.DB)
+
+	existing, err := repo.List(ctx)
+	if err != nil {
+		return err
+	}
+	if len(existing) > 0 {
+		log.Printf("seeder: %d surat already exist, skipped", len(existing))
+		return nil
+	}
+
+	for _, s := range suratSeeder {
+		out, err := repo.Create(ctx, surat.Input{
+			RT: s.RT, RW: s.RW,
+			Nama: s.Nama, TempatLahir: s.TempatLahir, TanggalLahir: s.TanggalLahir,
+			JenisKelamin: s.JenisKelamin, StatusPerkawinan: s.StatusPerkawinan,
+			Agama: s.Agama, Pendidikan: s.Pendidikan, GolonganDarah: s.GolonganDarah,
+			Pekerjaan: s.Pekerjaan, Alamat: s.Alamat,
+			NoKK: s.NoKK, NIK: s.NIK, Keperluan: s.Keperluan,
+		}, "seeder", "seeder")
+		if err != nil {
+			return err
+		}
+		log.Printf("seeder: created surat %s for %s", out.Nomor, out.Nama)
 	}
 	return nil
 }
