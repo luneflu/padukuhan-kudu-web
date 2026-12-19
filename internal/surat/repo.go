@@ -170,21 +170,20 @@ func (r *Repo) countThisYear(ctx context.Context, year int) (int, error) {
 }
 
 // Page sizes allowed by the admin list; anything else falls back to the default.
-var PageSizes = []int{10, 25, 50, 100}
+const (
+	defaultPerPage = 10
+	maxPerPage     = 100
+)
 
 func NormalizePage(page, per int) (int, int) {
 	if page < 1 {
 		page = 1
 	}
-	ok := false
-	for _, n := range PageSizes {
-		if per == n {
-			ok = true
-			break
-		}
+	if per < 1 {
+		per = defaultPerPage
 	}
-	if !ok {
-		per = 10
+	if per > maxPerPage {
+		per = maxPerPage
 	}
 	return page, per
 }

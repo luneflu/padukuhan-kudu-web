@@ -16,7 +16,7 @@
 		if (n !== vm.perPage) void vm.setPerPage(n);
 	});
 
-	const perPageOpts = [10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
+	const perPageOpts = [2, 10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
 </script>
 
 <section class="space-y-5">
