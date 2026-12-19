@@ -51,9 +51,13 @@
 	class="m-auto w-[min(36rem,calc(100vw-2rem))] max-h-none overflow-visible bg-transparent p-0"
 	class:closing
 >
-	<div class="ed-well bg-paper-2 p-6 space-y-5">
-		<h3 class="text-lg font-display font-semibold text-ink">{title}</h3>
-		{@render children?.()}
+	<div class="ed-well bg-paper-2 flex max-h-[calc(100dvh-2rem)] flex-col">
+		<h3 class="shrink-0 border-b border-rule px-6 py-4 text-lg font-display font-semibold text-ink">
+			{title}
+		</h3>
+		<div class="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 space-y-5">
+			{@render children?.()}
+		</div>
 	</div>
 </dialog>
 
