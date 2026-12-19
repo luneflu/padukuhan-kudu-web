@@ -93,20 +93,33 @@ func (d *DB) WilayahSeeder(ctx context.Context) error {
 	return nil
 }
 
-// SuratSeeder inserts sample surat_pengantar rows when the table is empty.
+// SuratSeeder inserts the sample surat rows that are not in the table yet.
+// Idempotent per NIK, so hand-made rows are left alone.
 func (d *DB) SuratSeeder(ctx context.Context) error {
 	repo := surat.NewRepo(d.DB)
 
-	existing, err := repo.List(ctx)
+	existing := map[string]bool{}
+	rows, err := d.DB.QueryContext(ctx, `SELECT nik FROM surat_pengantar WHERE deleted_at IS NULL`)
 	if err != nil {
 		return err
 	}
-	if len(existing) > 0 {
-		log.Printf("seeder: %d surat already exist, skipped", len(existing))
-		return nil
+	for rows.Next() {
+		var nik string
+		if err := rows.Scan(&nik); err != nil {
+			rows.Close()
+			return err
+		}
+		existing[nik] = true
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return err
 	}
 
 	for _, s := range suratSeeder {
+		if existing[s.NIK] {
+			continue
+		}
 		out, err := repo.Create(ctx, surat.Input{
 			RT: s.RT, RW: s.RW,
 			Nama: s.Nama, TempatLahir: s.TempatLahir, TanggalLahir: s.TanggalLahir,
