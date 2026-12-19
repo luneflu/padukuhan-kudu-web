@@ -169,11 +169,49 @@ func (r *Repo) countThisYear(ctx context.Context, year int) (int, error) {
 	return n, err
 }
 
-func (r *Repo) List(ctx context.Context) ([]Surat, error) {
+// Page sizes allowed by the admin list; anything else falls back to the default.
+var PageSizes = []int{10, 25, 50, 100}
+
+func NormalizePage(page, per int) (int, int) {
+	if page < 1 {
+		page = 1
+	}
+	ok := false
+	for _, n := range PageSizes {
+		if per == n {
+			ok = true
+			break
+		}
+	}
+	if !ok {
+		per = 10
+	}
+	return page, per
+}
+
+// ListPage returns one page of surat plus the total row count.
+func (r *Repo) ListPage(ctx context.Context, page, per int) ([]Surat, int, error) {
+	page, per = NormalizePage(page, per)
+
+	var total int
+	if err := r.db.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM surat_pengantar WHERE deleted_at IS NULL`).Scan(&total); err != nil {
+		return nil, 0, err
+	}
+
+	last := (total + per - 1) / per
+	if last < 1 {
+		last = 1
+	}
+	if page > last {
+		page = last
+	}
+
 	rows, err := r.db.QueryContext(ctx, `SELECT `+columns+` FROM surat_pengantar
-		WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 500`)
+		WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ? OFFSET ?`,
+		per, (page-1)*per)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	defer rows.Close()
 
@@ -181,11 +219,11 @@ func (r *Repo) List(ctx context.Context) ([]Surat, error) {
 	for rows.Next() {
 		s, err := scan(rows)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		out = append(out, s)
 	}
-	return out, rows.Err()
+	return out, total, rows.Err()
 }
 
 // ListByToken returns submissions belonging to one browser (submitter_token).

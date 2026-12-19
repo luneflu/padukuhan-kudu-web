@@ -11,7 +11,7 @@
 <section class="space-y-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">Surat pengantar</h2>
-		<span class="text-sm text-muted ed-label">{vm.items.length} permohonan</span>
+		<span class="text-sm text-muted ed-label">{vm.meta.total} permohonan</span>
 	</div>
 
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
@@ -63,6 +63,54 @@
 				{/if}
 			</tbody>
 		</table>
+	</div>
+
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<label class="flex items-center gap-2 text-sm text-muted">
+			<span>Baris</span>
+			<select
+				class="ed-input min-h-9 px-2 text-sm"
+				value={vm.perPage}
+				onchange={(e) => vm.setPerPage(Number((e.currentTarget as HTMLSelectElement).value))}
+			>
+				{#each [10, 25, 50, 100] as n (n)}
+					<option value={n}>{n}</option>
+				{/each}
+			</select>
+		</label>
+
+		{#if vm.meta.last > 1}
+			<nav class="flex flex-wrap items-center gap-1" aria-label="Navigasi halaman">
+				<button
+					type="button"
+					class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+					onclick={() => vm.go(vm.meta.page - 1)}
+					disabled={vm.meta.page <= 1}
+				>
+					<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+					<span>Sebelumnya</span>
+				</button>
+				{#each vm.pages as p (p)}
+					<button
+						type="button"
+						class={p === vm.meta.page ? 'ed-btn-primary min-h-9 px-3 text-xs num' : 'ed-btn-secondary min-h-9 px-3 text-xs num'}
+						onclick={() => vm.go(p)}
+						aria-current={p === vm.meta.page ? 'page' : undefined}
+					>
+						{p}
+					</button>
+				{/each}
+				<button
+					type="button"
+					class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+					onclick={() => vm.go(vm.meta.page + 1)}
+					disabled={vm.meta.page >= vm.meta.last}
+				>
+					<span>Berikutnya</span>
+					<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+				</button>
+			</nav>
+		{/if}
 	</div>
 </section>
 

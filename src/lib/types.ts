@@ -54,6 +54,14 @@ export type Surat = {
 	created_at: string;
 };
 
+/** Pagination envelope returned by paged endpoints. */
+export type Meta = {
+	page: number;
+	per_page: number;
+	total: number;
+	last: number;
+};
+
 /** Subset of Surat shown in the public Riwayat list. */
 export type Mine = Pick<Surat, 'id' | 'nomor' | 'nama' | 'keperluan' | 'created_at'>;
 

@@ -152,12 +152,32 @@ func (h *Handler) DeleteMine(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	items, err := h.repo.List(r.Context())
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	per, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
+	page, per = NormalizePage(page, per)
+
+	items, total, err := h.repo.ListPage(r.Context(), page, per)
 	if err != nil {
-		api.Error(w, http.StatusInternalServerError, api.MsgServerError)
+		api.Fail(w, 0, err)
 		return
 	}
-	api.OK(w, map[string]any{"data": items})
+
+	last := (total + per - 1) / per
+	if last < 1 {
+		last = 1
+	}
+	if page > last {
+		page = last
+	}
+	api.OK(w, map[string]any{
+		"data": items,
+		"meta": map[string]any{
+			"page":     page,
+			"per_page": per,
+			"total":    total,
+			"last":     last,
+		},
+	})
 }
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
