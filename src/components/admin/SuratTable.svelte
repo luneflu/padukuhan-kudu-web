@@ -111,11 +111,11 @@
 			</div>
 			<div>
 				<dt class="ed-label text-xs text-muted">No. KK</dt>
-				<dd class="text-ink num">{vm.mask(detail.no_kk)}</dd>
+				<dd class="text-ink num">{vm.mask(vm.detail.no_kk)}</dd>
 			</div>
 			<div>
 				<dt class="ed-label text-xs text-muted">NIK</dt>
-				<dd class="text-ink num">{vm.mask(detail.nik)}</dd>
+				<dd class="text-ink num">{vm.mask(vm.detail.nik)}</dd>
 			</div>
 			<div class="sm:col-span-2">
 				<dt class="ed-label text-xs text-muted">Keperluan</dt>
