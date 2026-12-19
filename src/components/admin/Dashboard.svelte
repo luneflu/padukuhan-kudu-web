@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { api } from '../../lib/api';
 	import type { User } from '../../lib/types';
+	import InstallPrompt from './InstallPrompt.svelte';
 
 	let totalUsers = $state<number | null>(null);
 	let error = $state('');
@@ -15,6 +16,8 @@
 		totalUsers = res.data?.data?.length ?? 0;
 	});
 </script>
+
+<InstallPrompt />
 
 {#if error}
 	<p class="ed-alert-error mb-6" role="alert">{error}</p>
