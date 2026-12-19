@@ -95,15 +95,19 @@
 					<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
 					<span class="sr-only">Sebelumnya</span>
 				</button>
-				{#each vm.pages as p (p)}
-					<button
-						type="button"
-						class={p === vm.meta.page ? 'ed-btn-primary min-h-9 px-3 text-xs num' : 'ed-btn-secondary min-h-9 px-3 text-xs num'}
-						onclick={() => vm.go(p)}
-						aria-current={p === vm.meta.page ? 'page' : undefined}
-					>
-						{p}
-					</button>
+				{#each vm.pages as p, i (i)}
+					{#if p === '…'}
+						<span class="px-1 text-sm text-muted" aria-hidden="true">…</span>
+					{:else}
+						<button
+							type="button"
+							class={p === vm.meta.page ? 'ed-btn-primary min-h-9 px-3 text-xs num' : 'ed-btn-secondary min-h-9 px-3 text-xs num'}
+							onclick={() => vm.go(p)}
+							aria-current={p === vm.meta.page ? 'page' : undefined}
+						>
+							{p}
+						</button>
+					{/if}
 				{/each}
 				<button
 					type="button"

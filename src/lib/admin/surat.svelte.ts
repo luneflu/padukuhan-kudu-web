@@ -49,14 +49,29 @@ export class SuratTable {
 		await this.load();
 	}
 
-	/** Page numbers around the current one, Filament style. */
-	get pages(): number[] {
+	/** At most 5 page numbers around the current one; "…" marks skipped gaps. */
+	get pages(): (number | '…')[] {
 		const last = this.meta.last;
 		const cur = this.meta.page;
-		const span = last <= 5 ? last : 5;
-		let start = Math.max(1, cur - 2);
-		if (start + span - 1 > last) start = Math.max(1, last - span + 1);
-		return Array.from({ length: span }, (_, i) => start + i);
+		if (last <= 7) return Array.from({ length: last }, (_, i) => i + 1);
+
+		let start = Math.max(2, cur - 2);
+		let end = Math.min(last - 1, cur + 2);
+		if (cur <= 4) {
+			start = 2;
+			end = 5;
+		}
+		if (cur >= last - 3) {
+			start = last - 4;
+			end = last - 1;
+		}
+
+		const out: (number | '…')[] = [1];
+		if (start > 2) out.push('…');
+		for (let i = start; i <= end; i++) out.push(i);
+		if (end < last - 1) out.push('…');
+		out.push(last);
+		return out;
 	}
 
 	open(s: Surat) {
