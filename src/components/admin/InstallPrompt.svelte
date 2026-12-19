@@ -65,7 +65,7 @@
 			height="48"
 			class="rounded-[var(--radius-card)] shrink-0"
 		/>
-		<div class="flex-1 min-w-[12rem] space-y-1">
+		<div class="flex-1 min-w-[12rem] space-y-0.5">
 			<p class="text-base font-display font-semibold text-ink">Pasang di layar utama</p>
 			{#if ios}
 				<p class="text-sm text-muted">
@@ -74,19 +74,19 @@
 				</p>
 			{:else}
 				<p class="text-sm text-muted">Buka panel admin lebih cepat, tanpa membuka browser.</p>
-				<button type="button" class="ed-btn-primary min-h-10 px-4 text-sm gap-2 mt-2" onclick={install}>
+			{/if}
+		</div>
+		<div class="flex flex-wrap gap-2 ml-auto">
+			{#if !ios}
+				<button type="button" class="ed-btn-primary min-h-9 px-3 text-xs gap-1.5" onclick={install}>
 					<i class="fa-solid fa-download" aria-hidden="true"></i>
 					<span>Pasang aplikasi</span>
 				</button>
 			{/if}
+			<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={dismiss}>
+				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
+				<span>Tutup</span>
+			</button>
 		</div>
-		<button
-			type="button"
-			class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5 shrink-0 self-start"
-			onclick={dismiss}
-			aria-label="Tutup tawaran pasang aplikasi"
-		>
-			<i class="fa-solid fa-xmark" aria-hidden="true"></i>
-		</button>
 	</div>
 {/if}
