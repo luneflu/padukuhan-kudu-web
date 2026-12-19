@@ -7,6 +7,7 @@ import (
 	"embed"
 	"io/fs"
 	"log"
+	"mime"
 	"net/http"
 	"os"
 	"path"
@@ -85,6 +86,11 @@ func (a *App) Seed(ctx context.Context) error {
 		return err
 	}
 	return a.db.WilayahSeeder(ctx)
+}
+
+func init() {
+	// Go ships no mime mapping for the PWA manifest extension.
+	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 }
 
 // MustFS returns the embedded dist directory.
