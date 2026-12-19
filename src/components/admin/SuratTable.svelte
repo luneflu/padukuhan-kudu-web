@@ -16,7 +16,7 @@
 		if (n !== vm.perPage) void vm.setPerPage(n);
 	});
 
-	const perPageOpts = [2, 10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
+	const perPageOpts = [1, 10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
 </script>
 
 <section class="space-y-5">
@@ -93,7 +93,7 @@
 					disabled={vm.meta.page <= 1}
 				>
 					<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-					<span>Sebelumnya</span>
+					<span class="sr-only">Sebelumnya</span>
 				</button>
 				{#each vm.pages as p (p)}
 					<button
@@ -111,7 +111,7 @@
 					onclick={() => vm.go(vm.meta.page + 1)}
 					disabled={vm.meta.page >= vm.meta.last}
 				>
-					<span>Berikutnya</span>
+					<span class="sr-only">Berikutnya</span>
 					<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
 				</button>
 			</nav>
