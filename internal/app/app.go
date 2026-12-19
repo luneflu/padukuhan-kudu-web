@@ -16,6 +16,7 @@ import (
 	"padukuhan-kudu-web/internal/api"
 	"padukuhan-kudu-web/internal/auth"
 	"padukuhan-kudu-web/internal/db"
+	"padukuhan-kudu-web/internal/push"
 	"padukuhan-kudu-web/internal/surat"
 	"padukuhan-kudu-web/internal/user"
 	"padukuhan-kudu-web/internal/wilayah"
@@ -26,6 +27,9 @@ type Config struct {
 	DatabaseURL   string
 	SessionSecret string
 	SessionSecure bool
+	VAPIDPublic   string
+	VAPIDPrivate  string
+	VAPIDSubject  string
 }
 
 // App owns the database and the HTTP handler.
@@ -39,6 +43,7 @@ type App struct {
 	users   *user.Handler
 	wilayah *wilayah.Handler
 	surat   *surat.Handler
+	push    *push.Handler
 }
 
 // New opens the database, builds every handler and returns the app.
@@ -65,6 +70,20 @@ func New(ctx context.Context, cfg Config, distFS fs.FS) (*App, error) {
 		wilayah: wilayah.NewHandler(wilayahRepo),
 		surat:   surat.NewHandler(surat.NewRepo(database.DB), surat.NewLimiter(5, 20), wilayahRepo),
 	}
+
+	vapid := push.VAPID{Public: cfg.VAPIDPublic, Private: cfg.VAPIDPrivate, Subject: cfg.VAPIDSubject}
+	pushRepo := push.NewRepo(database.DB)
+	pushSender := push.NewSender(pushRepo, vapid)
+	a.push = push.NewHandler(pushRepo, pushSender, vapid)
+
+	// Queue a notification for every new surat.
+	a.surat.SetOnCreate(func(ctx context.Context, id int64) {
+		if err := pushRepo.EnqueueSurat(ctx, id); err != nil {
+			log.Printf("push: enqueue surat %d: %v", id, err)
+		}
+	})
+
+	go pushSender.Run(ctx)
 	return a, nil
 }
 
@@ -134,5 +153,8 @@ func FromEnv() Config {
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		SessionSecret: os.Getenv("SESSION_SECRET"),
 		SessionSecure: os.Getenv("SESSION_SECURE") == "true",
+		VAPIDPublic:   os.Getenv("VAPID_PUBLIC"),
+		VAPIDPrivate:  os.Getenv("VAPID_PRIVATE"),
+		VAPIDSubject:  os.Getenv("VAPID_SUBJECT"),
 	}
 }

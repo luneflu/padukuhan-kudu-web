@@ -44,6 +44,12 @@ func (a *App) routes() []route {
 		{method: "DELETE", path: "/api/wilayah/rw/{id}", handler: a.wilayah.DeleteRW, auth: true},
 		{method: "DELETE", path: "/api/wilayah/rt/{id}", handler: a.wilayah.DeleteRT, auth: true},
 
+		// Push notifications (admin)
+		{method: "GET", path: "/api/push/key", handler: a.push.Key, auth: true},
+		{method: "POST", path: "/api/push/subscribe", handler: a.push.Subscribe, auth: true},
+		{method: "DELETE", path: "/api/push/subscribe", handler: a.push.Unsubscribe, auth: true},
+		{method: "POST", path: "/api/push/test", handler: a.push.Test, auth: true},
+
 		// Surat pengantar
 		{method: "POST", path: "/api/surat-pengantar", handler: a.surat.Create, public: true},
 		{method: "GET", path: "/api/surat-pengantar/saya", handler: a.surat.Mine, public: true},

@@ -56,6 +56,8 @@ func AsStatus(p Problem) int {
 		return http.StatusTooManyRequests
 	case CodeServer:
 		return http.StatusInternalServerError
+	case CodePushOffline:
+		return http.StatusServiceUnavailable
 	}
 	return http.StatusUnprocessableEntity
 }
@@ -81,6 +83,10 @@ const (
 	CodeCodeTaken    = "KODE_TAKEN"
 	CodeRWMissing    = "RW_MISSING"
 	CodeTooMany      = "TOO_MANY_REQUESTS"
+	CodeBadTime      = "BAD_TIME"
+	CodeBadDays      = "BAD_DAYS"
+	CodeBadSubscribe = "BAD_SUBSCRIPTION"
+	CodePushOffline  = "PUSH_DISABLED"
 )
 
 // BadBody and BadID are ready-made request-shape problems.

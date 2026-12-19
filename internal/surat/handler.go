@@ -30,7 +30,11 @@ type Handler struct {
 	repo      *Repo
 	limiter   *Limiter
 	officials OfficialsLookup
+	onCreate  func(ctx context.Context, id int64)
 }
+
+// SetOnCreate registers a hook fired after a surat is stored (push queue).
+func (h *Handler) SetOnCreate(fn func(ctx context.Context, id int64)) { h.onCreate = fn }
 
 func NewHandler(repo *Repo, limiter *Limiter, officials OfficialsLookup) *Handler {
 	return &Handler{repo: repo, limiter: limiter, officials: officials}
@@ -115,6 +119,9 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		api.Fail(w, 0, err)
 		return
+	}
+	if h.onCreate != nil {
+		h.onCreate(r.Context(), s.ID)
 	}
 	api.Created(w, s)
 }

@@ -29,6 +29,7 @@ main.go            flags + ListenAndServe only. No wiring.
 internal/app/      app.go (deps) + routes.go (the route table). ONE place to add an endpoint.
 internal/api/      respond.go (JSON/OK/Created/Error), problem.go (codes + status mapping),
                    middleware.go (Chain), log.go (RequestID/Recover/AccessLog).
+internal/push/     Web Push subscriptions + scheduled sender (admin notifications).
 internal/db/       connection, goose migrations, seeders.
 internal/<domain>/ model + repo (SQL only) + handler (decode -> call -> respond).
 ```
@@ -47,6 +48,8 @@ Rules:
   4. `internal/app/routes.go` — add one `route{...}` line (`auth: true` for admin).
   5. `internal/app/api_test.go` — add the failure case to `TestErrorShape`.
   6. `src/lib/types.ts` — add the response type.
+- Web Push needs `VAPID_PUBLIC` / `VAPID_PRIVATE` / `VAPID_SUBJECT`; generate with
+  `go run ./cmd/vapid`. Without them `/api/push/*` returns 503 and the sender is idle.
 - Response shapes: `{"error","code"}` for failures, `{"data": [...]}` for lists,
   the object itself for a single resource, `204` for deletes.
 

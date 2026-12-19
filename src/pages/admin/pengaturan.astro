@@ -1,0 +1,12 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import PushSettings from '../../components/admin/PushSettings.svelte';
+---
+
+<AdminLayout title="Pengaturan — Admin Padukuhan Kudu">
+	<div class="container py-10 md:py-14 space-y-10">
+		<PageHeader title="Pengaturan" description="Atur notifikasi dan preferensi panel admin." />
+		<PushSettings client:load />
+	</div>
+</AdminLayout>

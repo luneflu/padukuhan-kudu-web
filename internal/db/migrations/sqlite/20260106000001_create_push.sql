@@ -1,0 +1,29 @@
+-- +goose Up
+CREATE TABLE IF NOT EXISTS push_subscription (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	endpoint TEXT NOT NULL UNIQUE,
+	p256dh TEXT NOT NULL,
+	auth TEXT NOT NULL,
+	days TEXT NOT NULL DEFAULT '',
+	time_hm TEXT NOT NULL DEFAULT '08:00',
+	tz TEXT NOT NULL DEFAULT 'Asia/Jakarta',
+	enabled INTEGER NOT NULL DEFAULT 1,
+	last_sent_at TIMESTAMP NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS push_pending (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	subscription_id INTEGER NOT NULL REFERENCES push_subscription(id) ON DELETE CASCADE,
+	surat_id INTEGER NOT NULL REFERENCES surat_pengantar(id) ON DELETE CASCADE,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	sent_at TIMESTAMP NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_push_pending_unique ON push_pending (subscription_id, surat_id);
+CREATE INDEX IF NOT EXISTS idx_push_pending_unsent ON push_pending (sent_at);
+
+-- +goose Down
+DROP TABLE IF EXISTS push_pending;
+DROP TABLE IF EXISTS push_subscription;

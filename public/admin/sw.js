@@ -63,3 +63,39 @@ self.addEventListener('fetch', (event) => {
 			)
 	);
 });
+
+// --- Push notifications ---------------------------------------------------
+self.addEventListener('push', (event) => {
+	let data = { title: 'Admin Padukuhan Kudu', body: 'Ada pembaruan.', url: '/admin/' };
+	try {
+		if (event.data) data = { ...data, ...event.data.json() };
+	} catch {}
+
+	event.waitUntil(
+		self.registration.showNotification(data.title, {
+			body: data.body,
+			icon: '/admin/icons/icon-192.png',
+			badge: '/admin/icons/icon-192.png',
+			tag: data.tag || 'admin',
+			renotify: true,
+			data: { url: data.url || '/admin/' },
+		})
+	);
+});
+
+self.addEventListener('notificationclick', (event) => {
+	event.notification.close();
+	const url = event.notification.data?.url || '/admin/';
+
+	event.waitUntil(
+		self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+			for (const client of list) {
+				if (client.url.includes('/admin') && 'focus' in client) {
+					client.navigate(url);
+					return client.focus();
+				}
+			}
+			return self.clients.openWindow(url);
+		})
+	);
+});

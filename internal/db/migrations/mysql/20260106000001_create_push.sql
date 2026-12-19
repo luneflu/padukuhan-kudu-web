@@ -1,0 +1,30 @@
+-- +goose Up
+CREATE TABLE IF NOT EXISTS push_subscription (
+	id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+	endpoint VARCHAR(500) NOT NULL UNIQUE,
+	p256dh VARCHAR(255) NOT NULL,
+	auth VARCHAR(255) NOT NULL,
+	days VARCHAR(32) NOT NULL DEFAULT '',
+	time_hm VARCHAR(5) NOT NULL DEFAULT '08:00',
+	tz VARCHAR(64) NOT NULL DEFAULT 'Asia/Jakarta',
+	enabled TINYINT(1) NOT NULL DEFAULT 1,
+	last_sent_at TIMESTAMP NULL DEFAULT NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	updated_at TIMESTAMP NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS push_pending (
+	id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+	subscription_id BIGINT UNSIGNED NOT NULL,
+	surat_id BIGINT UNSIGNED NOT NULL,
+	created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	sent_at TIMESTAMP NULL DEFAULT NULL,
+	UNIQUE KEY idx_push_pending_unique (subscription_id, surat_id),
+	KEY idx_push_pending_unsent (sent_at),
+	CONSTRAINT fk_push_pending_sub FOREIGN KEY (subscription_id) REFERENCES push_subscription(id) ON DELETE CASCADE,
+	CONSTRAINT fk_push_pending_surat FOREIGN KEY (surat_id) REFERENCES surat_pengantar(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- +goose Down
+DROP TABLE IF EXISTS push_pending;
+DROP TABLE IF EXISTS push_subscription;

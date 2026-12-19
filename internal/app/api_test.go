@@ -31,6 +31,10 @@ func TestErrorShape(t *testing.T) {
 		{"kode invalid", "POST", "/api/wilayah/rt", `{"kode":"ab","rw_id":1}`, true, http.StatusUnprocessableEntity, "KODE_INVALID"},
 		{"kode taken", "POST", "/api/wilayah/rw", `{"kode":"001"}`, true, http.StatusConflict, "KODE_TAKEN"},
 		{"rw missing", "POST", "/api/wilayah/rt", `{"kode":"009","rw_id":999}`, true, http.StatusUnprocessableEntity, "RW_MISSING"},
+		{"push disabled", "GET", "/api/push/key", "", true, http.StatusServiceUnavailable, "PUSH_DISABLED"},
+		{"push bad time", "POST", "/api/push/subscribe", `{"endpoint":"https://x","time_hm":"99:99"}`, true, http.StatusUnprocessableEntity, "BAD_TIME"},
+		{"push bad days", "POST", "/api/push/subscribe", `{"endpoint":"https://x","days":"9"}`, true, http.StatusUnprocessableEntity, "BAD_DAYS"},
+		{"push no endpoint", "POST", "/api/push/subscribe", `{"keys":{"p256dh":"a","auth":"b"}}`, true, http.StatusUnprocessableEntity, "BAD_SUBSCRIPTION"},
 	}
 
 	for _, tc := range cases {
