@@ -76,7 +76,7 @@
 				<p class="text-sm text-muted">Buka panel admin lebih cepat, tanpa membuka browser.</p>
 			{/if}
 		</div>
-		<div class="flex flex-wrap gap-2 ml-auto">
+		<div class="flex flex-wrap gap-2 md:ml-auto">
 			{#if !ios}
 				<button type="button" class="ed-btn-primary min-h-9 px-3 text-xs gap-1.5" onclick={install}>
 					<i class="fa-solid fa-download" aria-hidden="true"></i>
