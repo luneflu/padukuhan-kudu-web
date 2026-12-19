@@ -54,7 +54,7 @@
 	class:closing
 >
 	<div class="ed-well bg-paper-2 flex max-h-[calc(100dvh-2rem)] flex-col">
-		<h3 class="shrink-0 border-b border-rule px-6 py-4 text-lg font-display font-semibold text-ink">
+		<h3 class="min-w-full shrink-0 border-b border-rule px-6 py-4 text-lg font-display font-semibold text-ink">
 			{title}
 		</h3>
 		<div class="min-h-0 overflow-y-auto overscroll-contain px-6 py-5 space-y-5">
