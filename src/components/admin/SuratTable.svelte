@@ -1,11 +1,22 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Modal from '../ui/Modal.svelte';
+	import Select from '../ui/Select.svelte';
 	import { SuratTable } from '../../lib/admin/surat.svelte';
 	import { fmtDate } from '../../lib/format';
 
 	const vm = new SuratTable();
 	onMount(() => vm.load());
+
+	// Select binds strings; per_page is a number.
+	let perPageValue = $state(String(vm.perPage));
+
+	$effect(() => {
+		const n = Number(perPageValue);
+		if (n !== vm.perPage) void vm.setPerPage(n);
+	});
+
+	const perPageOpts = [10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
 </script>
 
 <section class="space-y-5">
@@ -66,18 +77,12 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<label class="flex items-center gap-2 text-sm text-muted">
-			<span>Baris</span>
-			<select
-				class="ed-input min-h-9 px-2 text-sm"
-				value={vm.perPage}
-				onchange={(e) => vm.setPerPage(Number((e.currentTarget as HTMLSelectElement).value))}
-			>
-				{#each [10, 25, 50, 100] as n (n)}
-					<option value={n}>{n}</option>
-				{/each}
-			</select>
-		</label>
+		<div class="flex items-center gap-2 text-sm text-muted">
+			<span class="shrink-0">Baris</span>
+			<div class="w-24">
+				<Select bind:value={perPageValue} options={perPageOpts} label="Baris per halaman" />
+			</div>
+		</div>
 
 		{#if vm.meta.last > 1}
 			<nav class="flex flex-wrap items-center gap-1" aria-label="Navigasi halaman">
