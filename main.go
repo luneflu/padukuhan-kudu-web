@@ -42,6 +42,10 @@ func main() {
 			log.Fatalf("Seed: %v", err)
 		}
 	}
+	// -migrate / -seed are one-shot commands: do not start the server.
+	if *migrate || *seed {
+		return
+	}
 
 	log.Printf("Padukuhan Kudu server running on :%s", port)
 	if err := http.ListenAndServe(":"+port, a.Handler()); err != nil {
