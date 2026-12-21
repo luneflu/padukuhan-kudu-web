@@ -291,8 +291,10 @@ func (r *Repo) EnqueueSurat(ctx context.Context, suratID int64) error {
 		return err
 	}
 	now := time.Now().UTC()
+	local := time.Now()
 	for _, sub := range subs {
-		if !sub.Enabled {
+		// Outside the configured window we simply skip it, no deferred send.
+		if !sub.Enabled || !sub.Due(local) {
 			continue
 		}
 		var exists int

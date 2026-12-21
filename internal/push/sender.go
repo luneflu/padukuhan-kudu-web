@@ -38,7 +38,8 @@ func (s *Sender) Run(ctx context.Context) {
 		log.Println("push: VAPID keys missing, notifications disabled")
 		return
 	}
-	ticker := time.NewTicker(30 * time.Second)
+	// Delivery happens on enqueue; this is only a retry for failed sends.
+	ticker := time.NewTicker(5 * time.Minute)
 	defer ticker.Stop()
 
 	for {

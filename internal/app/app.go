@@ -76,10 +76,14 @@ func New(ctx context.Context, cfg Config, distFS fs.FS) (*App, error) {
 	pushSender := push.NewSender(pushRepo, vapid)
 	a.push = push.NewHandler(pushRepo, pushSender, vapid)
 
-	// Queue a notification for every new surat.
+	// Notify inside the configured window; outside it, nothing is queued.
 	a.surat.SetOnCreate(func(ctx context.Context, id int64) {
 		if err := pushRepo.EnqueueSurat(ctx, id); err != nil {
 			log.Printf("push: enqueue surat %d: %v", id, err)
+			return
+		}
+		if err := pushSender.Sweep(ctx); err != nil {
+			log.Printf("push: send surat %d: %v", id, err)
 		}
 	})
 
