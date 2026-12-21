@@ -12,6 +12,14 @@ const DAYS = [
 
 export const dayOptions = DAYS;
 
+/** Quick picks; "custom" keeps whatever the user toggled. */
+export const presets = [
+	{ value: 'all', label: 'Setiap hari', days: [1, 2, 3, 4, 5, 6, 7] },
+	{ value: 'work', label: 'Hari kerja', days: [1, 2, 3, 4, 5] },
+	{ value: 'weekend', label: 'Akhir pekan', days: [6, 7] },
+	{ value: 'custom', label: 'Pilih sendiri', days: [] },
+] as const;
+
 type SubJSON = {
 	endpoint: string;
 	keys: { p256dh: string; auth: string };
@@ -21,6 +29,7 @@ type SubJSON = {
 export class PushSettings {
 	days = $state<number[]>([]);
 	timeHM = $state('08:00');
+	endHM = $state('17:00');
 	enabled = $state(false);
 	supported = $state(true);
 	busy = $state(false);
@@ -50,6 +59,45 @@ export class PushSettings {
 
 	toggleDay(iso: number) {
 		this.days = this.days.includes(iso) ? this.days.filter((d) => d !== iso) : [...this.days, iso].sort();
+	}
+
+	/** Preset matching the current day set, or "custom". */
+	get preset(): string {
+		const key = this.days.join(',');
+		const hit = presets.find((p) => p.value !== 'custom' && p.days.join(',') === key);
+		return hit?.value ?? 'custom';
+	}
+
+	applyPreset(value: string) {
+		const p = presets.find((x) => x.value === value);
+		if (!p) return;
+		if (p.value === 'custom') return;
+		this.days = [...p.days];
+	}
+
+	/** "Senin–Jumat, 08.00–17.00 WIB" for the summary card. */
+	get summary(): string {
+		const names: Record<number, string> = {
+			1: 'Sen', 2: 'Sel', 3: 'Rab', 4: 'Kam', 5: 'Jum', 6: 'Sab', 7: 'Min',
+		};
+		let dayText = 'Setiap hari';
+		if (this.days.length === 0) {
+			dayText = 'Tidak ada hari dipilih — notifikasi tidak akan dikirim';
+		} else if (this.days.join(',') === '1,2,3,4,5') {
+			dayText = 'Setiap hari kerja';
+		} else if (this.days.join(',') === '6,7') {
+			dayText = 'Setiap akhir pekan';
+		} else if (this.days.length === 7) {
+			dayText = 'Setiap hari';
+		} else {
+			dayText = this.days.map((d) => names[d]).join(', ');
+		}
+		const tz = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jakarta' ? 'WIB' : '';
+		return `${dayText}, pukul ${this.timeHM}–${this.endHM} ${tz}`.trim();
+	}
+
+	get rangeInvalid(): boolean {
+		return this.endHM <= this.timeHM;
 	}
 
 	async enable() {
@@ -90,6 +138,7 @@ export class PushSettings {
 					keys: json.keys,
 					days: this.days.join(','),
 					time_hm: this.timeHM,
+					end_hm: this.endHM,
 					tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
 					enabled: true,
 				}),
@@ -120,6 +169,7 @@ export class PushSettings {
 					keys: { p256dh: '', auth: '' },
 					days: this.days.join(','),
 					time_hm: this.timeHM,
+					end_hm: this.endHM,
 					tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
 					enabled: this.enabled,
 				}),

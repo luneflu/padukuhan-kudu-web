@@ -1,9 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { PushSettings, dayOptions } from '../../lib/admin/push.svelte';
+	import Select from '../ui/Select.svelte';
+	import { PushSettings, dayOptions, presets } from '../../lib/admin/push.svelte';
 
 	const vm = new PushSettings();
 	onMount(() => vm.load());
+
+	const presetOpts = presets.map((p) => ({ value: p.value, label: p.label }));
+
+	let presetValue = $state('all');
+
+	// Reflect chip changes in the Select without fighting the user.
+	$effect(() => {
+		presetValue = vm.preset;
+	});
 </script>
 
 <section class="space-y-5">
@@ -11,19 +21,33 @@
 
 	{#if !vm.supported}
 		<div class="ed-well p-5 text-sm text-ink-2">
-			Browser ini tidak mendukung notifikasi push. Gunakan Chrome, Edge, atau Firefox terbaru.
-			Di iPhone, pasang aplikasi ke layar utama lebih dahulu.
+			Browser ini tidak mendukung notifikasi push. Gunakan Chrome, Edge, atau Firefox terbaru. Di
+			iPhone, pasang aplikasi ke layar utama lebih dahulu.
 		</div>
 	{:else}
-		<div class="ed-well p-5 space-y-5">
+		<div class="ed-well p-6 space-y-6">
 			<div class="space-y-2">
-				<p class="ed-label text-xs text-muted">Hari pengiriman</p>
-				<p class="text-sm text-muted">Kosongkan untuk menerima setiap hari.</p>
+				<span class="ed-label text-xs text-muted">Kapan</span>
+				<div class="max-w-xs">
+					<Select
+						bind:value={presetValue}
+						options={presetOpts}
+						label="Pilihan hari"
+						placeholder="Pilih"
+						onchange={(v) => vm.applyPreset(v)}
+					/>
+				</div>
+			</div>
+
+			<div class="space-y-2">
+				<span class="ed-label text-xs text-muted">Hari</span>
 				<div class="flex flex-wrap gap-2">
 					{#each dayOptions as d (d.iso)}
 						<button
 							type="button"
-							class={vm.days.includes(d.iso) ? 'ed-btn-primary min-h-9 px-3 text-xs' : 'ed-btn-secondary min-h-9 px-3 text-xs'}
+							class={vm.days.includes(d.iso)
+								? 'ed-btn-primary min-h-11 min-w-12 px-0 flex-1 text-xs'
+								: 'ed-btn-secondary min-h-11 min-w-12 px-0 flex-1 text-xs'}
 							onclick={() => vm.toggleDay(d.iso)}
 							aria-pressed={vm.days.includes(d.iso)}
 						>
@@ -33,15 +57,30 @@
 				</div>
 			</div>
 
-			<label class="block max-w-[10rem]">
-				<span class="ed-label text-xs text-muted">Jam</span>
-				<input type="time" bind:value={vm.timeHM} class="ed-input w-full mt-1" />
-			</label>
+			<div class="space-y-2">
+				<span class="ed-label text-xs text-muted">Rentang jam pengiriman</span>
+				<div class="flex flex-wrap items-center gap-2">
+					<input type="time" bind:value={vm.timeHM} class="ed-input w-auto" aria-label="Jam mulai" />
+					<span class="text-sm text-muted">sampai</span>
+					<input type="time" bind:value={vm.endHM} class="ed-input w-auto" aria-label="Jam selesai" />
+					<span class="text-sm text-muted">
+						{Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jakarta' ? 'WIB' : ''}
+					</span>
+				</div>
+				{#if vm.rangeInvalid}
+					<p class="text-sm text-error">Jam selesai harus setelah jam mulai.</p>
+				{/if}
+			</div>
 
-			<p class="text-sm text-muted">
-				Notifikasi dikirim satu kali pada jam tersebut, hanya bila ada surat baru yang belum
-				diberitahukan.
-			</p>
+			<div class="rounded-[var(--radius-card)] bg-paper-3 px-4 py-3 space-y-1">
+				<p class="text-sm text-ink">
+					<i class="fa-solid fa-clock text-muted mr-1.5" aria-hidden="true"></i>
+					{vm.summary}
+				</p>
+				<p class="text-xs text-muted">
+					Satu notifikasi dikirim bila ada surat baru yang belum diberitahukan.
+				</p>
+			</div>
 
 			{#if vm.error}
 				<p class="ed-alert-error" role="alert">{vm.error}</p>
@@ -50,13 +89,13 @@
 				<p class="text-sm text-green" role="status">{vm.info}</p>
 			{/if}
 
-			<div class="flex flex-wrap gap-2">
+			<div class="flex flex-wrap gap-2 pt-1 border-t border-rule">
 				{#if !vm.enabled}
 					<button
 						type="button"
 						class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
 						onclick={() => vm.enable()}
-						disabled={vm.busy}
+						disabled={vm.busy || vm.rangeInvalid}
 					>
 						<i class="fa-solid fa-bell" aria-hidden="true"></i>
 						<span>{vm.busy ? 'Memproses…' : 'Aktifkan notifikasi'}</span>
@@ -66,7 +105,7 @@
 						type="button"
 						class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
 						onclick={() => vm.saveSchedule()}
-						disabled={vm.busy}
+						disabled={vm.busy || vm.rangeInvalid}
 					>
 						<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
 						<span>Simpan jadwal</span>

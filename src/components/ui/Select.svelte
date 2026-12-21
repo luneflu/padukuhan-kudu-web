@@ -7,9 +7,11 @@
 		label?: string;
 		id?: string;
 		placeholder?: string;
+		/** Fired after a pick, with the new value. */
+		onchange?: (value: string) => void;
 	}
 
-	let { value = $bindable(''), options, label, id, placeholder }: Props = $props();
+	let { value = $bindable(''), options, label, id, placeholder, onchange }: Props = $props();
 
 	let open = $state(false);
 	let activeIndex = $state(0);
@@ -57,6 +59,7 @@
 	function pick(option: Option) {
 		value = option.value;
 		open = false;
+		onchange?.(option.value);
 	}
 
 	function onKeydown(event: KeyboardEvent) {

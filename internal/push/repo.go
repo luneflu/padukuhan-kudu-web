@@ -14,6 +14,7 @@ var (
 	ErrNotFound      = api.NewProblem(api.CodeNotFound, "Langganan notifikasi tidak ditemukan.")
 	ErrBadTime       = api.NewProblem(api.CodeBadTime, "Jam notifikasi tidak valid, gunakan format HH:MM.")
 	ErrBadDays       = api.NewProblem(api.CodeBadDays, "Hari notifikasi tidak valid.")
+	ErrBadRange      = api.NewProblem(api.CodeBadTime, "Jam selesai harus setelah jam mulai.")
 	ErrPushDisabled  = api.NewProblem(api.CodePushOffline, "Notifikasi belum dikonfigurasi di server.")
 	ErrBadSubscribtn = api.NewProblem(api.CodeBadSubscribe, "Data langganan notifikasi tidak lengkap.")
 )
@@ -25,7 +26,8 @@ type Subscription struct {
 	P256dh     string     `json:"-"`
 	Auth       string     `json:"-"`
 	Days       string     `json:"days"`    // "1,2,3" ISO weekday; empty = every day
-	TimeHM     string     `json:"time_hm"` // "08:00"
+	TimeHM     string     `json:"time_hm"` // window start "08:00"
+	EndHM      string     `json:"end_hm"`  // window end "17:00"
 	TZ         string     `json:"tz"`
 	Enabled    bool       `json:"enabled"`
 	LastSentAt *time.Time `json:"last_sent_at,omitempty"`
@@ -38,6 +40,7 @@ type Input struct {
 	Keys     SubscriptionKey `json:"keys"`
 	Days     string          `json:"days"`
 	TimeHM   string          `json:"time_hm"`
+	EndHM    string          `json:"end_hm"`
 	TZ       string          `json:"tz"`
 	Enabled  *bool           `json:"enabled"`
 }
@@ -52,6 +55,7 @@ func (in *Input) normalize() error {
 	in.Keys.P256dh = strings.TrimSpace(in.Keys.P256dh)
 	in.Keys.Auth = strings.TrimSpace(in.Keys.Auth)
 	in.TimeHM = strings.TrimSpace(in.TimeHM)
+	in.EndHM = strings.TrimSpace(in.EndHM)
 	in.TZ = strings.TrimSpace(in.TZ)
 	in.Days = normalizeDays(in.Days)
 
@@ -64,6 +68,17 @@ func (in *Input) normalize() error {
 	}
 	if _, err := time.Parse("15:04", in.TimeHM); err != nil {
 		return ErrBadTime
+	}
+	if in.EndHM == "" {
+		in.EndHM = "17:00"
+	}
+	end, err := time.Parse("15:04", in.EndHM)
+	if err != nil {
+		return ErrBadTime
+	}
+	start, _ := time.Parse("15:04", in.TimeHM)
+	if !end.After(start) {
+		return ErrBadRange
 	}
 	if in.TZ == "" {
 		in.TZ = "Asia/Jakarta"
@@ -137,14 +152,18 @@ func (s Subscription) Due(now time.Time) bool {
 		}
 	}
 
-	h, m, err := parseHM(s.TimeHM)
+	startH, startM, err := parseHM(s.TimeHM)
 	if err != nil {
 		return false
 	}
-	// Fire once, within the first hour of the target minute.
-	want := h*60 + m
-	got := local.Hour()*60 + local.Minute()
-	return got >= want && got < want+60
+	endH, endM, err := parseHM(s.EndHM)
+	if err != nil {
+		// Rows written before the range column existed fall back to 1h.
+		endH, endM = startH+1, startM
+	}
+
+	nowMin := local.Hour()*60 + local.Minute()
+	return nowMin >= startH*60+startM && nowMin < endH*60+endM
 }
 
 func parseHM(v string) (int, int, error) {
@@ -176,10 +195,10 @@ func (r *Repo) Upsert(ctx context.Context, in Input) (Subscription, error) {
 	res, err := r.db.ExecContext(ctx, `UPDATE push_subscription SET
 		p256dh = CASE WHEN ? = '' THEN p256dh ELSE ? END,
 		auth   = CASE WHEN ? = '' THEN auth ELSE ? END,
-		days = ?, time_hm = ?, tz = ?, enabled = ?, updated_at = ?
+		days = ?, time_hm = ?, end_hm = ?, tz = ?, enabled = ?, updated_at = ?
 		WHERE endpoint = ?`,
 		in.Keys.P256dh, in.Keys.P256dh, in.Keys.Auth, in.Keys.Auth,
-		in.Days, in.TimeHM, in.TZ, boolInt(enabled), now, in.Endpoint)
+		in.Days, in.TimeHM, in.EndHM, in.TZ, boolInt(enabled), now, in.Endpoint)
 	if err != nil {
 		return Subscription{}, err
 	}
@@ -192,10 +211,10 @@ func (r *Repo) Upsert(ctx context.Context, in Input) (Subscription, error) {
 			return Subscription{}, ErrNotFound
 		}
 		if _, err := r.db.ExecContext(ctx, `INSERT INTO push_subscription
-			(endpoint, p256dh, auth, days, time_hm, tz, enabled, created_at, updated_at)
-			VALUES (?,?,?,?,?,?,?,?,?)`,
+			(endpoint, p256dh, auth, days, time_hm, end_hm, tz, enabled, created_at, updated_at)
+			VALUES (?,?,?,?,?,?,?,?,?,?)`,
 			in.Endpoint, in.Keys.P256dh, in.Keys.Auth,
-			in.Days, in.TimeHM, in.TZ, boolInt(enabled), now, now); err != nil {
+			in.Days, in.TimeHM, in.EndHM, in.TZ, boolInt(enabled), now, now); err != nil {
 			return Subscription{}, err
 		}
 	}
@@ -205,10 +224,10 @@ func (r *Repo) Upsert(ctx context.Context, in Input) (Subscription, error) {
 func (r *Repo) get(ctx context.Context, endpoint string) (Subscription, error) {
 	var s Subscription
 	var last sql.NullTime
-	err := r.db.QueryRowContext(ctx, `SELECT id, endpoint, p256dh, auth, days, time_hm, tz,
+	err := r.db.QueryRowContext(ctx, `SELECT id, endpoint, p256dh, auth, days, time_hm, end_hm, tz,
 		enabled, last_sent_at, created_at FROM push_subscription WHERE endpoint = ?`,
 		endpoint).Scan(&s.ID, &s.Endpoint, &s.P256dh, &s.Auth, &s.Days, &s.TimeHM,
-		&s.TZ, &s.Enabled, &last, &s.CreatedAt)
+		&s.EndHM, &s.TZ, &s.Enabled, &last, &s.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return Subscription{}, ErrNotFound
 	}
@@ -220,7 +239,7 @@ func (r *Repo) get(ctx context.Context, endpoint string) (Subscription, error) {
 
 // List returns every subscription, enabled or not.
 func (r *Repo) List(ctx context.Context) ([]Subscription, error) {
-	rows, err := r.db.QueryContext(ctx, `SELECT id, endpoint, p256dh, auth, days, time_hm, tz,
+	rows, err := r.db.QueryContext(ctx, `SELECT id, endpoint, p256dh, auth, days, time_hm, end_hm, tz,
 		enabled, last_sent_at, created_at FROM push_subscription ORDER BY id`)
 	if err != nil {
 		return nil, err
@@ -232,7 +251,7 @@ func (r *Repo) List(ctx context.Context) ([]Subscription, error) {
 		var s Subscription
 		var last sql.NullTime
 		if err := rows.Scan(&s.ID, &s.Endpoint, &s.P256dh, &s.Auth, &s.Days, &s.TimeHM,
-			&s.TZ, &s.Enabled, &last, &s.CreatedAt); err != nil {
+			&s.EndHM, &s.TZ, &s.Enabled, &last, &s.CreatedAt); err != nil {
 			return nil, err
 		}
 		if last.Valid {

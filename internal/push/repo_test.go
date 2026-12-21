@@ -49,10 +49,10 @@ func TestDue(t *testing.T) {
 		t.Error("08:00 with empty days should be due")
 	}
 	if !sub.Due(at(8, 59)) {
-		t.Error("08:59 should still be inside the 1h window")
+		t.Error("08:59 should still be inside the default 1h window")
 	}
 	if sub.Due(at(9, 0)) {
-		t.Error("09:00 is outside the window")
+		t.Error("09:00 is outside the default 1h window")
 	}
 	if sub.Due(at(7, 59)) {
 		t.Error("07:59 is before the window")
@@ -64,6 +64,24 @@ func TestDue(t *testing.T) {
 	}
 	if sub.Due(time.Date(2026, 12, 22, 8, 30, 0, 0, jkt)) {
 		t.Error("Tuesday is not in days")
+	}
+}
+
+func TestDueRange(t *testing.T) {
+	jkt, err := time.LoadLocation("Asia/Jakarta")
+	if err != nil {
+		t.Skip("no tzdata")
+	}
+	at := func(h, m int) time.Time { return time.Date(2026, 12, 21, h, m, 0, 0, jkt) }
+
+	sub := Subscription{Days: "", TimeHM: "08:00", EndHM: "17:00", TZ: "Asia/Jakarta"}
+	for _, c := range []struct {
+		h, m int
+		want bool
+	}{{7, 59, false}, {8, 0, true}, {12, 30, true}, {16, 59, true}, {17, 0, false}} {
+		if got := sub.Due(at(c.h, c.m)); got != c.want {
+			t.Errorf("Due(%02d:%02d) = %v, want %v", c.h, c.m, got, c.want)
+		}
 	}
 }
 
@@ -89,6 +107,9 @@ func TestInputNormalize(t *testing.T) {
 	}
 	if err := (&Input{Endpoint: "https://x", Days: "9"}).normalize(); err == nil {
 		t.Error("bad days should fail")
+	}
+	if err := (&Input{Endpoint: "https://x", TimeHM: "17:00", EndHM: "08:00"}).normalize(); err == nil {
+		t.Error("reversed range should fail")
 	}
 	if err := (&Input{}).normalize(); err == nil {
 		t.Error("missing endpoint should fail")
