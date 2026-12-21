@@ -1,13 +1,13 @@
 import { api } from '../api';
 
 const DAYS = [
-	{ iso: 1, label: 'Sen' },
-	{ iso: 2, label: 'Sel' },
-	{ iso: 3, label: 'Rab' },
-	{ iso: 4, label: 'Kam' },
-	{ iso: 5, label: 'Jum' },
-	{ iso: 6, label: 'Sab' },
-	{ iso: 7, label: 'Min' },
+	{ iso: 1, label: 'Senin' },
+	{ iso: 2, label: 'Selasa' },
+	{ iso: 3, label: 'Rabu' },
+	{ iso: 4, label: 'Kamis' },
+	{ iso: 5, label: 'Jumat' },
+	{ iso: 6, label: 'Sabtu' },
+	{ iso: 7, label: 'Minggu' },
 ];
 
 export const dayOptions = DAYS;
@@ -78,7 +78,7 @@ export class PushSettings {
 	/** "Senin–Jumat, 08.00–17.00 WIB" for the summary card. */
 	get summary(): string {
 		const names: Record<number, string> = {
-			1: 'Sen', 2: 'Sel', 3: 'Rab', 4: 'Kam', 5: 'Jum', 6: 'Sab', 7: 'Min',
+			1: 'Senin', 2: 'Selasa', 3: 'Rabu', 4: 'Kamis', 5: 'Jumat', 6: 'Sabtu', 7: 'Minggu',
 		};
 		let dayText = 'Setiap hari';
 		if (this.days.length === 0) {

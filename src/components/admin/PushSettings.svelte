@@ -47,8 +47,8 @@
 						<button
 							type="button"
 							class={vm.days.includes(d.iso)
-								? 'ed-btn-primary min-h-11 min-w-12 px-0 flex-1 text-xs'
-								: 'ed-btn-secondary min-h-11 min-w-12 px-0 flex-1 text-xs'}
+								? 'ed-btn-primary min-h-11 px-3 flex-1 text-xs'
+								: 'ed-btn-secondary min-h-11 px-3 flex-1 text-xs'}
 							onclick={() => vm.toggleDay(d.iso)}
 							aria-pressed={vm.days.includes(d.iso)}
 						>
