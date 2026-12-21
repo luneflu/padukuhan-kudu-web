@@ -310,3 +310,12 @@
   object-fit: cover;
   filter: contrast(1.08) saturate(0.94);
 }
+
+/* Below desktop the container is full width: Tailwind's .container lives in
+   @layer utilities and would otherwise cap it at 40/48/64rem. */
+@media (max-width: 60rem) {
+  .container {
+    max-width: none;
+    padding-inline: 0;
+  }
+}
