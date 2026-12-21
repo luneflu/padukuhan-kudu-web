@@ -17,9 +17,6 @@ importers:
       astro:
         specifier: ^7.4.13
         version: 7.4.13(jiti@2.7.0)(yaml@2.9.1)
-      flatpickr:
-        specifier: ^4.6.13
-        version: 4.6.13
       svelte:
         specifier: ^5.61.0
         version: 5.61.0
@@ -1424,9 +1421,6 @@ packages:
   finalhandler@2.1.1:
     resolution: {integrity: sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA==}
     engines: {node: '>= 18.0.0'}
-
-  flatpickr@4.6.13:
-    resolution: {integrity: sha512-97PMG/aywoYpB4IvbvUJi0RQi8vearvU0oov1WW3k0WZPBMrTQVqekSX5CjSG/M4Q3i6A/0FKXC7RyAoAUUSPw==}
 
   flattie@1.1.1:
     resolution: {integrity: sha512-9UbaD6XdAL97+k/n+N7JwX46K/M6Zc6KcFYskrYL8wbBV/Uyk0CTAMY0VT+qiK5PM7AIc9aTWYtq65U7T+aCNQ==}
@@ -3828,8 +3822,6 @@ snapshots:
       statuses: 2.0.2
     transitivePeerDependencies:
       - supports-color
-
-  flatpickr@4.6.13: {}
 
   flattie@1.1.1: {}
 
