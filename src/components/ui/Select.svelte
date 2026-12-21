@@ -14,6 +14,31 @@
 	let open = $state(false);
 	let activeIndex = $state(0);
 	let root: HTMLDivElement;
+	let panel: HTMLUListElement;
+
+	// Fixed positioning escapes the modal's scroll container.
+	let coords = $state({ top: 0, left: 0, width: 0 });
+	let flip = $state(false);
+
+	const PANEL_MAX = 240;
+
+	function measure() {
+		if (!root) return;
+		const r = root.getBoundingClientRect();
+		const below = window.innerHeight - r.bottom - 8;
+		flip = below < Math.min(PANEL_MAX, r.height * 4) && r.top > below;
+		coords = {
+			top: flip ? Math.max(8, r.top - 4 - PANEL_MAX) : r.bottom + 4,
+			left: r.left,
+			width: r.width,
+		};
+	}
+
+	function reposition(event: Event) {
+		if (!open) return;
+		if (event.type === 'scroll' && panel && panel.contains(event.target as Node)) return;
+		measure();
+	}
 
 	const current = $derived(options.find((o) => o.value === value));
 	const shown = $derived(current?.label ?? placeholder ?? options[0]?.label ?? '—');
@@ -21,6 +46,7 @@
 	function toggle() {
 		open = !open;
 		if (open) {
+			measure();
 			activeIndex = Math.max(
 				0,
 				options.findIndex((o) => o.value === value)
@@ -63,7 +89,13 @@
 	$effect(() => {
 		if (!open) return;
 		document.addEventListener('pointerdown', onDocumentPointerDown);
-		return () => document.removeEventListener('pointerdown', onDocumentPointerDown);
+		window.addEventListener('resize', reposition);
+		window.addEventListener('scroll', reposition, true);
+		return () => {
+			document.removeEventListener('pointerdown', onDocumentPointerDown);
+			window.removeEventListener('resize', reposition);
+			window.removeEventListener('scroll', reposition, true);
+		};
 	});
 </script>
 
@@ -87,9 +119,11 @@
 
 	{#if open}
 		<ul
+			bind:this={panel}
 			role="listbox"
 			aria-label={label}
-			class="absolute left-0 right-0 z-50 mt-1 max-h-60 overflow-auto ed-well p-1.5 shadow-lift space-y-0.5"
+			style="top:{coords.top}px; left:{coords.left}px; width:{coords.width}px; max-height:{PANEL_MAX}px;"
+			class="fixed z-50 overflow-auto ed-well p-1.5 shadow-lift space-y-0.5"
 		>
 			{#each options as option, index (option.value)}
 				<li
