@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import Select from '../ui/Select.svelte';
+	import TimePicker from '../ui/TimePicker.svelte';
 	import { PushSettings, dayOptions, presets } from '../../lib/admin/push.svelte';
 
 	const vm = new PushSettings();
@@ -60,9 +61,13 @@
 			<div class="space-y-2">
 				<span class="ed-label text-xs text-muted">Rentang jam pengiriman</span>
 				<div class="flex flex-wrap items-center gap-2">
-					<input type="time" bind:value={vm.timeHM} class="ed-input w-auto" aria-label="Jam mulai" />
+					<div class="w-28">
+						<TimePicker bind:value={vm.timeHM} label="Jam mulai" />
+					</div>
 					<span class="text-sm text-muted">sampai</span>
-					<input type="time" bind:value={vm.endHM} class="ed-input w-auto" aria-label="Jam selesai" />
+					<div class="w-28">
+						<TimePicker bind:value={vm.endHM} label="Jam selesai" />
+					</div>
 					<span class="text-sm text-muted">
 						{Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Jakarta' ? 'WIB' : ''}
 					</span>
