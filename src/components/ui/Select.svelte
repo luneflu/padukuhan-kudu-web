@@ -26,6 +26,7 @@
 	let flip = $state(false);
 
 	const PANEL_MAX = 240;
+	const PANEL_MIN = 176;
 
 	function measure() {
 		if (!root) return;
@@ -35,7 +36,8 @@
 		coords = {
 			top: flip ? Math.max(8, r.top - 4 - PANEL_MAX) : r.bottom + 4,
 			left: r.left,
-			width: r.width,
+			// A narrow trigger (badge) must not clip the longest option label.
+			width: Math.max(r.width, PANEL_MIN),
 		};
 	}
 
@@ -118,14 +120,14 @@
 		onclick={toggle}
 		onkeydown={onKeydown}
 	>
-		<span class="flex items-center gap-2" class:opacity-60={!current}>
+		<span class="flex items-center gap-2 whitespace-nowrap" class:opacity-60={!current}>
 			{#if current?.icon}
 				<i class={`fa-solid ${current.icon}`} aria-hidden="true"></i>
 			{/if}
 			{shown}
 		</span>
 		<i
-			class="fa-solid fa-chevron-down text-[0.65rem] text-muted transition-transform duration-150"
+			class="fa-solid fa-chevron-down shrink-0 text-[0.65rem] text-muted transition-transform duration-150"
 			class:rotate-180={open}
 			aria-hidden="true"></i>
 	</button>
