@@ -94,7 +94,7 @@
 				<p class="text-sm text-green" role="status">{vm.info}</p>
 			{/if}
 
-			<div class="flex flex-wrap gap-2 pt-1 border-t border-rule">
+			<div class="flex flex-wrap gap-2 pt-4 border-t border-rule">
 				{#if !vm.enabled}
 					<button
 						type="button"
