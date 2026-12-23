@@ -37,7 +37,7 @@
 								class="ed-well bg-paper-2 w-full min-h-16 px-5 py-4 flex items-start gap-4 text-left hover:border-ink transition-colors"
 								onclick={() => vm.open(a)}
 							>
-								<span class="shrink-0 w-20 num text-sm font-medium text-accent">{vm.time(a)}</span>
+								<span class="shrink-0 w-24 whitespace-nowrap num text-sm font-medium text-accent">{vm.time(a)}</span>
 								<span class="min-w-0 flex-1 space-y-1">
 									<span class="block font-medium text-ink">{a.judul}</span>
 									{#if a.lokasi}

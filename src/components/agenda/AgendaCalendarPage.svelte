@@ -38,7 +38,7 @@
 			</button>
 		</div>
 
-		<div class="flex flex-1 items-center gap-2">
+		<div class="flex items-center gap-2 w-full sm:w-auto sm:ml-auto">
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-11 px-3 text-sm"
@@ -47,7 +47,7 @@
 			>
 				<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
 			</button>
-			<span class="min-w-0 flex-1 truncate text-center font-display font-semibold text-ink capitalize">{vm.monthLabel}</span>
+			<span class="min-w-0 flex-1 sm:flex-none sm:w-44 truncate text-center font-display font-semibold text-ink capitalize">{vm.monthLabel}</span>
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-11 px-3 text-sm"

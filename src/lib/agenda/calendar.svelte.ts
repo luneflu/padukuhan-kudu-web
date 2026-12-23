@@ -17,14 +17,14 @@ const DAY_MS = 86_400_000;
 
 /** State + rules for the public agenda page. No markup. */
 export class AgendaCalendar {
-	view = $state<AgendaView>('agenda');
+	view = $state<AgendaView>('grid');
 	/** First day of the shown month. */
 	month = $state(startOfMonth(new Date()));
 	items = $state<Acara[]>([]);
 	loading = $state(true);
 	error = $state('');
 	/** Day picked in the grid view; "" shows the whole month. */
-	picked = $state('');
+	picked = $state(isoDate(new Date()));
 
 	detail = $state<Acara | null>(null);
 	detailOpen = $state(false);

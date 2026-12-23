@@ -13,8 +13,14 @@
 
 <div class="space-y-4">
 	<div class="grid grid-cols-7 gap-1">
-		{#each vm.weekdays as w (w)}
-			<div class="py-2 text-center ed-label text-xs text-muted">{w}</div>
+		{#each vm.weekdays as w, i (w)}
+			<div
+				class="py-2 text-center ed-label text-xs"
+				class:text-error={i === 6}
+				class:text-muted={i !== 6}
+			>
+				{w}
+			</div>
 		{/each}
 
 		{#each cells as c (c.iso)}
@@ -51,7 +57,6 @@
 	{#if vm.picked}
 		<p class="text-sm text-muted">
 			Menampilkan acara <strong class="text-ink capitalize">{vm.dayLabel(vm.picked)}</strong>.
-			<button type="button" class="underline text-ink" onclick={() => vm.pick(vm.picked)}>Tampilkan semua</button>
 		</p>
 	{/if}
 </div>
