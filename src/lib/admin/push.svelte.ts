@@ -119,39 +119,53 @@ export class PushSettings {
 
 			const reg = await navigator.serviceWorker.ready;
 			const existing = await reg.pushManager.getSubscription();
-			const sub =
-				existing ??
-				(await reg.pushManager.subscribe({
+			if (!existing) {
+				await reg.pushManager.subscribe({
 					userVisibleOnly: true,
 					applicationServerKey: urlBase64ToUint8Array(keyRes.data.public_key) as BufferSource,
-				}));
+				});
+			}
 
-			const json = sub.toJSON() as SubJSON;
-			this.endpoint = sub.endpoint;
-
-			const res = await api('/api/push/subscribe', {
-				method: 'POST',
-				auth: true,
-				fallback: 'Gagal menyimpan langganan notifikasi.',
-				body: JSON.stringify({
-					endpoint: json.endpoint,
-					keys: json.keys,
-					days: this.days.join(','),
-					time_hm: this.timeHM,
-					end_hm: this.endHM,
-					tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-					enabled: true,
-				}),
-			});
-			if (!res.ok) {
-				this.error = res.error;
+			this.enabled = true;
+			if (!(await this.pushSubscribe())) {
+				this.enabled = false;
 				return;
 			}
-			this.enabled = true;
 			this.info = 'Notifikasi aktif.';
 		} finally {
 			this.busy = false;
 		}
+	}
+
+	/** POSTs the browser subscription + current schedule; true when stored. */
+	private async pushSubscribe(): Promise<boolean> {
+		const reg = await navigator.serviceWorker.ready;
+		const sub = await reg.pushManager.getSubscription();
+		if (!sub) {
+			this.error = 'Langganan notifikasi tidak ada di browser. Aktifkan ulang.';
+			return false;
+		}
+		const json = sub.toJSON() as SubJSON;
+		this.endpoint = json.endpoint;
+		const res = await api('/api/push/subscribe', {
+			method: 'POST',
+			auth: true,
+			fallback: 'Gagal menyimpan langganan notifikasi.',
+			body: JSON.stringify({
+				endpoint: json.endpoint,
+				keys: json.keys,
+				days: this.days.join(','),
+				time_hm: this.timeHM,
+				end_hm: this.endHM,
+				tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+				enabled: this.enabled,
+			}),
+		});
+		if (!res.ok) {
+			this.error = res.error;
+			return false;
+		}
+		return true;
 	}
 
 	async saveSchedule() {
@@ -160,29 +174,7 @@ export class PushSettings {
 		this.info = '';
 		this.busy = true;
 		try {
-			// Resend the real keys so a missing server row can be re-created.
-			const reg = await navigator.serviceWorker.ready;
-			const sub = await reg.pushManager.getSubscription();
-			const keys = (sub?.toJSON() as SubJSON | undefined)?.keys ?? { p256dh: '', auth: '' };
-
-			const res = await api('/api/push/subscribe', {
-				method: 'POST',
-				auth: true,
-				fallback: 'Gagal menyimpan jadwal notifikasi.',
-				body: JSON.stringify({
-					endpoint: this.endpoint,
-					keys,
-					days: this.days.join(','),
-					time_hm: this.timeHM,
-					end_hm: this.endHM,
-					tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-					enabled: this.enabled,
-				}),
-			});
-			if (!res.ok) {
-				this.error = res.error;
-				return;
-			}
+			if (!(await this.pushSubscribe())) return;
 			this.info = 'Jadwal notifikasi disimpan.';
 		} finally {
 			this.busy = false;
@@ -195,6 +187,9 @@ export class PushSettings {
 		this.info = '';
 		this.busy = true;
 		try {
+			// Re-register first: the server row may be gone while the browser keeps its subscription.
+			if (!(await this.pushSubscribe())) return;
+
 			const res = await api('/api/push/test', {
 				method: 'POST',
 				auth: true,
