@@ -17,7 +17,27 @@ var (
 	ErrNIK       = api.NewProblem(api.CodeNIK, "NIK harus 16 angka.")
 	ErrNoKK      = api.NewProblem(api.CodeNoKK, "Nomor KK harus 16 angka.")
 	ErrKeperluan = api.NewProblem(api.CodeKeperluan, "Keperluan wajib diisi.")
+	ErrStatus    = api.NewProblem(api.CodeBadStatus, "Status surat tidak dikenal.")
 )
+
+// Status values an admin can set.
+const (
+	StatusMenunggu = "menunggu"
+	StatusProses   = "proses"
+	StatusSelesai  = "selesai"
+)
+
+// Statuses lists every allowed value, in display order.
+var Statuses = []string{StatusMenunggu, StatusProses, StatusSelesai}
+
+func validStatus(v string) bool {
+	for _, s := range Statuses {
+		if s == v {
+			return true
+		}
+	}
+	return false
+}
 
 type Surat struct {
 	ID               int64      `json:"id"`
@@ -41,6 +61,7 @@ type Surat struct {
 	NoKK             string     `json:"no_kk"`
 	NIK              string     `json:"nik"`
 	Keperluan        string     `json:"keperluan"`
+	Status           string     `json:"status"`
 	CreatedAt        time.Time  `json:"created_at"`
 	DeletedAt        *time.Time `json:"deleted_at,omitempty"`
 }
@@ -189,12 +210,20 @@ func NormalizePage(page, per int) (int, int) {
 }
 
 // ListPage returns one page of surat plus the total row count.
-func (r *Repo) ListPage(ctx context.Context, page, per int) ([]Surat, int, error) {
+// status filters the list; "" means every status.
+func (r *Repo) ListPage(ctx context.Context, page, per int, status string) ([]Surat, int, error) {
 	page, per = NormalizePage(page, per)
+
+	where := `deleted_at IS NULL`
+	args := []any{}
+	if status != "" && validStatus(status) {
+		where += ` AND status = ?`
+		args = append(args, status)
+	}
 
 	var total int
 	if err := r.db.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM surat_pengantar WHERE deleted_at IS NULL`).Scan(&total); err != nil {
+		`SELECT COUNT(*) FROM surat_pengantar WHERE `+where, args...).Scan(&total); err != nil {
 		return nil, 0, err
 	}
 
@@ -207,8 +236,8 @@ func (r *Repo) ListPage(ctx context.Context, page, per int) ([]Surat, int, error
 	}
 
 	rows, err := r.db.QueryContext(ctx, `SELECT `+columns+` FROM surat_pengantar
-		WHERE deleted_at IS NULL ORDER BY id DESC LIMIT ? OFFSET ?`,
-		per, (page-1)*per)
+		WHERE `+where+` ORDER BY id DESC LIMIT ? OFFSET ?`,
+		append(args, per, (page-1)*per)...)
 	if err != nil {
 		return nil, 0, err
 	}
@@ -223,6 +252,51 @@ func (r *Repo) ListPage(ctx context.Context, page, per int) ([]Surat, int, error
 		out = append(out, s)
 	}
 	return out, total, rows.Err()
+}
+
+// Counts returns the number of surat per status.
+func (r *Repo) Counts(ctx context.Context) (map[string]int, error) {
+	rows, err := r.db.QueryContext(ctx,
+		`SELECT status, COUNT(*) FROM surat_pengantar WHERE deleted_at IS NULL GROUP BY status`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := map[string]int{}
+	for _, st := range Statuses {
+		out[st] = 0
+	}
+	for rows.Next() {
+		var st string
+		var n int
+		if err := rows.Scan(&st, &n); err != nil {
+			return nil, err
+		}
+		out[st] = n
+	}
+	return out, rows.Err()
+}
+
+// UpdateStatus sets the status of one surat.
+func (r *Repo) UpdateStatus(ctx context.Context, id int64, status string) error {
+	if !validStatus(status) {
+		return ErrStatus
+	}
+	res, err := r.db.ExecContext(ctx,
+		`UPDATE surat_pengantar SET status = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL`,
+		status, time.Now().UTC(), id)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // ListByToken returns submissions belonging to one browser (submitter_token).
@@ -288,7 +362,7 @@ func (r *Repo) Delete(ctx context.Context, id int64) error {
 
 const columns = `id, nomor, rt, rw, padukuhan, desa, kecamatan, kabupaten, nama,
 	tempat_lahir, tanggal_lahir, jenis_kelamin, status_perkawinan, agama, pendidikan,
-	golongan_darah, pekerjaan, alamat, no_kk, nik, keperluan, created_at`
+	golongan_darah, pekerjaan, alamat, no_kk, nik, keperluan, status, created_at`
 
 type scanner interface {
 	Scan(dest ...any) error
@@ -299,7 +373,7 @@ func scan(row scanner) (Surat, error) {
 	err := row.Scan(&s.ID, &s.Nomor, &s.RT, &s.RW, &s.Padukuhan, &s.Desa, &s.Kecamatan,
 		&s.Kabupaten, &s.Nama, &s.TempatLahir, &s.TanggalLahir, &s.JenisKelamin,
 		&s.StatusPerkawinan, &s.Agama, &s.Pendidikan, &s.GolonganDarah, &s.Pekerjaan,
-		&s.Alamat, &s.NoKK, &s.NIK, &s.Keperluan, &s.CreatedAt)
+		&s.Alamat, &s.NoKK, &s.NIK, &s.Keperluan, &s.Status, &s.CreatedAt)
 	return s, err
 }
 

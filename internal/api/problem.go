@@ -87,6 +87,7 @@ const (
 	CodeBadDays      = "BAD_DAYS"
 	CodeBadSubscribe = "BAD_SUBSCRIPTION"
 	CodePushOffline  = "PUSH_DISABLED"
+	CodeBadStatus    = "BAD_STATUS"
 )
 
 // BadBody and BadID are ready-made request-shape problems.

@@ -57,6 +57,7 @@ func (a *App) routes() []route {
 		{method: "GET", path: "/api/surat-pengantar", handler: a.surat.List, auth: true},
 		{method: "GET", path: "/api/surat-pengantar/{id}", handler: a.surat.Get, auth: true},
 		{method: "GET", path: "/api/surat-pengantar/{id}/pdf", handler: a.surat.PDF, auth: true},
+		{method: "POST", path: "/api/surat-pengantar/{id}/status", handler: a.surat.SetStatus, auth: true},
 		{method: "DELETE", path: "/api/surat-pengantar/{id}", handler: a.surat.Delete, auth: true},
 	}
 }

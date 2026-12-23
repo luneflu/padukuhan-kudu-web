@@ -35,6 +35,7 @@ func TestErrorShape(t *testing.T) {
 		{"push bad time", "POST", "/api/push/subscribe", `{"endpoint":"https://x","time_hm":"99:99"}`, true, http.StatusUnprocessableEntity, "BAD_TIME"},
 		{"push bad days", "POST", "/api/push/subscribe", `{"endpoint":"https://x","days":"9"}`, true, http.StatusUnprocessableEntity, "BAD_DAYS"},
 		{"push no endpoint", "POST", "/api/push/subscribe", `{"keys":{"p256dh":"a","auth":"b"}}`, true, http.StatusUnprocessableEntity, "BAD_SUBSCRIPTION"},
+		{"bad status", "POST", "/api/surat-pengantar/1/status", `{"status":"nope"}`, true, http.StatusUnprocessableEntity, "BAD_STATUS"},
 	}
 
 	for _, tc := range cases {

@@ -1,11 +1,23 @@
 import { api } from '../api';
-import type { Meta, Surat } from '../types';
+import type { Meta, Surat, SuratStatus } from '../types';
+
+export const STATUSES: { value: SuratStatus; label: string; cls: string }[] = [
+	{ value: 'menunggu', label: 'Menunggu', cls: 'ed-tag' },
+	{ value: 'proses', label: 'Proses', cls: 'ed-tag-warm' },
+	{ value: 'selesai', label: 'Selesai', cls: 'ed-tag' },
+];
+
+export function statusMeta(v: string) {
+	return STATUSES.find((s) => s.value === v) ?? STATUSES[0];
+}
 
 /** State + rules for the admin surat list. No markup. */
 export class SuratTable {
 	items = $state<Surat[]>([]);
 	loading = $state(true);
 	error = $state('');
+
+	filter = $state<SuratStatus | ''>('');
 
 	page = $state(1);
 	perPage = $state(10);
@@ -21,8 +33,9 @@ export class SuratTable {
 		this.loading = true;
 		this.error = '';
 		try {
+			const q = this.filter ? `&status=${this.filter}` : '';
 			const res = await api<{ data: Surat[]; meta: Meta }>(
-				`/api/surat-pengantar?page=${this.page}&per_page=${this.perPage}`,
+				`/api/surat-pengantar?page=${this.page}&per_page=${this.perPage}${q}`,
 				{ auth: true, fallback: 'Gagal memuat data surat.' }
 			);
 			if (!res.ok) {
@@ -40,6 +53,35 @@ export class SuratTable {
 		if (page < 1 || page > this.meta.last || page === this.page) return;
 		this.page = page;
 		await this.load();
+	}
+
+	async setFilter(v: SuratStatus | '') {
+		this.filter = v;
+		this.page = 1;
+		await this.load();
+	}
+
+	/** Optimistic: the row updates instantly, then the list reconciles. */
+	async setStatus(s: Surat, next: SuratStatus) {
+		if (s.status === next) return;
+		const prev = s.status;
+		s.status = next;
+		const res = await api(`/api/surat-pengantar/${s.id}/status`, {
+			method: 'POST',
+			auth: true,
+			fallback: 'Gagal mengubah status.',
+			body: JSON.stringify({ status: next }),
+		});
+		if (!res.ok) {
+			s.status = prev;
+			this.error = res.error;
+			return;
+		}
+		await this.load();
+	}
+
+	get counts() {
+		return this.meta.counts ?? {};
 	}
 
 	async setPerPage(per: number) {

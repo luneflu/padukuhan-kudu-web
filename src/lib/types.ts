@@ -29,6 +29,8 @@ export type Wilayah = {
 	dukuh: string;
 };
 
+export type SuratStatus = 'menunggu' | 'proses' | 'selesai';
+
 export type Surat = {
 	id: number;
 	nomor: string;
@@ -51,6 +53,7 @@ export type Surat = {
 	no_kk: string;
 	nik: string;
 	keperluan: string;
+	status: SuratStatus;
 	created_at: string;
 };
 
@@ -60,6 +63,7 @@ export type Meta = {
 	per_page: number;
 	total: number;
 	last: number;
+	counts?: Record<string, number>;
 };
 
 /** Subset of Surat shown in the public Riwayat list. */

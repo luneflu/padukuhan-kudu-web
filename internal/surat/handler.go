@@ -163,7 +163,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	per, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
 	page, per = NormalizePage(page, per)
 
-	items, total, err := h.repo.ListPage(r.Context(), page, per)
+	items, total, err := h.repo.ListPage(r.Context(), page, per, r.URL.Query().Get("status"))
 	if err != nil {
 		api.Fail(w, 0, err)
 		return
@@ -176,6 +176,13 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	if page > last {
 		page = last
 	}
+
+	counts, err := h.repo.Counts(r.Context())
+	if err != nil {
+		api.Fail(w, 0, err)
+		return
+	}
+
 	api.OK(w, map[string]any{
 		"data": items,
 		"meta": map[string]any{
@@ -183,8 +190,30 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 			"per_page": per,
 			"total":    total,
 			"last":     last,
+			"counts":   counts,
 		},
 	})
+}
+
+// SetStatus updates one surat's status.
+func (h *Handler) SetStatus(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	if err != nil {
+		api.FailProblem(w, api.BadID())
+		return
+	}
+	var in struct {
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
+		api.FailProblem(w, api.BadBody())
+		return
+	}
+	if err := h.repo.UpdateStatus(r.Context(), id, in.Status); err != nil {
+		api.Fail(w, 0, err)
+		return
+	}
+	api.NoContent(w)
 }
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {

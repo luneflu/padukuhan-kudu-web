@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import Modal from '../ui/Modal.svelte';
 	import Select from '../ui/Select.svelte';
-	import { SuratTable } from '../../lib/admin/surat.svelte';
+	import { SuratTable, STATUSES, statusMeta } from '../../lib/admin/surat.svelte';
+	import type { SuratStatus } from '../../lib/types';
 	import { fmtDate } from '../../lib/format';
 
 	const vm = new SuratTable();
@@ -16,13 +17,38 @@
 		if (n !== vm.perPage) void vm.setPerPage(n);
 	});
 
-	const perPageOpts = [1, 10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
+	const perPageOpts = [10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
+
+	const statusOpts = STATUSES.map((s) => ({ value: s.value, label: s.label }));
+
+	const filters: { value: '' | 'menunggu' | 'proses' | 'selesai'; label: string }[] = [
+		{ value: '', label: 'Semua' },
+		...STATUSES,
+	];
 </script>
 
 <section class="space-y-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">Surat pengantar</h2>
 		<span class="text-sm text-muted ed-label">{vm.meta.total} permohonan</span>
+	</div>
+
+	<div class="flex flex-wrap gap-2" role="group" aria-label="Saring status">
+		{#each filters as f (f.value)}
+			<button
+				type="button"
+				class={vm.filter === f.value
+					? 'ed-btn-primary min-h-9 px-3 text-xs gap-1.5'
+					: 'ed-btn-secondary min-h-9 px-3 text-xs gap-1.5'}
+				onclick={() => vm.setFilter(f.value)}
+				aria-pressed={vm.filter === f.value}
+			>
+				<span>{f.label}</span>
+				<span class="num opacity-70">
+					{f.value === '' ? vm.meta.total : (vm.counts[f.value] ?? 0)}
+				</span>
+			</button>
+		{/each}
 	</div>
 
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
@@ -34,21 +60,31 @@
 					<th class="px-4 py-3 font-medium">Nomor</th>
 					<th class="px-4 py-3 font-medium">Nama</th>
 					<th class="px-4 py-3 font-medium">Keperluan</th>
+					<th class="px-4 py-3 font-medium">Status</th>
 					<th class="px-4 py-3 font-medium">Tanggal</th>
 					<th class="px-4 py-3 font-medium text-right">Aksi</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#if vm.loading}
-					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
+					<tr><td colspan="6" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
 				{:else if vm.items.length === 0}
-					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Belum ada permohonan.</td></tr>
+					<tr><td colspan="6" class="px-4 py-8 text-center text-muted">Belum ada permohonan.</td></tr>
 				{:else}
 					{#each vm.items as s (s.id)}
 						<tr class="border-b border-rule/60 last:border-0">
 							<td class="px-4 py-3 num text-muted">{s.nomor}</td>
 							<td class="px-4 py-3 text-ink">{s.nama}</td>
 							<td class="px-4 py-3 text-ink-2 max-w-xs truncate">{s.keperluan}</td>
+							<td class="px-4 py-3">
+								<Select
+									value={s.status}
+									options={statusOpts}
+									label={`Status ${s.nomor}`}
+									triggerClass={`${statusMeta(s.status).cls} cursor-pointer flex items-center gap-2 text-xs`}
+									onchange={(v) => vm.setStatus(s, v as SuratStatus)}
+								/>
+							</td>
 							<td class="px-4 py-3 text-muted">{fmtDate(s.created_at)}</td>
 							<td class="px-4 py-3">
 								<div class="flex justify-end gap-2">

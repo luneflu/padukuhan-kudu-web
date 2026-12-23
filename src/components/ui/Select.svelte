@@ -9,9 +9,12 @@
 		placeholder?: string;
 		/** Fired after a pick, with the new value. */
 		onchange?: (value: string) => void;
+		/** Replaces the default ed-input trigger styling (e.g. a compact badge). */
+		triggerClass?: string;
 	}
 
-	let { value = $bindable(''), options, label, id, placeholder, onchange }: Props = $props();
+	let { value = $bindable(''), options, label, id, placeholder, onchange, triggerClass }: Props =
+		$props();
 
 	let open = $state(false);
 	let activeIndex = $state(0);
@@ -109,7 +112,9 @@
 		aria-haspopup="listbox"
 		aria-expanded={open}
 		aria-label={label}
-		class="ed-input w-full flex items-center justify-between text-left cursor-pointer"
+		class={triggerClass ??
+			'ed-input w-full flex items-center justify-between text-left cursor-pointer'}
+		class:cursor-pointer={!!triggerClass}
 		onclick={toggle}
 		onkeydown={onKeydown}
 	>
