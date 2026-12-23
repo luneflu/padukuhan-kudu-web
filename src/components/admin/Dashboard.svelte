@@ -9,6 +9,9 @@
 	onMount(() => vm.load());
 </script>
 
+
+<InstallPrompt />
+
 {#if vm.error}
 	<p class="ed-alert-error" role="alert">{vm.error}</p>
 {/if}
@@ -80,4 +83,3 @@
 	</section>
 </div>
 
-<InstallPrompt />
