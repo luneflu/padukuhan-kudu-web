@@ -30,7 +30,7 @@
 	</div>
 </a>
 
-<div class="grid gap-6 sm:grid-cols-2">
+<div class="grid gap-6 sm:grid-cols-2 mt-6">
 	<section class="ed-well p-5 space-y-3">
 		<div class="flex items-center justify-between gap-2">
 			<h2 class="ed-label text-xs text-muted">Permohonan terbaru</h2>
