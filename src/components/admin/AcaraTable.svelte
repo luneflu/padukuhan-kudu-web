@@ -37,7 +37,6 @@
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<div class="space-y-1">
 			<h2 class="text-xl font-display font-semibold text-ink">Agenda</h2>
-			<p class="text-sm text-muted ed-label">Acara yang tampil di halaman publik /agenda.</p>
 		</div>
 		<button type="button" class="ed-btn-primary min-h-11 px-4 text-sm gap-2" onclick={() => vm.create()}>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>

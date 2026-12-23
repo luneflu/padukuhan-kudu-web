@@ -22,7 +22,7 @@ const currentPath = Astro.url.pathname;
 
 const adminLinks = [
 	{ href: '/admin', label: 'Ringkasan' },
-	{ href: '/admin/users', label: 'Pengguna' },
+	{ href: '/admin/users', label: 'Pengguna', adminOnly: true },
 	{ href: '/admin/surat-pengantar', label: 'Surat' },
 	{ href: '/admin/wilayah', label: 'Wilayah' },
 	{ href: '/admin/agenda', label: 'Agenda' },
@@ -123,6 +123,17 @@ const adminLinks = [
 		</footer>
 
 		<WebMCP admin />
+
+		<script is:inline>
+			// Pengguna is admin-only; the link stays hidden unless the session says admin.
+			fetch('/api/auth/me', { credentials: 'include' })
+				.then((r) => (r.ok ? r.json() : null))
+				.then((s) => {
+					if (s?.role !== 'admin') return;
+					document.querySelectorAll('[data-admin-only]').forEach((el) => el.removeAttribute('hidden'));
+				})
+				.catch(() => {});
+		</script>
 
 		<script>
 			import { navigate } from 'astro:transitions/client';
