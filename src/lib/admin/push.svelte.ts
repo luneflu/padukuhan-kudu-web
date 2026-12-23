@@ -160,13 +160,18 @@ export class PushSettings {
 		this.info = '';
 		this.busy = true;
 		try {
+			// Resend the real keys so a missing server row can be re-created.
+			const reg = await navigator.serviceWorker.ready;
+			const sub = await reg.pushManager.getSubscription();
+			const keys = (sub?.toJSON() as SubJSON | undefined)?.keys ?? { p256dh: '', auth: '' };
+
 			const res = await api('/api/push/subscribe', {
 				method: 'POST',
 				auth: true,
 				fallback: 'Gagal menyimpan jadwal notifikasi.',
 				body: JSON.stringify({
 					endpoint: this.endpoint,
-					keys: { p256dh: '', auth: '' },
+					keys,
 					days: this.days.join(','),
 					time_hm: this.timeHM,
 					end_hm: this.endHM,
