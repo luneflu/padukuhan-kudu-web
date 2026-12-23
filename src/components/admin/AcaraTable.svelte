@@ -75,7 +75,7 @@
 							<td class="px-4 py-3">
 								<button
 									type="button"
-									class="min-h-9 px-3 text-xs flex items-center gap-2 cursor-pointer"
+									class="min-h-11 px-3 text-xs flex items-center gap-2 cursor-pointer"
 									onclick={() => vm.togglePublish(a)}
 									aria-pressed={a.published}
 									aria-label={`Tampilkan ${a.judul} di halaman publik`}
@@ -91,7 +91,7 @@
 								<div class="flex justify-end gap-2">
 									<button
 										type="button"
-										class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
 										onclick={() => vm.edit(a)}
 									>
 										<i class="fa-solid fa-pen" aria-hidden="true"></i>
@@ -99,7 +99,7 @@
 									</button>
 									<button
 										type="button"
-										class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
 										onclick={() => vm.confirmDelete(a)}
 									>
 										<i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -188,7 +188,7 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.formOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -197,7 +197,7 @@
 			<button
 				type="submit"
 				form="acara-form"
-				class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
 				disabled={vm.saving}
 			>
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
@@ -217,7 +217,7 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.deleteOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -225,7 +225,7 @@
 			</button>
 			<button
 				type="button"
-				class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
 				onclick={() => vm.remove()}
 				disabled={vm.deleting}
 			>

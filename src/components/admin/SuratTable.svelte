@@ -19,7 +19,7 @@
 
 	const perPageOpts = [10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
 
-	const statusOpts = STATUSES.map((s) => ({ value: s.value, label: s.label }));
+	const statusOpts = STATUSES.map((s) => ({ value: s.value, label: s.label, icon: s.icon }));
 
 	const filters: { value: '' | 'menunggu' | 'proses' | 'selesai'; label: string }[] = [
 		{ value: '', label: 'Semua' },
@@ -38,8 +38,8 @@
 			<button
 				type="button"
 				class={vm.filter === f.value
-					? 'ed-btn-primary min-h-9 px-3 text-xs gap-1.5'
-					: 'ed-btn-secondary min-h-9 px-3 text-xs gap-1.5'}
+					? 'ed-btn-primary min-h-11 px-3 text-xs gap-1.5'
+					: 'ed-btn-secondary min-h-11 px-3 text-xs gap-1.5'}
 				onclick={() => vm.setFilter(f.value)}
 				aria-pressed={vm.filter === f.value}
 			>
@@ -90,7 +90,7 @@
 								<div class="flex justify-end gap-2">
 									<button
 										type="button"
-										class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
 										onclick={() => vm.open(s)}
 									>
 										<i class="fa-solid fa-eye" aria-hidden="true"></i>
@@ -98,7 +98,7 @@
 									</button>
 									<a
 										href={`/api/surat-pengantar/${s.id}/pdf`}
-										class="ed-btn-primary min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-primary min-h-11 px-3 text-xs gap-1.5"
 									>
 										<i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
 										<span>PDF</span>
@@ -124,7 +124,7 @@
 			<nav class="flex flex-wrap items-center gap-1" aria-label="Navigasi halaman">
 				<button
 					type="button"
-					class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+					class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
 					onclick={() => vm.go(vm.meta.page - 1)}
 					disabled={vm.meta.page <= 1}
 				>
@@ -137,7 +137,7 @@
 					{:else}
 						<button
 							type="button"
-							class={p === vm.meta.page ? 'ed-btn-primary min-h-9 px-3 text-xs num' : 'ed-btn-secondary min-h-9 px-3 text-xs num'}
+							class={p === vm.meta.page ? 'ed-btn-primary min-h-11 px-3 text-xs num' : 'ed-btn-secondary min-h-11 px-3 text-xs num'}
 							onclick={() => vm.go(p)}
 							aria-current={p === vm.meta.page ? 'page' : undefined}
 						>
@@ -147,7 +147,7 @@
 				{/each}
 				<button
 					type="button"
-					class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+					class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
 					onclick={() => vm.go(vm.meta.page + 1)}
 					disabled={vm.meta.page >= vm.meta.last}
 				>
@@ -229,7 +229,7 @@
 		<div class="flex flex-wrap justify-between gap-2">
 			<button
 				type="button"
-				class="ed-btn-danger-ghost min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-danger-ghost min-h-11 px-4 text-sm gap-2"
 				onclick={() => vm.confirmDelete()}
 			>
 				<i class="fa-solid fa-trash" aria-hidden="true"></i>
@@ -237,7 +237,7 @@
 			</button>
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.detailOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -257,7 +257,7 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.deleteOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -265,7 +265,7 @@
 			</button>
 			<button
 				type="button"
-				class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
 				onclick={() => vm.remove()}
 				disabled={vm.deleting}
 			>

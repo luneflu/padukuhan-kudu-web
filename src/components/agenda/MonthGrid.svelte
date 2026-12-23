@@ -12,7 +12,7 @@
 </script>
 
 <div class="space-y-4">
-	<div class="grid grid-cols-7 gap-1">
+	<div class="grid grid-cols-7 gap-0.5 sm:gap-1">
 		{#each vm.weekdays as w, i (w)}
 			<div
 				class="py-2 text-center ed-label text-xs"
@@ -30,7 +30,7 @@
 				<button
 					type="button"
 					class={[
-						'min-h-12 rounded-[var(--radius-card)] flex flex-col items-center justify-center gap-1 border transition-colors',
+						'min-h-11 sm:min-h-12 rounded-[var(--radius-card)] flex flex-col items-center justify-center gap-1 border transition-colors',
 						c.iso === vm.picked
 							? 'bg-ink text-paper border-ink'
 							: c.isToday
@@ -41,7 +41,11 @@
 					aria-pressed={c.iso === vm.picked}
 					aria-label={`${vm.dayLabel(c.iso)}${c.count ? `, ${c.count} acara` : ', tidak ada acara'}`}
 				>
-					<span class="num text-sm font-medium" class:text-error={c.isSunday && c.iso !== vm.picked}>{c.day}</span>
+					<span
+						class="num text-sm font-medium"
+						class:font-bold={c.isSunday}
+						class:text-error={c.isSunday && c.iso !== vm.picked}
+					>{c.day}</span>
 					<span
 						class="h-1.5 w-1.5 rounded-full"
 						class:bg-accent={c.count > 0 && c.iso !== vm.picked}

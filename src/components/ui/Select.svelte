@@ -118,7 +118,12 @@
 		onclick={toggle}
 		onkeydown={onKeydown}
 	>
-		<span class:opacity-60={!current}>{shown}</span>
+		<span class="flex items-center gap-2" class:opacity-60={!current}>
+			{#if current?.icon}
+				<i class={`fa-solid ${current.icon}`} aria-hidden="true"></i>
+			{/if}
+			{shown}
+		</span>
 		<i
 			class="fa-solid fa-chevron-down text-[0.65rem] text-muted transition-transform duration-150"
 			class:rotate-180={open}
@@ -151,7 +156,10 @@
 						}
 					}}
 				>
-					<span>{option.label}</span>
+					<span class="flex items-center gap-2">
+						{#if option.icon}<i class={`fa-solid ${option.icon}`} aria-hidden="true"></i>{/if}
+						{option.label}
+					</span>
 				</li>
 			{/each}
 		</ul>

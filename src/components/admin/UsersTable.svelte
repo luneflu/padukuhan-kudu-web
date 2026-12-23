@@ -16,7 +16,7 @@
 <section class="space-y-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">Daftar pengguna</h2>
-		<button type="button" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" onclick={() => vm.create()}>
+		<button type="button" class="ed-btn-primary min-h-11 px-4 text-sm gap-2" onclick={() => vm.create()}>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
 			<span>Tambah pengguna</span>
 		</button>
@@ -53,7 +53,7 @@
 								<div class="flex justify-end gap-2">
 									<button
 										type="button"
-										class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
 										onclick={() => vm.edit(u)}
 									>
 										<i class="fa-solid fa-pen" aria-hidden="true"></i>
@@ -61,7 +61,7 @@
 									</button>
 									<button
 										type="button"
-										class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+										class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
 										onclick={() => {
 										vm.confirmDelete(u);
 									}}
@@ -118,13 +118,13 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.formOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				<span>Batal</span>
 			</button>
-			<button type="submit" form="user-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" disabled={vm.saving}>
+			<button type="submit" form="user-form" class="ed-btn-primary min-h-11 px-4 text-sm gap-2" disabled={vm.saving}>
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
 				<span>{vm.saving ? 'Menyimpan…' : 'Simpan'}</span>
 			</button>
@@ -144,7 +144,7 @@
 		<div class="flex flex-wrap justify-end gap-2">
 			<button
 				type="button"
-				class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 				onclick={() => (vm.deleteOpen = false)}
 			>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -152,7 +152,7 @@
 			</button>
 			<button
 				type="button"
-				class="ed-btn-danger min-h-10 px-4 text-sm gap-2"
+				class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
 				onclick={() => vm.remove()}
 				disabled={vm.deleting}
 			>

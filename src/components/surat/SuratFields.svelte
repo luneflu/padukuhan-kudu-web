@@ -95,11 +95,23 @@
 		<div class="grid gap-4 sm:grid-cols-2">
 			<label class="block sm:col-span-2">
 				<span class="ed-label text-base text-ink-2">Nama</span>
-				<input bind:value={form.nama} required class="ed-input w-full mt-1" />
+				<input
+					bind:value={form.nama}
+					required
+					class="ed-input w-full mt-1"
+					aria-describedby="nama-help"
+				/>
+				<p id="nama-help" class="text-sm text-muted mt-1">Tulis nama lengkap sesuai KTP.</p>
 			</label>
 			<label class="block">
 				<span class="ed-label text-base text-ink-2">Tempat lahir</span>
-				<input bind:value={form.tempat_lahir} required class="ed-input w-full mt-1" />
+				<input
+					bind:value={form.tempat_lahir}
+					required
+					class="ed-input w-full mt-1"
+					aria-describedby="tempat-help"
+				/>
+				<p id="tempat-help" class="text-sm text-muted mt-1">Contoh: Gunungkidul.</p>
 			</label>
 			<div class="block">
 				<span class="ed-label text-base text-ink-2">Tanggal lahir</span>
@@ -127,11 +139,26 @@
 			</div>
 			<label class="block">
 				<span class="ed-label text-base text-ink-2">Pekerjaan</span>
-				<input bind:value={form.pekerjaan} required class="ed-input w-full mt-1" />
+				<input
+					bind:value={form.pekerjaan}
+					required
+					class="ed-input w-full mt-1"
+					aria-describedby="kerja-help"
+				/>
+				<p id="kerja-help" class="text-sm text-muted mt-1">Contoh: Petani, Buruh, Wiraswasta.</p>
 			</label>
 			<label class="block sm:col-span-2">
 				<span class="ed-label text-base text-ink-2">Alamat</span>
-				<textarea bind:value={form.alamat} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
+				<textarea
+					bind:value={form.alamat}
+					required
+					rows="3"
+					class="ed-input ed-textarea w-full mt-1"
+					aria-describedby="alamat-help"
+				></textarea>
+				<p id="alamat-help" class="text-sm text-muted mt-1">
+					Tulis alamat lengkap: RT, RW, dan dusun.
+				</p>
 			</label>
 			<label class="block">
 				<span class="ed-label text-base text-ink-2">
@@ -177,14 +204,24 @@
 			</label>
 			<label class="block sm:col-span-2">
 				<span class="ed-label text-base text-ink-2">Keperluan</span>
-				<textarea bind:value={form.keperluan} required rows="3" class="ed-input ed-textarea w-full mt-1"></textarea>
+				<textarea
+					bind:value={form.keperluan}
+					required
+					rows="3"
+					class="ed-input ed-textarea w-full mt-1"
+					aria-describedby="keperluan-help"
+				></textarea>
+				<p id="keperluan-help" class="text-sm text-muted mt-1">
+					Contoh: Keperluan pengajuan beasiswa, pembuatan KTP, atau bantuan sosial.
+				</p>
 			</label>
 		</div>
 	</fieldset>
 
-	<!-- honeypot -->
-	<div class="hidden" aria-hidden="true">
-		<label>Website <input bind:value={form.website} tabindex="-1" autocomplete="off" /></label>
+	<!-- Honeypot: off-screen, not display:none, so bots still fill it. -->
+	<div class="absolute -left-[9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+		<label for="website">Website</label>
+		<input id="website" tabindex="-1" autocomplete="off" bind:value={form.website} />
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-rule">
@@ -192,7 +229,7 @@
 			<i class="fa-solid fa-lock mr-1" aria-hidden="true"></i>
 			Data hanya dipakai untuk pembuatan surat. Butuh bantuan? Hubungi balai padukuhan.
 		</p>
-		<button type="submit" class="ed-btn-primary min-h-10 px-5 text-sm gap-2" disabled={sending}>
+		<button type="submit" class="ed-btn-primary min-h-11 px-5 text-sm gap-2" disabled={sending}>
 			<i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
 			<span>{sending ? 'Mengirim…' : 'Kirim permohonan'}</span>
 		</button>

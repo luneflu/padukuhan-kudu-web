@@ -16,7 +16,7 @@
 			<p class="text-base font-display font-semibold text-ink">Dukuh</p>
 			<p class="text-sm text-ink-2">Nama Dukuh: <strong class="text-ink">{vm.dukuh || '—'}</strong></p>
 		</div>
-		<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={() => vm.editDukuh()}>
+		<button type="button" class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5" onclick={() => vm.editDukuh()}>
 			<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>
 		</button>
 	</div>
@@ -24,11 +24,11 @@
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">RW &amp; RT</h2>
 		<div class="flex flex-wrap gap-2">
-			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => vm.editRT(null)}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => vm.editRT(null)}>
 				<i class="fa-solid fa-plus" aria-hidden="true"></i>
 				<span>Tambah RT</span>
 			</button>
-			<button type="button" class="ed-btn-primary min-h-10 px-4 text-sm gap-2" onclick={() => vm.editRW(null)}>
+			<button type="button" class="ed-btn-primary min-h-11 px-4 text-sm gap-2" onclick={() => vm.editRW(null)}>
 				<i class="fa-solid fa-plus" aria-hidden="true"></i>
 				<span>Tambah RW</span>
 			</button>
@@ -50,12 +50,12 @@
 						</p>
 					</div>
 					<div class="flex flex-wrap gap-2">
-						<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={() => vm.editRW(w)}>
+						<button type="button" class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5" onclick={() => vm.editRW(w)}>
 							<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>
 						</button>
 						<button
 							type="button"
-							class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+							class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
 							onclick={() => {
 								vm.confirmDelete({ kind: 'rw', id: w.id, label: `RW ${w.kode}` });
 							}}
@@ -75,12 +75,12 @@
 								</p>
 							</div>
 							<div class="flex gap-2">
-								<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={() => vm.editRT(t)}>
+								<button type="button" class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5" onclick={() => vm.editRT(t)}>
 									<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>
 								</button>
 								<button
 									type="button"
-									class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+									class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
 									onclick={() => {
 										vm.confirmDelete({ kind: 'rt', id: t.id, label: `RT ${t.kode}` });
 									}}
@@ -110,10 +110,10 @@
 
 	{#snippet footer()}
 		<div class="flex justify-end gap-2">
-			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.rwOpen = false)}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.rwOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" form="rw-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="rw-form" class="ed-btn-primary min-h-11 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>
@@ -145,10 +145,10 @@
 
 	{#snippet footer()}
 		<div class="flex justify-end gap-2">
-			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.rtOpen = false)}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.rtOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" form="rt-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="rt-form" class="ed-btn-primary min-h-11 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>
@@ -163,10 +163,10 @@
 
 	{#snippet footer()}
 		<div class="flex justify-end gap-2">
-			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.delOpen = false)}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.delOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="button" class="ed-btn-danger min-h-10 px-4 text-sm gap-2" onclick={() => vm.remove()}>
+			<button type="button" class="ed-btn-danger min-h-11 px-4 text-sm gap-2" onclick={() => vm.remove()}>
 				<i class="fa-solid fa-trash" aria-hidden="true"></i><span>Hapus</span>
 			</button>
 		</div>
@@ -183,10 +183,10 @@
 
 	{#snippet footer()}
 		<div class="flex justify-end gap-2">
-			<button type="button" class="ed-btn-secondary min-h-10 px-4 text-sm gap-2" onclick={() => (vm.dukuhOpen = false)}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.dukuhOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Batal</span>
 			</button>
-			<button type="submit" form="dukuh-form" class="ed-btn-primary min-h-10 px-4 text-sm gap-2">
+			<button type="submit" form="dukuh-form" class="ed-btn-primary min-h-11 px-4 text-sm gap-2">
 				<i class="fa-solid fa-floppy-disk" aria-hidden="true"></i><span>Simpan</span>
 			</button>
 		</div>

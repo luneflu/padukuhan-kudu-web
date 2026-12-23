@@ -98,7 +98,7 @@
 				{#if !vm.enabled}
 					<button
 						type="button"
-						class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
+						class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
 						onclick={() => vm.enable()}
 						disabled={vm.busy || vm.rangeInvalid}
 					>
@@ -108,7 +108,7 @@
 				{:else}
 					<button
 						type="button"
-						class="ed-btn-primary min-h-10 px-4 text-sm gap-2"
+						class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
 						onclick={() => vm.saveSchedule()}
 						disabled={vm.busy || vm.rangeInvalid}
 					>
@@ -117,7 +117,7 @@
 					</button>
 					<button
 						type="button"
-						class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+						class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 						onclick={() => vm.sendTest()}
 						disabled={vm.busy}
 					>
@@ -126,7 +126,7 @@
 					</button>
 					<button
 						type="button"
-						class="ed-btn-danger-ghost min-h-10 px-4 text-sm gap-2"
+						class="ed-btn-danger-ghost min-h-11 px-4 text-sm gap-2"
 						onclick={() => vm.disable()}
 						disabled={vm.busy}
 					>

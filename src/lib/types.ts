@@ -105,4 +105,6 @@ export type Session = {
 export type Option = {
 	value: string;
 	label: string;
+	/** Font Awesome class rendered before the label (status pills, presets). */
+	icon?: string;
 };

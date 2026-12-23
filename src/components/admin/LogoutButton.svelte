@@ -13,7 +13,7 @@
 
 <button
 	type="button"
-	class="ed-btn-secondary min-h-10 px-4 text-sm gap-2"
+	class="ed-btn-secondary min-h-11 px-4 text-sm gap-2"
 	onclick={logout}
 	disabled={loading}
 >

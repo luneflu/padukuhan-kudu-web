@@ -66,7 +66,7 @@
 				</div>
 				<button
 					type="button"
-					class="ed-btn-danger-ghost min-h-9 px-3 text-xs gap-1.5"
+					class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
 					onclick={() => {
 						vm.ask(m);
 					}}

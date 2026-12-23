@@ -1,10 +1,10 @@
 import { api } from '../api';
 import type { Meta, Surat, SuratStatus } from '../types';
 
-export const STATUSES: { value: SuratStatus; label: string; cls: string }[] = [
-	{ value: 'menunggu', label: 'Menunggu', cls: 'ed-tag' },
-	{ value: 'proses', label: 'Proses', cls: 'ed-tag-warm' },
-	{ value: 'selesai', label: 'Selesai', cls: 'ed-tag' },
+export const STATUSES: { value: SuratStatus; label: string; cls: string; icon: string }[] = [
+	{ value: 'menunggu', label: 'Menunggu', cls: 'ed-tag', icon: 'fa-clock' },
+	{ value: 'proses', label: 'Proses', cls: 'ed-tag-warm', icon: 'fa-spinner' },
+	{ value: 'selesai', label: 'Selesai', cls: 'ed-tag', icon: 'fa-check' },
 ];
 
 export function statusMeta(v: string) {

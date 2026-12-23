@@ -78,12 +78,12 @@
 		</div>
 		<div class="flex flex-wrap gap-2 md:ml-auto">
 			{#if !ios}
-				<button type="button" class="ed-btn-primary min-h-9 px-3 text-xs gap-1.5" onclick={install}>
+				<button type="button" class="ed-btn-primary min-h-11 px-3 text-xs gap-1.5" onclick={install}>
 					<i class="fa-solid fa-download" aria-hidden="true"></i>
 					<span>Pasang aplikasi</span>
 				</button>
 			{/if}
-			<button type="button" class="ed-btn-secondary min-h-9 px-3 text-xs gap-1.5" onclick={dismiss}>
+			<button type="button" class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5" onclick={dismiss}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				<span>Tutup</span>
 			</button>

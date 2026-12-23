@@ -46,6 +46,22 @@ const { title = `Masuk — ${desaInfo.nama}` } = Astro.props;
 		</script>
 	</head>
 	<body class="min-h-screen bg-paper text-ink">
-		<slot />
+		<a
+			href="#konten"
+			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:ed-btn-primary focus:min-h-11 focus:px-4 focus:text-sm"
+		>
+			Lewati ke konten
+		</a>
+		<noscript>
+			<div class="container py-6">
+				<p class="ed-alert-error">
+					Halaman ini memerlukan JavaScript. Aktifkan JavaScript di browser Anda, atau hubungi
+					pengurus padukuhan.
+				</p>
+			</div>
+		</noscript>
+		<main id="konten">
+			<slot />
+		</main>
 	</body>
 </html>
