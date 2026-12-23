@@ -22,7 +22,7 @@
 </script>
 
 {#if nomor}
-	<div class="ed-well p-6 space-y-3">
+	<div class="ed-well p-6 space-y-3 mb-3">
 		<h2 class="text-xl font-display font-semibold text-ink">
 			<i class="fa-solid fa-circle-check text-green mr-2" aria-hidden="true"></i>
 			Permohonan terkirim
