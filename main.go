@@ -19,6 +19,8 @@ func main() {
 	seed := flag.Bool("seed", false, "seed hardcoded users and wilayah rows")
 	flag.Parse()
 
+	app.LoadDotEnv(".env")
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "20130"
