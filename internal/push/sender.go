@@ -3,8 +3,11 @@ package push
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	webpush "github.com/SherClockHolmes/webpush-go"
@@ -73,21 +76,8 @@ func (s *Sender) Sweep(ctx context.Context) error {
 	return nil
 }
 
-// Deliver sends all unsent notifications for one subscription.
-func (s *Sender) Deliver(ctx context.Context, sub Subscription) error {
-	items, err := s.repo.PendingFor(ctx, sub.ID, 20)
-	if err != nil {
-		return err
-	}
-	if len(items) == 0 {
-		return nil
-	}
-
-	payload, err := json.Marshal(notificationPayload(items))
-	if err != nil {
-		return err
-	}
-
+// send posts one payload to the browser push service.
+func (s *Sender) send(ctx context.Context, sub Subscription, payload []byte) error {
 	res, err := webpush.SendNotification(payload, &webpush.Subscription{
 		Endpoint: sub.Endpoint,
 		Keys:     webpush.Keys{P256dh: sub.P256dh, Auth: sub.Auth},
@@ -107,7 +97,43 @@ func (s *Sender) Deliver(ctx context.Context, sub Subscription) error {
 		return s.repo.Delete(ctx, sub.Endpoint)
 	}
 	if res.StatusCode >= 300 {
+		body, _ := io.ReadAll(io.LimitReader(res.Body, 300))
+		return fmt.Errorf("push service %d: %s", res.StatusCode, strings.TrimSpace(string(body)))
+	}
+	return nil
+}
+
+// SendTest delivers one immediate notification, ignoring the queue and schedule.
+func (s *Sender) SendTest(ctx context.Context, sub Subscription) error {
+	payload, err := json.Marshal(payloadBody{
+		Title: "Uji notifikasi",
+		Body:  "Notifikasi pengujian dari panel admin Padukuhan Kudu.",
+		URL:   "/admin/pengaturan",
+		Tag:   "admin-test",
+		Count: 1,
+	})
+	if err != nil {
+		return err
+	}
+	return s.send(ctx, sub, payload)
+}
+
+// Deliver sends all unsent notifications for one subscription.
+func (s *Sender) Deliver(ctx context.Context, sub Subscription) error {
+	items, err := s.repo.PendingFor(ctx, sub.ID, 20)
+	if err != nil {
+		return err
+	}
+	if len(items) == 0 {
 		return nil
+	}
+
+	payload, err := json.Marshal(notificationPayload(items))
+	if err != nil {
+		return err
+	}
+	if err := s.send(ctx, sub, payload); err != nil {
+		return err
 	}
 
 	ids := make([]int64, 0, len(items))
@@ -120,7 +146,7 @@ func (s *Sender) Deliver(ctx context.Context, sub Subscription) error {
 	return s.repo.TouchSent(ctx, sub.ID)
 }
 
-type payload struct {
+type payloadBody struct {
 	Title string `json:"title"`
 	Body  string `json:"body"`
 	URL   string `json:"url"`
@@ -129,13 +155,13 @@ type payload struct {
 }
 
 // notificationPayload turns queued surat into one notification body.
-func notificationPayload(items []Pending) payload {
+func notificationPayload(items []Pending) payloadBody {
 	first := items[0]
 	body := first.Nama + " — " + first.Keperluan
 	if len(items) > 1 {
 		body = first.Nama + " dan " + itoa(len(items)-1) + " lainnya"
 	}
-	return payload{
+	return payloadBody{
 		Title: "Surat pengantar baru",
 		Body:  body,
 		URL:   "/admin/surat-pengantar",
@@ -214,8 +240,9 @@ func (h *Handler) Test(w http.ResponseWriter, r *http.Request) {
 		api.Fail(w, 0, err)
 		return
 	}
-	if err := h.sender.Deliver(r.Context(), sub); err != nil {
-		api.Error(w, http.StatusBadGateway, "Notifikasi gagal dikirim. Periksa konfigurasi server.")
+	if err := h.sender.SendTest(r.Context(), sub); err != nil {
+		log.Printf("push: test %d: %v", sub.ID, err)
+		api.Error(w, http.StatusBadGateway, "Notifikasi gagal dikirim: "+err.Error())
 		return
 	}
 	api.OK(w, map[string]string{"message": "Notifikasi uji dikirim."})
