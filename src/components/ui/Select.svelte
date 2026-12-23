@@ -152,9 +152,6 @@
 					}}
 				>
 					<span>{option.label}</span>
-					{#if option.value === value}
-						<i class="fa-solid fa-check text-xs" aria-hidden="true"></i>
-					{/if}
 				</li>
 			{/each}
 		</ul>

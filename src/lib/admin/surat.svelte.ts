@@ -66,18 +66,22 @@ export class SuratTable {
 		if (s.status === next) return;
 		const prev = s.status;
 		s.status = next;
-		const res = await api(`/api/surat-pengantar/${s.id}/status`, {
+		const res = await api<{ status: SuratStatus; counts: Record<string, number> }>(
+			`/api/surat-pengantar/${s.id}/status`,
+			{
 			method: 'POST',
 			auth: true,
 			fallback: 'Gagal mengubah status.',
-			body: JSON.stringify({ status: next }),
-		});
+				body: JSON.stringify({ status: next }),
+			}
+		);
 		if (!res.ok) {
 			s.status = prev;
 			this.error = res.error;
 			return;
 		}
-		await this.load();
+		// Only the chip counts change; the table is left alone.
+		if (res.data?.counts) this.meta = { ...this.meta, counts: res.data.counts };
 	}
 
 	get counts() {

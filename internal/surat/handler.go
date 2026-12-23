@@ -213,7 +213,12 @@ func (h *Handler) SetStatus(w http.ResponseWriter, r *http.Request) {
 		api.Fail(w, 0, err)
 		return
 	}
-	api.NoContent(w)
+	counts, err := h.repo.Counts(r.Context())
+	if err != nil {
+		api.Fail(w, 0, err)
+		return
+	}
+	api.OK(w, map[string]any{"status": in.Status, "counts": counts})
 }
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
