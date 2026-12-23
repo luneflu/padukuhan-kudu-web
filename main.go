@@ -33,10 +33,11 @@ func main() {
 	defer a.Close()
 	log.Printf("database: %s", a.Dialect())
 
+	// Always migrate on boot: a missing table must never reach a request.
+	if err := a.Migrate(); err != nil {
+		log.Fatalf("Migrate: %v", err)
+	}
 	if *migrate {
-		if err := a.Migrate(); err != nil {
-			log.Fatalf("Migrate: %v", err)
-		}
 		log.Println("migrations applied")
 	}
 	if *seed {
