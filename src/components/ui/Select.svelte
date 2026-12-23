@@ -120,7 +120,7 @@
 		onclick={toggle}
 		onkeydown={onKeydown}
 	>
-		<span class="flex items-center gap-2 whitespace-nowrap" class:opacity-60={!current}>
+		<span class="inline-flex items-center gap-2 align-middle whitespace-nowrap" class:opacity-60={!current}>
 			{#if current?.icon}
 				<i class={`fa-solid ${current.icon}`} aria-hidden="true"></i>
 			{/if}

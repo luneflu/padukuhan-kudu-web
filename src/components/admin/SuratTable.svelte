@@ -81,7 +81,7 @@
 									value={s.status}
 									options={statusOpts}
 									label={`Status ${s.nomor}`}
-									triggerClass={`${statusMeta(s.status).cls} cursor-pointer flex! flex-nowrap items-center gap-1.5 text-xs`}
+									triggerClass={`${statusMeta(s.status).cls} cursor-pointer whitespace-nowrap text-xs`}
 									onchange={(v) => vm.setStatus(s, v as SuratStatus)}
 								/>
 							</td>
