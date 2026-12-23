@@ -3,7 +3,9 @@ package db
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
+	"math/rand"
 	"time"
 
 	"padukuhan-kudu-web/internal/acara"
@@ -138,7 +140,7 @@ func (d *DB) SuratSeeder(ctx context.Context) error {
 	return nil
 }
 
-// AcaraSeeder inserts sample agenda rows when the table is empty.
+// AcaraSeeder inserts random agenda rows across the current month.
 func (d *DB) AcaraSeeder(ctx context.Context) error {
 	repo := acara.NewRepo(d.DB)
 
@@ -151,16 +153,39 @@ func (d *DB) AcaraSeeder(ctx context.Context) error {
 		return nil
 	}
 
-	first := time.Now().AddDate(0, 0, -time.Now().Day()+1)
-	for _, s := range acaraSeeder {
+	now := time.Now()
+	first := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	last := first.AddDate(0, 1, -1)
+	days := last.Day()
+
+	rng := rand.New(rand.NewSource(now.UnixNano()))
+	count := 10 + rng.Intn(7) // 10..16 acara per month
+	taken := map[int]bool{}
+
+	for i := 0; i < count; i++ {
+		day := 1 + rng.Intn(days)
+		for taken[day] && len(taken) < days {
+			day = 1 + rng.Intn(days)
+		}
+		taken[day] = true
+
+		seharian := rng.Intn(5) == 0
+		mulai, selesai := "", ""
+		if !seharian {
+			h := 6 + rng.Intn(13) // 06:00..18:00
+			dur := 1 + rng.Intn(3)
+			mulai = fmt.Sprintf("%02d:00", h)
+			selesai = fmt.Sprintf("%02d:00", min(h+dur, 23))
+		}
+
 		out, err := repo.Create(ctx, acara.Input{
-			Tanggal:   first.AddDate(0, 0, s.DayOffset).Format("2006-01-02"),
-			Mulai:     s.Mulai,
-			Selesai:   s.Selesai,
-			Seharian:  s.Seharian,
-			Judul:     s.Judul,
-			Lokasi:    s.Lokasi,
-			Deskripsi: s.Deskripsi,
+			Tanggal:   first.AddDate(0, 0, day-1).Format("2006-01-02"),
+			Mulai:     mulai,
+			Selesai:   selesai,
+			Seharian:  seharian,
+			Judul:     acaraJudul[rng.Intn(len(acaraJudul))],
+			Lokasi:    acaraLokasi[rng.Intn(len(acaraLokasi))],
+			Deskripsi: acaraDeskripsi[rng.Intn(len(acaraDeskripsi))],
 		})
 		if err != nil {
 			return err

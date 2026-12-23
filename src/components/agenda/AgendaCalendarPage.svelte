@@ -38,7 +38,7 @@
 			</button>
 		</div>
 
-		<div class="flex items-center gap-2">
+		<div class="flex flex-1 items-center gap-2">
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-11 px-3 text-sm"
@@ -47,7 +47,7 @@
 			>
 				<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
 			</button>
-			<span class="min-w-40 text-center font-display font-semibold text-ink capitalize">{vm.monthLabel}</span>
+			<span class="min-w-0 flex-1 truncate text-center font-display font-semibold text-ink capitalize">{vm.monthLabel}</span>
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-11 px-3 text-sm"
@@ -55,10 +55,6 @@
 				aria-label="Bulan berikutnya"
 			>
 				<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-			</button>
-			<button type="button" class="ed-btn-secondary min-h-11 px-3 text-sm gap-2" onclick={() => vm.today()}>
-				<i class="fa-solid fa-calendar-day" aria-hidden="true"></i>
-				<span>Hari ini</span>
 			</button>
 		</div>
 	</div>
