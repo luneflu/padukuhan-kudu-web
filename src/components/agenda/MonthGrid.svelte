@@ -41,7 +41,7 @@
 					aria-pressed={c.iso === vm.picked}
 					aria-label={`${vm.dayLabel(c.iso)}${c.count ? `, ${c.count} acara` : ', tidak ada acara'}`}
 				>
-					<span class="num text-sm font-medium">{c.day}</span>
+					<span class="num text-sm font-medium" class:text-error={c.isSunday && c.iso !== vm.picked}>{c.day}</span>
 					<span
 						class="h-1.5 w-1.5 rounded-full"
 						class:bg-accent={c.count > 0 && c.iso !== vm.picked}

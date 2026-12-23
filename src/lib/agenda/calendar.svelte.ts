@@ -10,6 +10,7 @@ export type DayCell = {
 	day: number;
 	inMonth: boolean;
 	isToday: boolean;
+	isSunday: boolean;
 	count: number;
 };
 
@@ -109,6 +110,7 @@ export class AgendaCalendar {
 				day: d.getDate(),
 				inMonth: d.getMonth() === first.getMonth(),
 				isToday: iso === todayISO,
+				isSunday: d.getDay() === 0,
 				count: counts.get(iso) ?? 0,
 			};
 		});

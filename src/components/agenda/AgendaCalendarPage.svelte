@@ -16,6 +16,16 @@
 			aria-label="Tampilan agenda"
 			class="flex flex-wrap gap-2"
 		>
+    		<button
+    			type="button"
+    			role="tab"
+    			aria-selected={vm.view === 'grid'}
+    			class={vm.view === 'grid' ? 'ed-btn-primary min-h-11 px-4 text-sm gap-2' : 'ed-btn-secondary min-h-11 px-4 text-sm gap-2'}
+    			onclick={() => vm.setView('grid')}
+    		>
+    			<i class="fa-regular fa-calendar" aria-hidden="true"></i>
+    			<span>Kalender</span>
+    		</button>
 			<button
 				type="button"
 				role="tab"
@@ -25,16 +35,6 @@
 			>
 				<i class="fa-solid fa-list" aria-hidden="true"></i>
 				<span>Agenda</span>
-			</button>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={vm.view === 'grid'}
-				class={vm.view === 'grid' ? 'ed-btn-primary min-h-11 px-4 text-sm gap-2' : 'ed-btn-secondary min-h-11 px-4 text-sm gap-2'}
-				onclick={() => vm.setView('grid')}
-			>
-				<i class="fa-regular fa-calendar" aria-hidden="true"></i>
-				<span>Kalender</span>
 			</button>
 		</div>
 
