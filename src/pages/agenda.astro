@@ -1,0 +1,28 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { desaInfo } from '../data/desa';
+import AgendaCalendarPage from '../components/agenda/AgendaCalendarPage.svelte';
+---
+
+<Layout
+	title={`Agenda ${desaInfo.nama}`}
+	description={`Jadwal acara, kegiatan, dan pertemuan warga ${desaInfo.nama}.`}
+>
+	<div class="container py-10 md:py-14 space-y-10">
+		<div class="border-b border-ink pb-8">
+			<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label mb-3">
+				<ol class="flex items-center gap-2 list-none p-0 m-0">
+					<li><a href="/">Beranda</a></li>
+					<li aria-hidden="true"><i class="fa-solid fa-chevron-right text-[0.6rem] opacity-60"></i></li>
+					<li class="text-ink">Agenda</li>
+				</ol>
+			</nav>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">Agenda padukuhan</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">
+				Jadwal kegiatan warga, kerja bakti, posyandu, dan pertemuan padukuhan.
+			</p>
+		</div>
+
+		<AgendaCalendarPage client:load />
+	</div>
+</Layout>

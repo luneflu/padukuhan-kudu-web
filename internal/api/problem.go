@@ -88,6 +88,9 @@ const (
 	CodeBadSubscribe = "BAD_SUBSCRIPTION"
 	CodePushOffline  = "PUSH_DISABLED"
 	CodeBadStatus    = "BAD_STATUS"
+	CodeJudul        = "JUDUL_REQUIRED"
+	CodeTanggal      = "TANGGAL_INVALID"
+	CodeJam          = "JAM_INVALID"
 )
 
 // BadBody and BadID are ready-made request-shape problems.

@@ -96,3 +96,23 @@ var suratSeeder = []seedSurat{
 		RT:        "004", RW: "001",
 	},
 }
+
+// acaraSeeder holds sample agenda entries, placed relative to the current month.
+type seedAcara struct {
+	DayOffset int
+	Mulai     string
+	Selesai   string
+	Seharian  bool
+	Judul     string
+	Lokasi    string
+	Deskripsi string
+}
+
+var acaraSeeder = []seedAcara{
+	{DayOffset: 4, Mulai: "07:00", Selesai: "10:00", Judul: "Kerja bakti lingkungan",
+		Lokasi: "Balai padukuhan", Deskripsi: "Membersihkan saluran air dan jalan kampung. Membawa alat kebersihan sendiri."},
+	{DayOffset: 9, Mulai: "19:30", Selesai: "21:00", Judul: "Pengajian rutin",
+		Lokasi: "Masjid Al-Ikhlas", Deskripsi: "Pengajian bulanan warga Padukuhan Kudu."},
+	{DayOffset: 15, Seharian: true, Judul: "Posyandu balita dan lansia",
+		Lokasi: "Rumah Ibu Sumarni", Deskripsi: "Pemeriksaan kesehatan gratis. Membawa buku KIA."},
+}

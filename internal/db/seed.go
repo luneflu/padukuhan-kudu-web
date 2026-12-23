@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"log"
+	"time"
 
+	"padukuhan-kudu-web/internal/acara"
 	"padukuhan-kudu-web/internal/surat"
 	"padukuhan-kudu-web/internal/user"
 	"padukuhan-kudu-web/internal/wilayah"
@@ -132,6 +134,38 @@ func (d *DB) SuratSeeder(ctx context.Context) error {
 			return err
 		}
 		log.Printf("seeder: created surat %s for %s", out.Nomor, out.Nama)
+	}
+	return nil
+}
+
+// AcaraSeeder inserts sample agenda rows when the table is empty.
+func (d *DB) AcaraSeeder(ctx context.Context) error {
+	repo := acara.NewRepo(d.DB)
+
+	var n int
+	if err := d.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM acara WHERE deleted_at IS NULL`).Scan(&n); err != nil {
+		return err
+	}
+	if n > 0 {
+		return nil
+	}
+
+	first := time.Now().AddDate(0, 0, -time.Now().Day()+1)
+	for _, s := range acaraSeeder {
+		out, err := repo.Create(ctx, acara.Input{
+			Tanggal:   first.AddDate(0, 0, s.DayOffset).Format("2006-01-02"),
+			Mulai:     s.Mulai,
+			Selesai:   s.Selesai,
+			Seharian:  s.Seharian,
+			Judul:     s.Judul,
+			Lokasi:    s.Lokasi,
+			Deskripsi: s.Deskripsi,
+		})
+		if err != nil {
+			return err
+		}
+		log.Printf("seeder: created acara %q on %s", out.Judul, out.Tanggal)
 	}
 	return nil
 }

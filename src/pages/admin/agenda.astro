@@ -1,0 +1,15 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import PageHeader from '../../components/admin/PageHeader.astro';
+import AcaraTable from '../../components/admin/AcaraTable.svelte';
+---
+
+<AdminLayout title="Agenda — Admin Padukuhan Kudu">
+	<div class="container py-10 md:py-14 space-y-10">
+		<PageHeader
+			title="Agenda"
+			description="Acara yang tampil di halaman publik. Simpan sebagai draf dulu bila jadwalnya belum pasti."
+		/>
+		<AcaraTable client:load />
+	</div>
+</AdminLayout>

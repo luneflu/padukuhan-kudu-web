@@ -13,6 +13,7 @@ import (
 	"path"
 	"strings"
 
+	"padukuhan-kudu-web/internal/acara"
 	"padukuhan-kudu-web/internal/api"
 	"padukuhan-kudu-web/internal/auth"
 	"padukuhan-kudu-web/internal/db"
@@ -43,6 +44,7 @@ type App struct {
 	users   *user.Handler
 	wilayah *wilayah.Handler
 	surat   *surat.Handler
+	acara   *acara.Handler
 	push    *push.Handler
 }
 
@@ -69,6 +71,7 @@ func New(ctx context.Context, cfg Config, distFS fs.FS) (*App, error) {
 		users:   user.NewHandler(userRepo),
 		wilayah: wilayah.NewHandler(wilayahRepo),
 		surat:   surat.NewHandler(surat.NewRepo(database.DB), surat.NewLimiter(5, 20), wilayahRepo),
+		acara:   acara.NewHandler(acara.NewRepo(database.DB)),
 	}
 
 	vapid := push.VAPID{Public: cfg.VAPIDPublic, Private: cfg.VAPIDPrivate, Subject: cfg.VAPIDSubject}
@@ -111,7 +114,10 @@ func (a *App) Seed(ctx context.Context) error {
 	if err := a.db.WilayahSeeder(ctx); err != nil {
 		return err
 	}
-	return a.db.SuratSeeder(ctx)
+	if err := a.db.SuratSeeder(ctx); err != nil {
+		return err
+	}
+	return a.db.AcaraSeeder(ctx)
 }
 
 func init() {

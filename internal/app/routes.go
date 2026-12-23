@@ -50,6 +50,15 @@ func (a *App) routes() []route {
 		{method: "DELETE", path: "/api/push/subscribe", handler: a.push.Unsubscribe, auth: true},
 		{method: "POST", path: "/api/push/test", handler: a.push.Test, auth: true},
 
+		// Agenda: reads are public, writes are admin-only
+		{method: "GET", path: "/api/acara", handler: a.acara.List, public: true},
+		{method: "GET", path: "/api/acara/{id}", handler: a.acara.Get, public: true},
+		{method: "GET", path: "/api/admin/acara", handler: a.acara.ListAll, auth: true},
+		{method: "POST", path: "/api/acara", handler: a.acara.Create, auth: true},
+		{method: "PUT", path: "/api/acara/{id}", handler: a.acara.Update, auth: true},
+		{method: "POST", path: "/api/acara/{id}/publish", handler: a.acara.Publish, auth: true},
+		{method: "DELETE", path: "/api/acara/{id}", handler: a.acara.Delete, auth: true},
+
 		// Surat pengantar
 		{method: "POST", path: "/api/surat-pengantar", handler: a.surat.Create, public: true},
 		{method: "GET", path: "/api/surat-pengantar/saya", handler: a.surat.Mine, public: true},

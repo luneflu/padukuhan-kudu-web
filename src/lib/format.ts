@@ -19,3 +19,31 @@ export function digitsOnly(value: string, max = 16): string {
 export function padCode(value: string | number): string {
 	return String(value).padStart(3, '0');
 }
+
+/** "2026-12-24" -> Date at local midnight (no UTC shift). */
+export function parseISODate(iso: string): Date {
+	const [y, m, d] = iso.split('-').map(Number);
+	return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
+
+/** Date -> "2026-12-24". */
+export function isoDate(d: Date): string {
+	const m = String(d.getMonth() + 1).padStart(2, '0');
+	const day = String(d.getDate()).padStart(2, '0');
+	return `${d.getFullYear()}-${m}-${day}`;
+}
+
+/** "2026-12-24" -> "Kamis, 24 Desember 2026". */
+export function fmtLongDate(iso: string): string {
+	return parseISODate(iso).toLocaleDateString('id-ID', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+		year: 'numeric',
+	});
+}
+
+/** "Desember 2026". */
+export function fmtMonth(d: Date): string {
+	return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+}

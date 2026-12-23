@@ -36,6 +36,9 @@ func TestErrorShape(t *testing.T) {
 		{"push bad days", "POST", "/api/push/subscribe", `{"endpoint":"https://x","days":"9"}`, true, http.StatusUnprocessableEntity, "BAD_DAYS"},
 		{"push no endpoint", "POST", "/api/push/subscribe", `{"keys":{"p256dh":"a","auth":"b"}}`, true, http.StatusUnprocessableEntity, "BAD_SUBSCRIPTION"},
 		{"bad status", "POST", "/api/surat-pengantar/1/status", `{"status":"nope"}`, true, http.StatusUnprocessableEntity, "BAD_STATUS"},
+		{"acara no title", "POST", "/api/acara", `{"tanggal":"2026-12-20"}`, true, http.StatusUnprocessableEntity, "JUDUL_REQUIRED"},
+		{"acara bad date", "POST", "/api/acara", `{"tanggal":"2026-02-31","judul":"x"}`, true, http.StatusUnprocessableEntity, "TANGGAL_INVALID"},
+		{"acara bad time", "POST", "/api/acara", `{"tanggal":"2026-12-20","mulai":"20:00","selesai":"08:00","judul":"x"}`, true, http.StatusUnprocessableEntity, "JAM_INVALID"},
 	}
 
 	for _, tc := range cases {
@@ -131,7 +134,9 @@ func TestEveryRouteRegistered(t *testing.T) {
 			continue // mutating; covered above
 		}
 		res := do(t, h, rt.method, path, "")
-		if res.status == http.StatusNotFound {
+		// A handler that ran may still answer 404 (missing row); only an
+		// unrouted path answers 404 with a plain-text body and no code.
+		if res.status == http.StatusNotFound && res.body["code"] != "NOT_FOUND" {
 			t.Errorf("%s %s is not registered", rt.method, rt.path)
 		}
 	}

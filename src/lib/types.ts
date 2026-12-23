@@ -57,6 +57,32 @@ export type Surat = {
 	created_at: string;
 };
 
+/** One public calendar entry from /api/acara. */
+export type Acara = {
+	id: number;
+	tanggal: string; // YYYY-MM-DD
+	mulai: string; // HH:MM, "" when seharian
+	selesai: string; // HH:MM, "" when seharian
+	seharian: boolean;
+	judul: string;
+	lokasi: string;
+	deskripsi: string;
+	published: boolean;
+	created_at: string;
+};
+
+/** Payload for creating or updating an acara. */
+export type AcaraInput = {
+	tanggal: string;
+	mulai: string;
+	selesai: string;
+	seharian: boolean;
+	judul: string;
+	lokasi: string;
+	deskripsi: string;
+	published?: boolean;
+};
+
 /** Pagination envelope returned by paged endpoints. */
 export type Meta = {
 	page: number;
