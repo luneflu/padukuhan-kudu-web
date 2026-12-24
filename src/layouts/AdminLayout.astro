@@ -124,21 +124,25 @@ const adminLinks = [
 
 		<WebMCP admin />
 
-		<script is:inline>
-			// Pengguna is admin-only; the link stays hidden unless the session says admin.
-			fetch('/api/auth/me', { credentials: 'include' })
-				.then((r) => (r.ok ? r.json() : null))
-				.then((s) => {
-					if (s?.role !== 'admin') return;
-					document.querySelectorAll('[data-admin-only]').forEach((el) => el.removeAttribute('hidden'));
-				})
-				.catch(() => {});
-		</script>
 
 		<script>
 			import { navigate } from 'astro:transitions/client';
 
+			// Pengguna is admin-only; the link stays hidden unless the session says admin.
+			const revealAdminOnly = async () => {
+				try {
+					const res = await fetch('/api/auth/me', { credentials: 'include' });
+					if (!res.ok) return;
+					const s = await res.json();
+					if (s?.role !== 'admin') return;
+					document
+						.querySelectorAll('[data-admin-only]')
+						.forEach((el) => el.removeAttribute('hidden'));
+				} catch {}
+			};
+
 			const initAdminChrome = () => {
+				void revealAdminOnly();
 				document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
 					if (btn.hasAttribute('data-bound')) return;
 					btn.setAttribute('data-bound', '');
