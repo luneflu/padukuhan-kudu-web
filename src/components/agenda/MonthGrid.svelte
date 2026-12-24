@@ -46,13 +46,22 @@
 						class:font-bold={c.isSunday}
 						class:text-error={c.isSunday && c.iso !== vm.picked}
 					>{c.day}</span>
-					<span
-						class="h-1.5 w-1.5 rounded-full"
-						class:bg-accent={c.count > 0 && c.iso !== vm.picked}
-						class:bg-paper={c.count > 0 && c.iso === vm.picked}
-						class:opacity-0={c.count === 0}
-						aria-hidden="true"
-					></span>
+					<span class="flex h-1.5 items-center gap-0.5" aria-hidden="true">
+						{#each Array(Math.min(c.count, 3)) as _, i (i)}
+							<span
+								class="h-1.5 w-1.5 rounded-full"
+								class:bg-accent={c.iso !== vm.picked}
+								class:bg-paper={c.iso === vm.picked}
+							></span>
+						{/each}
+						{#if c.count > 3}
+							<span
+								class="h-1.5 w-1.5 rounded-full opacity-45"
+								class:bg-accent={c.iso !== vm.picked}
+								class:bg-paper={c.iso === vm.picked}
+							></span>
+						{/if}
+					</span>
 				</button>
 			{/if}
 		{/each}
