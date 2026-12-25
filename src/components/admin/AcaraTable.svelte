@@ -106,7 +106,7 @@
 							<li>
 								<AcaraCard acara={a} time={vm.time(a)}>
 									{#snippet actions()}
-										<span class="flex gap-2">
+										<span class="flex gap-2 sm:justify-end">
 											<button
 												type="button"
 												class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"

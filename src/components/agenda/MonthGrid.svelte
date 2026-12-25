@@ -71,10 +71,4 @@
 			{/each}
 		</div>
 	</div>
-
-	{#if vm.picked}
-		<p class="text-sm text-muted">
-			Menampilkan acara <strong class="text-ink capitalize">{vm.dayLabel(vm.picked)}</strong>.
-		</p>
-	{/if}
 </div>
