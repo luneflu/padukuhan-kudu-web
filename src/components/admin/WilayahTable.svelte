@@ -14,7 +14,7 @@
 	<div class="ed-well p-5 flex flex-wrap items-center justify-between gap-3">
 		<div class="space-y-1">
 			<p class="text-base font-display font-semibold text-ink">Dukuh</p>
-			<p class="text-sm text-ink-2">Nama Dukuh: <strong class="text-ink">{vm.dukuh || '—'}</strong></p>
+			<p class="text-sm text-ink-2">Nama Kepala Dukuh: <strong class="text-ink">{vm.dukuh || '—'}</strong></p>
 		</div>
 		<button type="button" class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5" onclick={() => vm.editDukuh()}>
 			<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Ubah</span>
@@ -173,7 +173,7 @@
 	{/snippet}
 </Modal>
 
-<Modal bind:open={vm.dukuhOpen} title="Nama Dukuh">
+<Modal bind:open={vm.dukuhOpen} title="Nama Kepala Dukuh">
 	<form id="dukuh-form" onsubmit={(e) => vm.saveDukuh(e)} class="space-y-4">
 		<label class="block">
 			<span class="ed-label text-base text-ink-2">Dukuh</span>
