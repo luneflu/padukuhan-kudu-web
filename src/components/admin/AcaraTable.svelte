@@ -37,37 +37,38 @@
 </script>
 
 <section class="space-y-5">
-	<div class="flex flex-wrap items-center gap-2">
+	<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+		<div class="flex items-center gap-2 sm:order-2 sm:ml-auto">
+			<button
+				type="button"
+				class="ed-btn-secondary min-h-11 px-3 text-sm"
+				onclick={() => vm.shiftMonth(-1)}
+				aria-label="Bulan sebelumnya"
+			>
+				<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+			</button>
+			<span
+				class="min-w-0 flex-1 truncate text-center font-display font-semibold text-ink capitalize sm:flex-none sm:w-44"
+			>
+				{vm.monthLabel}
+			</span>
+			<button
+				type="button"
+				class="ed-btn-secondary min-h-11 px-3 text-sm"
+				onclick={() => vm.shiftMonth(1)}
+				aria-label="Bulan berikutnya"
+			>
+				<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+			</button>
+		</div>
+
 		<button
 			type="button"
-			class="ed-btn-primary min-h-11 px-4 text-sm gap-2 order-1 w-full sm:order-2 sm:w-auto sm:ml-auto"
+			class="ed-btn-primary min-h-11 px-4 text-sm gap-2 w-full sm:order-1 sm:w-auto"
 			onclick={() => vm.create(vm.picked || undefined)}
 		>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
 			<span>Tambah acara</span>
-		</button>
-
-	<div class="flex items-center gap-2 order-2 w-full sm:order-1 sm:w-auto">
-		<button
-			type="button"
-			class="ed-btn-secondary min-h-11 px-3 text-sm"
-			onclick={() => vm.shiftMonth(-1)}
-			aria-label="Bulan sebelumnya"
-		>
-			<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-		</button>
-		<span
-			class="min-w-0 flex-1 truncate text-center font-display font-semibold text-ink capitalize sm:flex-none sm:w-44"
-		>
-			{vm.monthLabel}
-		</span>
-		<button
-			type="button"
-			class="ed-btn-secondary min-h-11 px-3 text-sm"
-			onclick={() => vm.shiftMonth(1)}
-			aria-label="Bulan berikutnya"
-		>
-			<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
 		</button>
 	</div>
 
