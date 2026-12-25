@@ -38,7 +38,7 @@
 
 <section class="space-y-5">
 	<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-		<div class="flex items-center gap-2 sm:order-2 sm:ml-auto">
+		<div class="flex items-center gap-2 order-2 sm:order-2 sm:ml-auto">
 			<button
 				type="button"
 				class="ed-btn-secondary min-h-11 px-3 text-sm"
@@ -64,7 +64,7 @@
 
 		<button
 			type="button"
-			class="ed-btn-primary min-h-11 px-4 text-sm gap-2 w-full sm:order-1 sm:w-auto"
+			class="ed-btn-primary min-h-11 px-4 text-sm gap-2 order-1 w-full sm:order-1 sm:w-auto"
 			onclick={() => vm.create(vm.picked || undefined)}
 		>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
