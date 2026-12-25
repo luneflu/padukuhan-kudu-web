@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"strings"
 
 	"padukuhan-kudu-web/internal/api"
 )
@@ -85,10 +86,28 @@ func (a *App) mux() http.Handler {
 		mux.HandleFunc(rt.method+" "+rt.path, h)
 	}
 
+	mux.Handle("/admin/", a.adminGuard(a.static))
+	mux.Handle("/admin", a.adminGuard(a.static))
 	mux.Handle("/", a.static)
 	return mux
 }
 
 func (a *App) hello(w http.ResponseWriter, r *http.Request) {
 	api.OK(w, map[string]string{"message": "Halo dari server Padukuhan Kudu."})
+}
+
+// adminGuard redirects anonymous visitors to the login page before any admin
+// HTML is sent, so there is no render-then-redirect flash.
+func (a *App) adminGuard(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/admin/login") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if _, ok := a.sessions.Read(r); !ok {
+			http.Redirect(w, r, "/admin/login", http.StatusFound)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }

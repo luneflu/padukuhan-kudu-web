@@ -40,12 +40,13 @@ type App struct {
 	static  http.Handler
 	require api.Middleware
 
-	auth    *auth.Handler
-	users   *user.Handler
-	wilayah *wilayah.Handler
-	surat   *surat.Handler
-	acara   *acara.Handler
-	push    *push.Handler
+	sessions *auth.Manager
+	auth     *auth.Handler
+	users    *user.Handler
+	wilayah  *wilayah.Handler
+	surat    *surat.Handler
+	acara    *acara.Handler
+	push     *push.Handler
 }
 
 // New opens the database, builds every handler and returns the app.
@@ -66,6 +67,8 @@ func New(ctx context.Context, cfg Config, distFS fs.FS) (*App, error) {
 		dialect: database.Dialect,
 		static:  staticHandler(distFS),
 		require: sessions.Require,
+
+		sessions: sessions,
 
 		auth:    auth.NewHandler(sessions, userRepo),
 		users:   user.NewHandler(userRepo),
