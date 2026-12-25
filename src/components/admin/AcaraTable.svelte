@@ -148,7 +148,7 @@
 
 		<div class="space-y-2">
 			<span class="ed-label text-xs text-muted">Tanggal</span>
-			<div class="grid grid-cols-3 gap-2">
+			<div class="grid grid-cols-[1fr_1.5fr_1fr] gap-2">
 				<Select value={fd} options={dayOpts} label="Tanggal" onchange={(v) => setDate('d', v)} />
 				<Select value={fm} options={monthOpts} label="Bulan" onchange={(v) => setDate('m', v)} />
 				<Select value={fy} options={yearOpts} label="Tahun" onchange={(v) => setDate('y', v)} />
