@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import AcaraCard from '../agenda/AcaraCard.svelte';
+	import MonthGrid from '../agenda/MonthGrid.svelte';
 	import Modal from '../ui/Modal.svelte';
 	import Select from '../ui/Select.svelte';
 	import { AcaraTable } from '../../lib/admin/agenda.svelte';
+	import { dayHint } from '../../lib/agenda/month';
 	import { fmtLongDate } from '../../lib/format';
 
 	const vm = new AcaraTable();
@@ -39,56 +41,93 @@
 		<div class="space-y-1">
 			<h2 class="text-xl font-display font-semibold text-ink">Agenda</h2>
 		</div>
-		<button type="button" class="ed-btn-primary min-h-11 px-4 text-sm gap-2" onclick={() => vm.create()}>
+		<button
+			type="button"
+			class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
+			onclick={() => vm.create(vm.picked || undefined)}
+		>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
 			<span>Tambah acara</span>
 		</button>
 	</div>
 
+	<div class="flex items-center gap-2">
+		<button
+			type="button"
+			class="ed-btn-secondary min-h-11 px-3 text-sm"
+			onclick={() => vm.shiftMonth(-1)}
+			aria-label="Bulan sebelumnya"
+		>
+			<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+		</button>
+		<span
+			class="min-w-0 flex-1 truncate text-center font-display font-semibold text-ink capitalize sm:flex-none sm:w-44"
+		>
+			{vm.monthLabel}
+		</span>
+		<button
+			type="button"
+			class="ed-btn-secondary min-h-11 px-3 text-sm"
+			onclick={() => vm.shiftMonth(1)}
+			aria-label="Bulan berikutnya"
+		>
+			<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+		</button>
+	</div>
+
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
 
+	<MonthGrid {vm} />
+
 	{#if vm.loading}
-		<p class="py-10 text-center text-muted">Memuat…</p>
-	{:else if vm.items.length === 0}
-		<div class="ed-well bg-paper-2 px-6 py-10 text-center space-y-2">
+		<p class="py-6 text-center text-muted">Memuat…</p>
+	{:else if vm.shownDays.length === 0}
+		<div class="ed-well bg-paper-2 px-6 py-8 text-center space-y-2">
 			<i class="fa-regular fa-calendar-xmark text-2xl text-muted" aria-hidden="true"></i>
-			<p class="text-ink font-medium">Belum ada acara.</p>
-			<p class="text-sm text-muted">Tambahkan acara agar tampil di halaman publik.</p>
+			<p class="text-ink font-medium">
+				{vm.picked ? 'Tidak ada acara pada hari itu.' : 'Belum ada acara bulan ini.'}
+			</p>
+			<p class="text-sm text-muted">Tekan Tambah acara untuk mengisi agenda.</p>
 		</div>
 	{:else}
 		<div class="space-y-7">
-			{#each vm.days as day (day.iso)}
+			{#each vm.shownDays as day (day.iso)}
 				<section class="space-y-3">
-					<h3 class="border-b border-rule pb-2 font-display font-semibold text-ink capitalize">
-						{vm.dayLabel(day.iso)}
+					<h3 class="flex flex-wrap items-baseline gap-2 border-b border-rule pb-2">
+						{#if dayHint(day.iso)}
+							<span class="ed-tag-warm text-xs">{dayHint(day.iso)}</span>
+						{/if}
+						<span class="font-display font-semibold text-ink capitalize">
+							{vm.dayLabel(day.iso)}
+						</span>
 					</h3>
 					<ul class="grid gap-3 list-none p-0 m-0">
-			{#each day.items as a (a.id)}
-				<li>
-					<AcaraCard acara={a} time={vm.time(a)}>
-						{#snippet actions()}
-							<span class="flex gap-2">
-								<button
-									type="button"
-									class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
-									onclick={() => vm.edit(a)}
-								>
-									<i class="fa-solid fa-pen" aria-hidden="true"></i>
-									<span>Ubah</span>
-								</button>
-								<button
-									type="button"
-									class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
-									onclick={() => vm.confirmDelete(a)}
-								>
-									<i class="fa-solid fa-trash" aria-hidden="true"></i>
-									<span>Hapus</span>
-								</button>
-							</span>
-						{/snippet}
-					</AcaraCard>
-				</li>
-			{/each}
+						{#each day.items as a (a.id)}
+							<li>
+								<AcaraCard acara={a} time={vm.time(a)}>
+									{#snippet actions()}
+										<span class="flex gap-2">
+											<button
+												type="button"
+												class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
+												onclick={() => vm.edit(a)}
+											>
+												<i class="fa-solid fa-pen" aria-hidden="true"></i>
+												<span>Ubah</span>
+											</button>
+											<button
+												type="button"
+												class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
+												onclick={() => vm.confirmDelete(a)}
+											>
+												<i class="fa-solid fa-trash" aria-hidden="true"></i>
+												<span>Hapus</span>
+											</button>
+										</span>
+									{/snippet}
+								</AcaraCard>
+							</li>
+						{/each}
 					</ul>
 				</section>
 			{/each}
@@ -158,7 +197,6 @@
 				maxlength="500"
 			></textarea>
 		</div>
-
 	</form>
 
 	{#snippet footer()}

@@ -1,6 +1,17 @@
 import { api } from '../api';
 import type { Acara, AcaraInput } from '../types';
-import { isoDate, parseISODate } from '../format';
+import { isoDate } from '../format';
+import {
+	WEEKDAYS,
+	acaraTime,
+	buildCells,
+	dayHint,
+	dayLabel as labelOf,
+	groupByDay,
+	monthRange,
+	startOfMonth,
+} from '../agenda/month';
+import type { DayCell } from '../agenda/month';
 
 function blank(tanggal = isoDate(new Date())): AcaraInput {
 	return { tanggal, mulai: '08:00', selesai: '10:00', seharian: false, judul: '', lokasi: '', deskripsi: '' };
@@ -8,6 +19,11 @@ function blank(tanggal = isoDate(new Date())): AcaraInput {
 
 /** State + rules for the admin agenda table. No markup. */
 export class AcaraTable {
+	/** First day of the shown month. */
+	month = $state(startOfMonth(new Date()));
+	/** Day picked in the grid; today by default. */
+	picked = $state(isoDate(new Date()));
+
 	items = $state<Acara[]>([]);
 	loading = $state(true);
 	error = $state('');
@@ -25,7 +41,8 @@ export class AcaraTable {
 		this.loading = true;
 		this.error = '';
 		try {
-			const res = await api<{ data: Acara[] }>('/api/admin/acara', {
+			const { from, to } = monthRange(this.month);
+			const res = await api<{ data: Acara[] }>(`/api/admin/acara?from=${from}&to=${to}`, {
 				auth: true,
 				fallback: 'Gagal memuat agenda.',
 			});
@@ -100,30 +117,46 @@ export class AcaraTable {
 		}
 	}
 
-	/** Grouped by day, ascending, only days that have events. Mirrors the public list. */
-	get days(): { iso: string; items: Acara[] }[] {
-		const map = new Map<string, Acara[]>();
-		for (const a of this.items) {
-			const list = map.get(a.tanggal) ?? [];
-			list.push(a);
-			map.set(a.tanggal, list);
-		}
-		return [...map.entries()]
-			.sort((a, b) => a[0].localeCompare(b[0]))
-			.map(([iso, items]) => ({ iso, items }));
+	async shiftMonth(delta: number) {
+		this.picked = '';
+		this.month = new Date(this.month.getFullYear(), this.month.getMonth() + delta, 1);
+		await this.load();
+	}
+
+	pick(iso: string) {
+		this.picked = this.picked === iso ? '' : iso;
+	}
+
+	get days() {
+		return groupByDay(this.items);
+	}
+
+	/** Days the list shows: the picked day, or the whole month. */
+	get shownDays() {
+		return this.picked ? this.days.filter((d) => d.iso === this.picked) : this.days;
+	}
+
+	get cells(): DayCell[] {
+		return buildCells(this.month, this.items);
+	}
+
+	get weekdays() {
+		return WEEKDAYS;
+	}
+
+	get monthLabel() {
+		return this.month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+	}
+
+	hint(iso: string) {
+		return dayHint(iso);
 	}
 
 	dayLabel(iso: string) {
-		return parseISODate(iso).toLocaleDateString('id-ID', {
-			weekday: 'long',
-			day: 'numeric',
-			month: 'short',
-		});
+		return labelOf(iso);
 	}
 
 	time(a: Acara) {
-		if (a.seharian) return 'Seharian';
-		if (!a.selesai || a.selesai === a.mulai) return a.mulai;
-		return `${a.mulai}–${a.selesai}`;
+		return acaraTime(a);
 	}
 }

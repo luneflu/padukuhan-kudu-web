@@ -1,21 +1,21 @@
 import { apiList } from '../api';
-import { isoDate, parseISODate } from '../format';
+import { isoDate } from '../format';
+import {
+	WEEKDAYS,
+	acaraTime,
+	buildCells,
+	dayHint,
+	dayLabel as labelOf,
+	groupByDay,
+	monthRange,
+	startOfMonth,
+} from './month';
+import type { DayCell } from './month';
 import type { Acara } from '../types';
 
 export type AgendaView = 'agenda' | 'grid';
 
 /** One day cell: either a day of the month or padding for the first week. */
-export type DayCell = {
-	iso: string;
-	day: number;
-	inMonth: boolean;
-	isToday: boolean;
-	isSunday: boolean;
-	count: number;
-};
-
-const DAY_MS = 86_400_000;
-
 /** State + rules for the public agenda page. No markup. */
 export class AgendaCalendar {
 	view = $state<AgendaView>('grid');
@@ -33,8 +33,7 @@ export class AgendaCalendar {
 	async load() {
 		this.loading = true;
 		this.error = '';
-		const from = isoDate(this.month);
-		const to = isoDate(new Date(this.month.getFullYear(), this.month.getMonth() + 1, 0));
+		const { from, to } = monthRange(this.month);
 		try {
 			const res = await apiList<Acara>(`/api/acara?from=${from}&to=${to}`, {
 				fallback: 'Gagal memuat agenda.',
@@ -72,16 +71,8 @@ export class AgendaCalendar {
 	}
 
 	/** Acara grouped by day, ascending, only days that have events. */
-	get days(): { iso: string; items: Acara[] }[] {
-		const map = new Map<string, Acara[]>();
-		for (const a of this.items) {
-			const list = map.get(a.tanggal) ?? [];
-			list.push(a);
-			map.set(a.tanggal, list);
-		}
-		return [...map.entries()]
-			.sort((a, b) => a[0].localeCompare(b[0]))
-			.map(([iso, items]) => ({ iso, items }));
+	get days() {
+		return groupByDay(this.items);
 	}
 
 	/** Days shown in the agenda list: the picked day, or the whole month. */
@@ -91,62 +82,27 @@ export class AgendaCalendar {
 
 	/** 7 weekday headers starting Monday. */
 	get weekdays() {
-		return ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+		return WEEKDAYS;
 	}
 
 	/** Full month grid, Monday-first, padded with neighbouring days. */
 	get cells(): DayCell[] {
-		const first = this.month;
-		const lead = (first.getDay() + 6) % 7;
-		const start = new Date(first.getTime() - lead * DAY_MS);
-		const todayISO = isoDate(new Date());
-		const counts = new Map(this.days.map((d) => [d.iso, d.items.length]));
-
-		return Array.from({ length: 42 }, (_, i) => {
-			const d = new Date(start.getTime() + i * DAY_MS);
-			const iso = isoDate(d);
-			return {
-				iso,
-				day: d.getDate(),
-				inMonth: d.getMonth() === first.getMonth(),
-				isToday: iso === todayISO,
-				isSunday: d.getDay() === 0,
-				count: counts.get(iso) ?? 0,
-			};
-		});
+		return buildCells(this.month, this.items);
 	}
 
 	get monthLabel() {
 		return this.month.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
 	}
 
-	/** "Hari ini" / "Besok" / "" for a given day. */
 	hint(iso: string) {
-		const today = new Date();
-		const t = isoDate(today);
-		if (iso === t) return 'Hari ini';
-		if (iso === isoDate(new Date(today.getTime() + DAY_MS))) return 'Besok';
-		return '';
+		return dayHint(iso);
 	}
 
-	/** "08:00–10:00" / "08:00" / "Seharian". */
 	time(a: Acara) {
-		if (a.seharian) return 'Seharian';
-		if (!a.mulai) return '';
-		if (!a.selesai || a.selesai === a.mulai) return a.mulai;
-		return `${a.mulai}–${a.selesai}`;
+		return acaraTime(a);
 	}
 
-	/** Short day label for a group heading. */
 	dayLabel(iso: string) {
-		return parseISODate(iso).toLocaleDateString('id-ID', {
-			weekday: 'long',
-			day: 'numeric',
-			month: 'short',
-		});
+		return labelOf(iso);
 	}
-}
-
-function startOfMonth(d: Date) {
-	return new Date(d.getFullYear(), d.getMonth(), 1);
 }
