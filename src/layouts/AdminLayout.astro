@@ -67,6 +67,16 @@ const adminLinks = [
 		</script>
 	</head>
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
+		<script is:inline>
+			// Auth gate before paint: no island hydration wait, no flash of admin UI.
+			fetch('/api/auth/me', { credentials: 'include' })
+				.then((r) => {
+					if (!r.ok && location.pathname !== '/admin/login') {
+						location.replace('/admin/login');
+					}
+				})
+				.catch(() => {});
+		</script>
 		<a
 			href="#konten"
 			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:ed-btn-primary focus:min-h-11 focus:px-4 focus:text-sm"
