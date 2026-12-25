@@ -68,7 +68,12 @@
 							<td class="px-4 py-3 num text-muted">{vm.time(a)}</td>
 							<td class="px-4 py-3 text-ink">
 								<span class="block">{a.judul}</span>
-								{#if a.lokasi}<span class="block text-xs text-muted">{a.lokasi}</span>{/if}
+								{#if a.lokasi}
+									<span class="ed-tag mt-1 inline-flex items-center gap-1.5 max-w-full">
+										<i class="fa-solid fa-location-dot text-[0.65rem]" aria-hidden="true"></i>
+										<span class="truncate">{a.lokasi}</span>
+									</span>
+								{/if}
 							</td>
 							<td class="px-4 py-3">
 								<div class="flex justify-end gap-2">
