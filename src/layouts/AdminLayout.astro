@@ -22,7 +22,7 @@ const currentPath = Astro.url.pathname;
 
 const adminLinks = [
 	{ href: '/admin', label: 'Ringkasan' },
-	{ href: '/admin/users', label: 'Pengguna', adminOnly: true },
+	{ href: '/admin/users', label: 'Pengguna' },
 	{ href: '/admin/surat-pengantar', label: 'Surat' },
 	{ href: '/admin/wilayah', label: 'Wilayah' },
 	{ href: '/admin/agenda', label: 'Agenda' },
@@ -64,14 +64,6 @@ const adminLinks = [
 					navigator.serviceWorker.register('/admin/sw.js', { scope: '/admin/' }).catch(() => {});
 				});
 			}
-		</script>
-		<script is:inline>
-			// Apply the cached role before paint so Pengguna never flashes.
-			try {
-				if (sessionStorage.getItem('admin-role') === 'admin') {
-					document.documentElement.setAttribute('data-admin', '');
-				}
-			} catch {}
 		</script>
 	</head>
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
@@ -136,32 +128,11 @@ const adminLinks = [
 		<script>
 			import { navigate } from 'astro:transitions/client';
 
-			// Pengguna is admin-only. The cached role already unhid it pre-paint;
-			// this only refreshes the cache and corrects it after the fact.
-			const syncRole = async () => {
-				try {
-					const res = await fetch('/api/auth/me', { credentials: 'include' });
-					const role = res.ok ? (await res.json())?.role : '';
-					try {
-						sessionStorage.setItem('admin-role', role ?? '');
-					} catch {}
-					if (role !== 'admin') {
-						document.documentElement.removeAttribute('data-admin');
-						return;
-					}
-					document.documentElement.setAttribute('data-admin', '');
-				} catch {}
-			};
-
 			const initAdminChrome = () => {
-				void syncRole();
 				document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
 					if (btn.hasAttribute('data-bound')) return;
 					btn.setAttribute('data-bound', '');
 					btn.addEventListener('click', async () => {
-						try {
-							sessionStorage.removeItem('admin-role');
-						} catch {}
 						await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
 						await navigate('/admin/login');
 					});

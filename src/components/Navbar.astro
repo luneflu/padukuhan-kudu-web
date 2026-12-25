@@ -4,8 +4,6 @@ import { desaInfo } from "../data/desa";
 interface NavLink {
     href: string;
     label: string;
-    /** Render hidden; a page-level script reveals it for privileged sessions. */
-    adminOnly?: boolean;
 }
 
 interface Props {
@@ -42,13 +40,6 @@ const isActive = (href: string) => {
 };
 ---
 
-<style is:global>
-    /* Hidden until <html data-admin> proves an admin session; set pre-paint. */
-    [data-admin-hidden]:not(html[data-admin] *) {
-        display: none;
-    }
-</style>
-
 <header
     id="site-header"
     class="sticky top-0 z-[300] bg-ink text-paper border-b border-marigold/40 transition-transform duration-200 ease-out"
@@ -73,7 +64,6 @@ const isActive = (href: string) => {
                 <a
                     href={item.href}
                     aria-current={isActive(item.href) ? "page" : undefined}
-                    data-admin-hidden={item.adminOnly ? "" : undefined}
                     class={
                         isActive(item.href)
                             ? "text-sm text-paper underline decoration-2 decoration-marigold underline-offset-4 hover:text-paper"
@@ -124,7 +114,6 @@ const isActive = (href: string) => {
             <a
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                data-admin-hidden={item.adminOnly ? "" : undefined}
                 class={
                     isActive(item.href)
                         ? "py-3 text-base font-medium text-paper underline decoration-marigold decoration-2 underline-offset-4"
