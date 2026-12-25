@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import AcaraCard from '../agenda/AcaraCard.svelte';
 	import Modal from '../ui/Modal.svelte';
 	import Select from '../ui/Select.svelte';
 	import { AcaraTable } from '../../lib/admin/agenda.svelte';
@@ -46,61 +47,53 @@
 
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
 
-	<div class="ed-well overflow-x-auto">
-		<table class="w-full text-sm">
-			<thead>
-				<tr class="border-b border-rule text-left ed-label text-xs text-muted">
-					<th class="px-4 py-3 font-medium">Tanggal</th>
-					<th class="px-4 py-3 font-medium">Waktu</th>
-					<th class="px-4 py-3 font-medium">Acara</th>
-					<th class="px-4 py-3 font-medium text-right">Aksi</th>
-				</tr>
-			</thead>
-			<tbody>
-				{#if vm.loading}
-					<tr><td colspan="4" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
-				{:else if vm.items.length === 0}
-					<tr><td colspan="4" class="px-4 py-8 text-center text-muted">Belum ada acara.</td></tr>
-				{:else}
-					{#each vm.items as a (a.id)}
-						<tr class="border-b border-rule/60 last:border-0">
-							<td class="px-4 py-3 capitalize text-ink">{fmtLongDate(a.tanggal)}</td>
-							<td class="px-4 py-3 num text-muted">{vm.time(a)}</td>
-							<td class="px-4 py-3 text-ink">
-								<span class="block">{a.judul}</span>
-								{#if a.lokasi}
-									<span class="ed-tag mt-1 inline-flex items-center gap-1.5 max-w-full">
-										<i class="fa-solid fa-location-dot text-[0.65rem]" aria-hidden="true"></i>
-										<span class="truncate">{a.lokasi}</span>
-									</span>
-								{/if}
-							</td>
-							<td class="px-4 py-3">
-								<div class="flex justify-end gap-2">
-									<button
-										type="button"
-										class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
-										onclick={() => vm.edit(a)}
-									>
-										<i class="fa-solid fa-pen" aria-hidden="true"></i>
-										<span>Ubah</span>
-									</button>
-									<button
-										type="button"
-										class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
-										onclick={() => vm.confirmDelete(a)}
-									>
-										<i class="fa-solid fa-trash" aria-hidden="true"></i>
-										<span>Hapus</span>
-									</button>
-								</div>
-							</td>
-						</tr>
-					{/each}
-				{/if}
-			</tbody>
-		</table>
-	</div>
+	{#if vm.loading}
+		<p class="py-10 text-center text-muted">Memuat…</p>
+	{:else if vm.items.length === 0}
+		<div class="ed-well bg-paper-2 px-6 py-10 text-center space-y-2">
+			<i class="fa-regular fa-calendar-xmark text-2xl text-muted" aria-hidden="true"></i>
+			<p class="text-ink font-medium">Belum ada acara.</p>
+			<p class="text-sm text-muted">Tambahkan acara agar tampil di halaman publik.</p>
+		</div>
+	{:else}
+		<div class="space-y-7">
+			{#each vm.days as day (day.iso)}
+				<section class="space-y-3">
+					<h3 class="border-b border-rule pb-2 font-display font-semibold text-ink capitalize">
+						{vm.dayLabel(day.iso)}
+					</h3>
+					<ul class="grid gap-3 list-none p-0 m-0">
+			{#each day.items as a (a.id)}
+				<li>
+					<AcaraCard acara={a} time={vm.time(a)}>
+						{#snippet actions()}
+							<span class="flex gap-2">
+								<button
+									type="button"
+									class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
+									onclick={() => vm.edit(a)}
+								>
+									<i class="fa-solid fa-pen" aria-hidden="true"></i>
+									<span>Ubah</span>
+								</button>
+								<button
+									type="button"
+									class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
+									onclick={() => vm.confirmDelete(a)}
+								>
+									<i class="fa-solid fa-trash" aria-hidden="true"></i>
+									<span>Hapus</span>
+								</button>
+							</span>
+						{/snippet}
+					</AcaraCard>
+				</li>
+			{/each}
+					</ul>
+				</section>
+			{/each}
+		</div>
+	{/if}
 </section>
 
 <Modal bind:open={vm.formOpen} title={vm.editing ? 'Ubah acara' : 'Tambah acara'}>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AcaraCard from './AcaraCard.svelte';
 	import type { AgendaCalendar } from '../../lib/agenda/calendar.svelte';
 
 	interface Props {
@@ -32,23 +33,7 @@
 				<ul class="grid gap-3 list-none p-0 m-0">
 					{#each day.items as a (a.id)}
 						<li>
-							<button
-								type="button"
-								class="ed-well bg-paper-2 w-full min-h-16 px-5 py-4 flex items-start gap-4 text-left hover:border-ink transition-colors"
-								onclick={() => vm.open(a)}
-							>
-								<span class="shrink-0 w-24 whitespace-nowrap num text-sm font-medium text-accent">{vm.time(a)}</span>
-								<span class="min-w-0 flex-1 space-y-1">
-									<span class="block font-medium text-ink">{a.judul}</span>
-									{#if a.lokasi}
-										<span class="ed-tag mt-1.5 inline-flex items-center gap-1.5 max-w-full">
-											<i class="fa-solid fa-location-dot text-[0.65rem]" aria-hidden="true"></i>
-											<span class="truncate">{a.lokasi}</span>
-										</span>
-									{/if}
-								</span>
-								<i class="fa-solid fa-chevron-right self-center text-xs text-muted" aria-hidden="true"></i>
-							</button>
+							<AcaraCard acara={a} time={vm.time(a)} onopen={() => vm.open(a)} />
 						</li>
 					{/each}
 				</ul>

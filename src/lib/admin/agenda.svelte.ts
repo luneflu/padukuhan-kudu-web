@@ -1,6 +1,6 @@
 import { api } from '../api';
 import type { Acara, AcaraInput } from '../types';
-import { isoDate } from '../format';
+import { isoDate, parseISODate } from '../format';
 
 function blank(tanggal = isoDate(new Date())): AcaraInput {
 	return { tanggal, mulai: '08:00', selesai: '10:00', seharian: false, judul: '', lokasi: '', deskripsi: '' };
@@ -98,6 +98,27 @@ export class AcaraTable {
 		} finally {
 			this.deleting = false;
 		}
+	}
+
+	/** Grouped by day, ascending, only days that have events. Mirrors the public list. */
+	get days(): { iso: string; items: Acara[] }[] {
+		const map = new Map<string, Acara[]>();
+		for (const a of this.items) {
+			const list = map.get(a.tanggal) ?? [];
+			list.push(a);
+			map.set(a.tanggal, list);
+		}
+		return [...map.entries()]
+			.sort((a, b) => a[0].localeCompare(b[0]))
+			.map(([iso, items]) => ({ iso, items }));
+	}
+
+	dayLabel(iso: string) {
+		return parseISODate(iso).toLocaleDateString('id-ID', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'short',
+		});
 	}
 
 	time(a: Acara) {
