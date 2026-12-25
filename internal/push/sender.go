@@ -106,8 +106,8 @@ func (s *Sender) send(ctx context.Context, sub Subscription, payload []byte) err
 // SendTest delivers one immediate notification, ignoring the queue and schedule.
 func (s *Sender) SendTest(ctx context.Context, sub Subscription) error {
 	payload, err := json.Marshal(payloadBody{
-		Title: "Uji notifikasi",
-		Body:  "Notifikasi pengujian dari panel admin Padukuhan Kudu.",
+		Title: "Notifikasi uji",
+		Body:  "Kalau pesan ini muncul, notifikasi surat baru sudah aktif di perangkat ini.",
 		URL:   "/admin/pengaturan",
 		Tag:   "admin-test",
 		Count: 1,
@@ -155,15 +155,32 @@ type payloadBody struct {
 }
 
 // notificationPayload turns queued surat into one notification body.
+// Reads like a sentence a person would say, not a log line.
 func notificationPayload(items []Pending) payloadBody {
 	first := items[0]
-	body := first.Nama + " — " + first.Keperluan
-	if len(items) > 1 {
-		body = first.Nama + " dan " + itoa(len(items)-1) + " lainnya"
+
+	if len(items) == 1 {
+		body := "Dari " + first.Nama
+		if first.RT != "" {
+			body += " (RT " + first.RT + ")"
+		}
+		if first.Keperluan != "" {
+			body += ". Keperluan: " + first.Keperluan + "."
+		} else {
+			body += "."
+		}
+		return payloadBody{
+			Title: "Permohonan surat baru",
+			Body:  body,
+			URL:   "/admin/surat-pengantar",
+			Tag:   "surat-pengantar",
+			Count: 1,
+		}
 	}
+
 	return payloadBody{
-		Title: "Surat pengantar baru",
-		Body:  body,
+		Title: itoa(len(items)) + " permohonan surat baru",
+		Body:  "Terbaru dari " + first.Nama + ". Buka panel untuk memeriksa semuanya.",
 		URL:   "/admin/surat-pengantar",
 		Tag:   "surat-pengantar",
 		Count: len(items),

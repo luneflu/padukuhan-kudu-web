@@ -117,17 +117,21 @@ func TestInputNormalize(t *testing.T) {
 }
 
 func TestNotificationPayload(t *testing.T) {
-	one := notificationPayload([]Pending{{Nama: "Budi", Keperluan: "Sekolah"}})
-	if one.Title != "Surat pengantar baru" || one.Body != "Budi — Sekolah" || one.URL != "/admin/surat-pengantar" {
+	one := notificationPayload([]Pending{{Nama: "Budi", RT: "002", Keperluan: "Sekolah"}})
+	want := "Dari Budi (RT 002). Keperluan: Sekolah."
+	if one.Title != "Permohonan surat baru" || one.Body != want || one.URL != "/admin/surat-pengantar" {
 		t.Errorf("unexpected payload %+v", one)
 	}
 
 	many := notificationPayload([]Pending{
-		{Nama: "Budi", Keperluan: "Sekolah"},
-		{Nama: "Siti", Keperluan: "Bansos"},
-		{Nama: "Agus", Keperluan: "SKCK"},
+		{Nama: "Budi", RT: "002", Keperluan: "Sekolah"},
+		{Nama: "Siti", RT: "001", Keperluan: "Bansos"},
+		{Nama: "Agus", RT: "003", Keperluan: "SKCK"},
 	})
-	if many.Body != "Budi dan 2 lainnya" || many.Count != 3 {
+	if many.Title != "3 permohonan surat baru" || many.Count != 3 {
 		t.Errorf("grouped payload = %+v", many)
+	}
+	if many.Body != "Terbaru dari Budi. Buka panel untuk memeriksa semuanya." {
+		t.Errorf("grouped body = %q", many.Body)
 	}
 }
