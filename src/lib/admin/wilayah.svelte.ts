@@ -111,7 +111,7 @@ export class WilayahTable {
 			method: 'POST',
 			body: JSON.stringify({ dukuh: this.dukuhInput }),
 			auth: true,
-			fallback: 'Gagal menyimpan nama dukuh.',
+			fallback: 'Gagal menyimpan nama kepala dukuh.',
 		});
 		if (!res.ok) {
 			this.error = res.error;
