@@ -1,0 +1,49 @@
+---
+// Obvious loading state for soft navigation. A thin progress bar is invisible
+// to most villagers, so this is a centred panel with words, not a bar.
+---
+
+<div
+	id="nav-loading"
+	hidden
+	role="status"
+	aria-live="polite"
+	class="fixed inset-0 z-[400] flex items-center justify-center bg-paper/85 backdrop-blur-[2px]"
+>
+	<div class="ed-well bg-paper-2 px-8 py-6 flex flex-col items-center gap-3 shadow-lift">
+		<i class="fa-solid fa-circle-notch fa-spin text-2xl text-accent" aria-hidden="true"></i>
+		<p class="m-0 font-display font-semibold text-ink">Memuat halaman…</p>
+		<p class="m-0 text-sm text-muted">Mohon tunggu sebentar.</p>
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		const el = document.getElementById('nav-loading');
+		if (!el) return;
+
+		let timer = 0;
+		// Fast navigations should not flash a panel at the user.
+		const show = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => (el.hidden = false), 180);
+		};
+		const hide = () => {
+			clearTimeout(timer);
+			el.hidden = true;
+		};
+
+		document.addEventListener('astro:before-preparation', show);
+		document.addEventListener('astro:before-swap', hide);
+		document.addEventListener('astro:page-load', hide);
+		// A cancelled nav (back button) must not leave the panel stuck.
+		window.addEventListener('pageshow', hide);
+		document.addEventListener('click', (e) => {
+			const a = e.target instanceof Element ? e.target.closest('a') : null;
+			if (!a || a.target === '_blank' || e.metaKey || e.ctrlKey) return;
+			const href = a.getAttribute('href') || '';
+			if (!href.startsWith('/') || href.startsWith('//') || a.hasAttribute('download')) return;
+			show();
+		});
+	})();
+</script>

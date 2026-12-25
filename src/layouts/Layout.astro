@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
+import NavLoading from '../components/ui/NavLoading.astro';
 import Footer from '../components/Footer.astro';
 import WebMCP from '../components/WebMCP.astro';
 import { desaInfo } from '../data/desa';
@@ -63,6 +64,7 @@ const currentPath = Astro.url.pathname;
 				</p>
 			</div>
 		</noscript>
+		<NavLoading />
 		<Navbar currentPath={currentPath} />
 		<main id="konten" class="flex-1">
 			<slot />
