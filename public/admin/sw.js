@@ -1,5 +1,5 @@
 // Admin PWA service worker. Scoped to /admin/ by file location.
-const CACHE = 'admin-kudu-v1';
+const CACHE = 'admin-kudu-v2';
 const SHELL = [
 	'/admin/',
 	'/admin/manifest.webmanifest',
@@ -50,18 +50,9 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Pages: network first, cache as fallback, admin shell as last resort.
-	event.respondWith(
-		fetch(request)
-			.then((res) => {
-				const copy = res.clone();
-				caches.open(CACHE).then((cache) => cache.put(request, copy));
-				return res;
-			})
-			.catch(() =>
-				caches.match(request).then((hit) => hit || caches.match('/admin/'))
-			)
-	);
+	// Pages: always network first. A cached admin page shows a stale navbar
+	// (old links, old session state), which is worse than waiting.
+	event.respondWith(fetch(request));
 });
 
 // --- Push notifications ---------------------------------------------------
