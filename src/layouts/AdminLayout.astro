@@ -2,7 +2,6 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.astro';
-import NavLoading from '../components/ui/NavLoading.astro';
 import WebMCP from '../components/WebMCP.astro';
 import { desaInfo } from '../data/desa';
 
@@ -66,6 +65,14 @@ const adminLinks = [
 				});
 			}
 		</script>
+		<script is:inline>
+			// Apply the cached role before paint so Pengguna never flashes.
+			try {
+				if (sessionStorage.getItem('admin-role') === 'admin') {
+					document.documentElement.setAttribute('data-admin', '');
+				}
+			} catch {}
+		</script>
 	</head>
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
 		<a
@@ -75,7 +82,6 @@ const adminLinks = [
 			Lewati ke konten
 		</a>
 
-		<NavLoading />
 		{
 			nav && (
 				<Navbar
@@ -130,25 +136,32 @@ const adminLinks = [
 		<script>
 			import { navigate } from 'astro:transitions/client';
 
-			// Pengguna is admin-only; the link stays hidden unless the session says admin.
-			const revealAdminOnly = async () => {
+			// Pengguna is admin-only. The cached role already unhid it pre-paint;
+			// this only refreshes the cache and corrects it after the fact.
+			const syncRole = async () => {
 				try {
 					const res = await fetch('/api/auth/me', { credentials: 'include' });
-					if (!res.ok) return;
-					const s = await res.json();
-					if (s?.role !== 'admin') return;
-					document
-						.querySelectorAll('[data-admin-only]')
-						.forEach((el) => el.removeAttribute('hidden'));
+					const role = res.ok ? (await res.json())?.role : '';
+					try {
+						sessionStorage.setItem('admin-role', role ?? '');
+					} catch {}
+					if (role !== 'admin') {
+						document.documentElement.removeAttribute('data-admin');
+						return;
+					}
+					document.documentElement.setAttribute('data-admin', '');
 				} catch {}
 			};
 
 			const initAdminChrome = () => {
-				void revealAdminOnly();
+				void syncRole();
 				document.querySelectorAll('[data-admin-logout]').forEach((btn) => {
 					if (btn.hasAttribute('data-bound')) return;
 					btn.setAttribute('data-bound', '');
 					btn.addEventListener('click', async () => {
+						try {
+							sessionStorage.removeItem('admin-role');
+						} catch {}
 						await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
 						await navigate('/admin/login');
 					});
