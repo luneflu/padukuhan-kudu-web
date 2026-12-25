@@ -37,21 +37,17 @@
 </script>
 
 <section class="space-y-5">
-	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="space-y-1">
-			<h2 class="text-xl font-display font-semibold text-ink">Agenda</h2>
-		</div>
+	<div class="flex flex-wrap items-center gap-2">
 		<button
 			type="button"
-			class="ed-btn-primary min-h-11 px-4 text-sm gap-2"
+			class="ed-btn-primary min-h-11 px-4 text-sm gap-2 order-1 w-full sm:order-2 sm:w-auto sm:ml-auto"
 			onclick={() => vm.create(vm.picked || undefined)}
 		>
 			<i class="fa-solid fa-plus" aria-hidden="true"></i>
 			<span>Tambah acara</span>
 		</button>
-	</div>
 
-	<div class="flex items-center gap-2">
+	<div class="flex items-center gap-2 order-2 w-full sm:order-1 sm:w-auto">
 		<button
 			type="button"
 			class="ed-btn-secondary min-h-11 px-3 text-sm"

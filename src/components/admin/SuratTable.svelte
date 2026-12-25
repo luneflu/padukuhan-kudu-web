@@ -28,10 +28,10 @@
 </script>
 
 <section class="space-y-5">
-	<div class="flex flex-wrap items-center justify-between gap-3">
+	<!-- <div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-xl font-display font-semibold text-ink">Surat pengantar</h2>
 		<span class="text-sm text-muted ed-label">{vm.meta.total} permohonan</span>
-	</div>
+	</div> -->
 
 	<div class="flex flex-wrap gap-2" role="group" aria-label="Saring status">
 		{#each filters as f (f.value)}
