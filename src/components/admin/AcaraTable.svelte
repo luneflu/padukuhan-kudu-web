@@ -53,15 +53,14 @@
 					<th class="px-4 py-3 font-medium">Tanggal</th>
 					<th class="px-4 py-3 font-medium">Waktu</th>
 					<th class="px-4 py-3 font-medium">Acara</th>
-					<th class="px-4 py-3 font-medium">Tampil</th>
 					<th class="px-4 py-3 font-medium text-right">Aksi</th>
 				</tr>
 			</thead>
 			<tbody>
 				{#if vm.loading}
-					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
+					<tr><td colspan="4" class="px-4 py-8 text-center text-muted">Memuat…</td></tr>
 				{:else if vm.items.length === 0}
-					<tr><td colspan="5" class="px-4 py-8 text-center text-muted">Belum ada acara.</td></tr>
+					<tr><td colspan="4" class="px-4 py-8 text-center text-muted">Belum ada acara.</td></tr>
 				{:else}
 					{#each vm.items as a (a.id)}
 						<tr class="border-b border-rule/60 last:border-0">
@@ -70,21 +69,6 @@
 							<td class="px-4 py-3 text-ink">
 								<span class="block">{a.judul}</span>
 								{#if a.lokasi}<span class="block text-xs text-muted">{a.lokasi}</span>{/if}
-							</td>
-							<td class="px-4 py-3">
-								<button
-									type="button"
-									class="min-h-11 px-3 text-xs flex items-center gap-2 cursor-pointer"
-									onclick={() => vm.togglePublish(a)}
-									aria-pressed={a.published}
-									aria-label={`Tampilkan ${a.judul} di halaman publik`}
-								>
-									{#if a.published}
-										<span class="ed-tag">Tampil</span>
-									{:else}
-										<span class="ed-tag-warm">Draf</span>
-									{/if}
-								</button>
 							</td>
 							<td class="px-4 py-3">
 								<div class="flex justify-end gap-2">
@@ -177,10 +161,6 @@
 			></textarea>
 		</div>
 
-		<label class="flex items-center gap-3 min-h-11">
-			<input type="checkbox" class="h-5 w-5" bind:checked={vm.form.published} />
-			<span class="text-sm text-ink">Tampilkan di halaman publik</span>
-		</label>
 	</form>
 
 	{#snippet footer()}

@@ -3,7 +3,7 @@ import type { Acara, AcaraInput } from '../types';
 import { isoDate } from '../format';
 
 function blank(tanggal = isoDate(new Date())): AcaraInput {
-	return { tanggal, mulai: '08:00', selesai: '10:00', seharian: false, judul: '', lokasi: '', deskripsi: '', published: true };
+	return { tanggal, mulai: '08:00', selesai: '10:00', seharian: false, judul: '', lokasi: '', deskripsi: '' };
 }
 
 /** State + rules for the admin agenda table. No markup. */
@@ -55,7 +55,6 @@ export class AcaraTable {
 			judul: a.judul,
 			lokasi: a.lokasi,
 			deskripsi: a.deskripsi,
-			published: a.published,
 		};
 		this.formOpen = true;
 	}
@@ -76,22 +75,6 @@ export class AcaraTable {
 			await this.load();
 		} finally {
 			this.saving = false;
-		}
-	}
-
-	/** Flip a row between tampil and draf without opening the form. */
-	async togglePublish(a: Acara) {
-		const next = !a.published;
-		a.published = next;
-		const res = await api(`/api/acara/${a.id}/publish`, {
-			method: 'POST',
-			auth: true,
-			fallback: 'Gagal mengubah tampilan agenda.',
-			body: JSON.stringify({ published: next }),
-		});
-		if (!res.ok) {
-			a.published = !next;
-			this.error = res.error;
 		}
 	}
 

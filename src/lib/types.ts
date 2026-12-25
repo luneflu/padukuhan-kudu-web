@@ -80,7 +80,6 @@ export type AcaraInput = {
 	judul: string;
 	lokasi: string;
 	deskripsi: string;
-	published?: boolean;
 };
 
 /** Pagination envelope returned by paged endpoints. */

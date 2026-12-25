@@ -41,8 +41,9 @@
 								<span class="min-w-0 flex-1 space-y-1">
 									<span class="block font-medium text-ink">{a.judul}</span>
 									{#if a.lokasi}
-										<span class="block text-sm text-muted">
-											<i class="fa-solid fa-location-dot mr-1.5" aria-hidden="true"></i>{a.lokasi}
+										<span class="mt-1 flex items-center gap-1.5 text-xs text-muted">
+											<i class="fa-solid fa-location-dot text-[0.65rem]" aria-hidden="true"></i>
+											<span>{a.lokasi}</span>
 										</span>
 									{/if}
 								</span>
