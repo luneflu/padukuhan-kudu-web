@@ -6,14 +6,13 @@
 	const vm = new Dashboard();
 	onMount(() => vm.load());
 
-	// Admin feature tiles. Swap the img src to change an icon.
+	// Shortcuts to the daily-use sections. Pengaturan stays in the navbar only.
 	// bg tint per icon so the chip colour matches the icon's own palette.
 	const tiles = [
 		{ href: '/admin/surat-pengantar', label: 'Surat', bg: 'bg-blue-soft' },
 		{ href: '/admin/agenda', label: 'Agenda', bg: 'bg-error/10' },
 		{ href: '/admin/wilayah', label: 'Wilayah', bg: 'bg-marigold/20' },
 		{ href: '/admin/users', label: 'Pengguna', bg: 'bg-blue-soft' },
-		{ href: '/admin/pengaturan', label: 'Pengaturan', bg: 'bg-paper-3' },
 	];
 </script>
 
@@ -24,26 +23,29 @@
 	<p class="ed-alert-error" role="alert">{vm.error}</p>
 {/if}
 
-<ul class="grid grid-cols-3 gap-3 sm:grid-cols-5 list-none p-0 m-0 mb-6">
-	{#each tiles as t (t.href)}
-		<li>
-			<a href={t.href} class="flex flex-col items-center gap-2 py-2 text-center no-underline group">
-				<span
-					class={`${t.bg} rounded-[14px] w-full aspect-square flex items-center justify-center border border-rule transition-colors group-hover:border-ink`}
-				>
-					<img
-						src="/icons/{t.label.toLowerCase()}.png"
-						alt=""
-						width="48"
-						height="48"
-						class="w-11 h-11 sm:w-12 sm:h-12 object-contain"
-					/>
-				</span>
-				<span class="text-xs sm:text-sm font-medium text-ink leading-tight">{t.label}</span>
-			</a>
-		</li>
-	{/each}
-</ul>
+<nav aria-label="Menu cepat" class="mb-6">
+	<h2 class="ed-label text-xs text-muted mb-3">Menu cepat</h2>
+	<ul class="grid grid-cols-4 gap-2 list-none p-0 m-0">
+		{#each tiles as t (t.href)}
+			<li>
+				<a href={t.href} class="flex flex-col items-center gap-1.5 no-underline group">
+					<span
+						class={`${t.bg} h-14 w-14 rounded-[14px] flex items-center justify-center border border-rule transition-colors group-hover:border-ink`}
+					>
+						<img
+							src="/icons/{t.label.toLowerCase()}.png"
+							alt=""
+							width="48"
+							height="48"
+							class="h-9 w-9 object-contain"
+						/>
+					</span>
+					<span class="text-xs font-medium text-ink leading-tight text-center">{t.label}</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+</nav>
 
 <a
 	href="/admin/surat-pengantar"
