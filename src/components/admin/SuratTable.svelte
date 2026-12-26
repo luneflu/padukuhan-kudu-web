@@ -22,34 +22,28 @@
 
 	const statusOpts = STATUSES.map((s) => ({ value: s.value, label: s.label, icon: s.icon }));
 
-	const filters: { value: '' | 'menunggu' | 'proses' | 'selesai'; label: string }[] = [
-		{ value: '', label: 'Semua' },
-		...STATUSES,
-	];
+	// Filter as one Select: 4 chips wrapped and looked cluttered on phones.
+	let filterValue = $state(vm.filter);
+	$effect(() => {
+		if (filterValue !== vm.filter) void vm.setFilter(filterValue as SuratStatus | '');
+	});
+
+	const filterOpts = $derived([
+		{ value: '', label: `Semua (${vm.meta.total})` },
+		...STATUSES.map((s) => ({
+			value: s.value,
+			label: `${s.label} (${vm.counts[s.value] ?? 0})`,
+			icon: s.icon,
+		})),
+	]);
 </script>
 
 <section class="space-y-5">
-	<!-- <div class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-xl font-display font-semibold text-ink">Surat pengantar</h2>
-		<span class="text-sm text-muted ed-label">{vm.meta.total} permohonan</span>
-	</div> -->
-
-	<div class="flex flex-wrap gap-2" role="group" aria-label="Saring status">
-		{#each filters as f (f.value)}
-			<button
-				type="button"
-				class={vm.filter === f.value
-					? 'ed-btn-primary min-h-11 px-3 text-xs gap-1.5'
-					: 'ed-btn-secondary min-h-11 px-3 text-xs gap-1.5'}
-				onclick={() => vm.setFilter(f.value)}
-				aria-pressed={vm.filter === f.value}
-			>
-				<span>{f.label}</span>
-				<span class="num opacity-70">
-					{f.value === '' ? vm.meta.total : (vm.counts[f.value] ?? 0)}
-				</span>
-			</button>
-		{/each}
+	<div class="flex items-center gap-2">
+		<span class="text-sm text-muted shrink-0">Status</span>
+		<div class="w-full sm:w-56">
+			<Select bind:value={filterValue} options={filterOpts} label="Saring status surat" />
+		</div>
 	</div>
 
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
@@ -132,7 +126,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex items-center gap-2 text-sm text-muted">
+		<div class="flex items-center gap-2 text-sm text-muted mt-3">
 			<span class="shrink-0">Baris</span>
 			<div class="w-24">
 				<Select bind:value={perPageValue} options={perPageOpts} label="Baris per halaman" />
