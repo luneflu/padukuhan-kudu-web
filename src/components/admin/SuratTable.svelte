@@ -18,7 +18,7 @@
 		if (n !== vm.perPage) void vm.setPerPage(n);
 	});
 
-	const perPageOpts = [10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
+	const perPageOpts = [1, 10, 25, 50, 100].map((n) => ({ value: String(n), label: String(n) }));
 
 	const statusOpts = STATUSES.map((s) => ({ value: s.value, label: s.label, icon: s.icon }));
 
@@ -126,7 +126,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex items-center gap-2 text-sm text-muted mt-3">
+		<div class="flex items-center gap-2 text-sm text-muted">
 			<span class="shrink-0">Baris</span>
 			<div class="w-24">
 				<Select bind:value={perPageValue} options={perPageOpts} label="Baris per halaman" />
@@ -134,37 +134,46 @@
 		</div>
 
 		{#if vm.meta.last > 1}
-			<nav class="flex flex-wrap items-center gap-1" aria-label="Navigasi halaman">
+			<nav class="flex items-center gap-1 w-full justify-between sm:w-auto sm:justify-end" aria-label="Navigasi halaman">
 				<button
 					type="button"
-					class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
+					class="ed-btn-secondary min-h-11 px-3 text-xs"
 					onclick={() => vm.go(vm.meta.page - 1)}
 					disabled={vm.meta.page <= 1}
+					aria-label="Halaman sebelumnya"
 				>
 					<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-					<span class="sr-only">Sebelumnya</span>
 				</button>
-				{#each vm.pages as p, i (i)}
-					{#if p === '…'}
-						<span class="px-1 text-sm text-muted" aria-hidden="true">…</span>
-					{:else}
-						<button
-							type="button"
-							class={p === vm.meta.page ? 'ed-btn-primary min-h-11 px-3 text-xs num' : 'ed-btn-secondary min-h-11 px-3 text-xs num'}
-							onclick={() => vm.go(p)}
-							aria-current={p === vm.meta.page ? 'page' : undefined}
-						>
-							{p}
-						</button>
-					{/if}
-				{/each}
+
+				<!-- One row on phones: numbers would wrap into 2-3 lines. -->
+				<span class="num text-sm text-muted sm:hidden">
+					Halaman {vm.meta.page} dari {vm.meta.last}
+				</span>
+
+				<span class="hidden sm:flex items-center gap-1">
+					{#each vm.pages as p, i (i)}
+						{#if p === '…'}
+							<span class="px-1 text-sm text-muted" aria-hidden="true">…</span>
+						{:else}
+							<button
+								type="button"
+								class={p === vm.meta.page ? 'ed-btn-primary min-h-11 px-3 text-xs num' : 'ed-btn-secondary min-h-11 px-3 text-xs num'}
+								onclick={() => vm.go(p)}
+								aria-current={p === vm.meta.page ? 'page' : undefined}
+							>
+								{p}
+							</button>
+						{/if}
+					{/each}
+				</span>
+
 				<button
 					type="button"
-					class="ed-btn-secondary min-h-11 px-3 text-xs gap-1.5"
+					class="ed-btn-secondary min-h-11 px-3 text-xs"
 					onclick={() => vm.go(vm.meta.page + 1)}
 					disabled={vm.meta.page >= vm.meta.last}
+					aria-label="Halaman berikutnya"
 				>
-					<span class="sr-only">Berikutnya</span>
 					<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
 				</button>
 			</nav>
