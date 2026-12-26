@@ -81,7 +81,7 @@
 						<span class="block text-base font-medium text-ink">{m.nama}</span>
 						<span class="block text-sm text-ink-2 line-clamp-2">{m.keperluan}</span>
 					</button>
-					<div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+					<div class="flex flex-wrap items-center gap-2 pt-1">
 						<div class="flex gap-2">
 							<button
 								type="button"
