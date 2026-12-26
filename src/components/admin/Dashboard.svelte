@@ -20,7 +20,7 @@
 <InstallPrompt />
 
 {#if vm.error}
-	<p class="ed-alert-error" role="alert">{vm.error}</p>
+	<p class="ed-alert-error mb-4" role="alert">{vm.error}</p>
 {/if}
 
 <nav aria-label="Menu cepat" class="mb-6">
