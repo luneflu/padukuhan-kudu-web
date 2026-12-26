@@ -5,6 +5,15 @@
 
 	const vm = new Dashboard();
 	onMount(() => vm.load());
+
+	// Admin feature tiles. Swap the img src to change an icon.
+	const tiles = [
+		{ href: '/admin/surat-pengantar', label: 'Surat' },
+		{ href: '/admin/agenda', label: 'Agenda' },
+		{ href: '/admin/wilayah', label: 'Wilayah' },
+		{ href: '/admin/users', label: 'Pengguna', adminOnly: true },
+		{ href: '/admin/pengaturan', label: 'Pengaturan' },
+	];
 </script>
 
 
@@ -13,6 +22,27 @@
 {#if vm.error}
 	<p class="ed-alert-error" role="alert">{vm.error}</p>
 {/if}
+
+<ul class="grid grid-cols-3 gap-3 sm:grid-cols-5 list-none p-0 m-0 mb-6">
+	{#each tiles as t (t.href)}
+		<li>
+			<a href={t.href} class="flex flex-col items-center gap-2 py-2 text-center no-underline group">
+				<span
+					class="bg-green-soft rounded-[14px] w-full aspect-square flex items-center justify-center border border-rule transition-colors group-hover:border-ink"
+				>
+					<img
+						src="/icons/{t.label.toLowerCase()}.png"
+						alt=""
+						width="48"
+						height="48"
+						class="w-10 h-10 sm:w-12 sm:h-12 object-contain"
+					/>
+				</span>
+				<span class="text-xs sm:text-sm font-medium text-ink leading-tight">{t.label}</span>
+			</a>
+		</li>
+	{/each}
+</ul>
 
 <a
 	href="/admin/surat-pengantar"
