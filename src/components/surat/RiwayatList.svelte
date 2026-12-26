@@ -10,11 +10,16 @@
 		loading?: boolean;
 		nomor?: string;
 		onBackToForm?: () => void;
+		onChanged?: () => void;
 	}
 
-	let { items = $bindable([]), loading = false, nomor = '', onBackToForm }: Props = $props();
+	let { items = $bindable([]), loading = false, nomor = '', onBackToForm, onChanged }: Props = $props();
 
 	const vm = new Riwayat();
+
+	async function cancel() {
+		if (await vm.confirm()) await onChanged?.();
+	}
 </script>
 
 {#if nomor}
@@ -81,6 +86,15 @@
 							>
 								<i class="fa-solid fa-eye" aria-hidden="true"></i>
 								<span>Detail</span>
+							</button>
+							<button
+								type="button"
+								class="ed-btn-danger-ghost min-h-11 px-3 text-xs gap-1.5"
+								onclick={() => vm.ask(m)}
+								disabled={vm.cancelling === m.id}
+							>
+								<i class="fa-solid fa-trash" aria-hidden="true"></i>
+								<span>{vm.cancelling === m.id ? 'Membatalkan…' : 'Batalkan'}</span>
 							</button>
 						</div>
 					</div>
@@ -157,6 +171,34 @@
 			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.detailOpen = false)}>
 				<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 				<span>Tutup</span>
+			</button>
+		</div>
+	{/snippet}
+</Modal>
+
+<Modal bind:open={vm.confirmOpen} title="Batalkan permohonan?">
+	{#if vm.confirmTarget}
+		<p class="text-base text-ink-2">
+			Permohonan <strong class="text-ink num">{vm.confirmTarget.nomor}</strong> atas nama
+			<strong class="text-ink">{vm.confirmTarget.nama}</strong> akan dihapus dan tidak bisa
+			dikembalikan.
+		</p>
+	{/if}
+
+	{#snippet footer()}
+		<div class="flex flex-wrap justify-end gap-2">
+			<button type="button" class="ed-btn-secondary min-h-11 px-4 text-sm gap-2" onclick={() => (vm.confirmOpen = false)}>
+				<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+				<span>Jangan hapus</span>
+			</button>
+			<button
+				type="button"
+				class="ed-btn-danger min-h-11 px-4 text-sm gap-2"
+				onclick={cancel}
+				disabled={vm.cancelling !== null}
+			>
+				<i class="fa-solid fa-trash" aria-hidden="true"></i>
+				<span>{vm.cancelling !== null ? 'Menghapus…' : 'Ya, batalkan'}</span>
 			</button>
 		</div>
 	{/snippet}

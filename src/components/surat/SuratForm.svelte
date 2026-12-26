@@ -62,6 +62,7 @@
 			loading={vm.mineLoading}
 			nomor={vm.nomor}
 			onBackToForm={() => vm.backToForm()}
+			onChanged={() => vm.loadMine()}
 		/>
 	{/if}
 </div>
