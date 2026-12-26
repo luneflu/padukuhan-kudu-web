@@ -2,8 +2,6 @@
 	import { onMount } from 'svelte';
 	import InstallPrompt from './InstallPrompt.svelte';
 	import { Dashboard } from '../../lib/admin/dashboard.svelte';
-	import { statusMeta } from '../../lib/admin/surat.svelte';
-	import { fmtDate } from '../../lib/format';
 
 	const vm = new Dashboard();
 	onMount(() => vm.load());
@@ -34,33 +32,6 @@
 </a>
 
 <div class="grid gap-6 sm:grid-cols-2 mt-6">
-	<section class="ed-well p-5 space-y-3">
-		<div class="flex items-center justify-between gap-2">
-			<h2 class="ed-label text-xs text-muted">Permohonan terbaru</h2>
-			<a href="/admin/surat-pengantar" class="text-sm text-accent">Semua</a>
-		</div>
-		{#if vm.loading}
-			<p class="text-sm text-muted">Memuat…</p>
-		{:else if vm.recent.length === 0}
-			<p class="text-sm text-muted">Belum ada permohonan.</p>
-		{:else}
-			<ul class="space-y-2 list-none p-0 m-0">
-				{#each vm.recent as s (s.id)}
-					<li class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule/60 pb-2 last:border-0 last:pb-0">
-						<span class="min-w-0">
-							<span class="block text-sm text-ink truncate">{s.nama}</span>
-							<span class="block text-xs text-muted truncate">{s.keperluan}</span>
-						</span>
-						<span class="shrink-0 text-right space-y-1">
-							<span class={`${statusMeta(s.status).cls} block text-xs`}>{statusMeta(s.status).label}</span>
-							<span class="block text-xs text-muted">{fmtDate(s.created_at)}</span>
-						</span>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
-
 	<section class="ed-well p-5 space-y-3">
 		<div class="flex items-center justify-between gap-2">
 			<h2 class="ed-label text-xs text-muted">Agenda terdekat</h2>

@@ -68,14 +68,22 @@ const adminLinks = [
 	</head>
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
 		<script is:inline>
-			// Auth gate before paint: no island hydration wait, no flash of admin UI.
-			fetch('/api/auth/me', { credentials: 'include' })
-				.then((r) => {
-					if (!r.ok && location.pathname !== '/admin/login') {
-						location.replace('/admin/login');
-					}
-				})
-				.catch(() => {});
+			// Session cached once per tab: no /me round-trip on every admin page.
+			try {
+				const me = JSON.parse(sessionStorage.getItem('admin-me') || 'null');
+				if (me) document.documentElement.setAttribute('data-admin-role', me.role || '');
+			} catch {}
+
+			if (!sessionStorage.getItem('admin-me')) {
+				fetch('/api/auth/me', { credentials: 'include' })
+					.then(async (r) => {
+						if (!r.ok) return;
+						const me = await r.json();
+						sessionStorage.setItem('admin-me', JSON.stringify(me));
+						document.documentElement.setAttribute('data-admin-role', me.role || '');
+					})
+					.catch(() => {});
+			}
 		</script>
 		<a
 			href="#konten"
@@ -143,6 +151,9 @@ const adminLinks = [
 					if (btn.hasAttribute('data-bound')) return;
 					btn.setAttribute('data-bound', '');
 					btn.addEventListener('click', async () => {
+						try {
+							sessionStorage.removeItem('admin-me');
+						} catch {}
 						await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
 						await navigate('/admin/login');
 					});

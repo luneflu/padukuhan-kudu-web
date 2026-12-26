@@ -6,6 +6,9 @@
 
 	async function logout() {
 		loading = true;
+		try {
+			sessionStorage.removeItem('admin-me');
+		} catch {}
 		await api('/api/auth/logout', { method: 'POST' });
 		await navigate('/admin/login');
 	}
