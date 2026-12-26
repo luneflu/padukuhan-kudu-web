@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import Modal from '../ui/Modal.svelte';
 	import Select from '../ui/Select.svelte';
+	import SuratCard from './SuratCard.svelte';
 	import { SuratTable, STATUSES, statusMeta } from '../../lib/admin/surat.svelte';
 	import type { SuratStatus } from '../../lib/types';
 	import { fmtDate } from '../../lib/format';
@@ -53,7 +54,25 @@
 
 	{#if vm.error}<p class="ed-alert-error" role="alert">{vm.error}</p>{/if}
 
-	<div class="ed-well overflow-x-auto">
+	<ul class="grid gap-3 list-none p-0 m-0 md:hidden">
+		{#if vm.loading}
+			<li class="ed-well bg-paper-2 px-4 py-8 text-center text-muted">Memuat…</li>
+		{:else if vm.items.length === 0}
+			<li class="ed-well bg-paper-2 px-4 py-8 text-center text-muted">Belum ada permohonan.</li>
+		{:else}
+			{#each vm.items as s (s.id)}
+				<li>
+					<SuratCard
+						surat={s}
+						onopen={() => vm.open(s)}
+						onstatus={(next) => vm.setStatus(s, next)}
+					/>
+				</li>
+			{/each}
+		{/if}
+	</ul>
+
+	<div class="ed-well overflow-x-auto hidden md:block">
 		<table class="w-full text-sm">
 			<thead>
 				<tr class="border-b border-rule text-left ed-label text-xs text-muted">
