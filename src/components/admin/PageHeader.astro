@@ -5,14 +5,43 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+// Trail derived from the URL so no page has to declare it.
+const LABELS: Record<string, string> = {
+	users: 'Pengguna',
+	wilayah: 'Wilayah',
+	'surat-pengantar': 'Surat pengantar',
+	agenda: 'Agenda',
+	pengaturan: 'Pengaturan',
+};
+
+const segments = Astro.url.pathname.replace(/^\/|\/$/g, '').split('/');
+const trail = segments.slice(1).filter(Boolean).map((seg) => LABELS[seg] ?? seg.replace(/-/g, ' '));
+const last = trail.length - 1;
 ---
 
-<header class="border-b border-ink pb-6 flex flex-wrap items-end justify-between gap-4">
-	<div class="space-y-2">
-		<h1 class="text-3xl md:text-4xl font-display font-semibold text-ink">{title}</h1>
-		{description && <p class="ed-standfirst max-w-2xl">{description}</p>}
-	</div>
-	<div class="flex flex-wrap items-center gap-2">
-		<slot name="actions" />
+<header class="border-b border-ink pb-6 space-y-3">
+	<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label">
+		<ol class="flex flex-wrap items-center gap-2 list-none p-0 m-0">
+			<li><a href="/admin">Admin</a></li>
+			{trail.map((crumb, i) => (
+				<>
+					<li aria-hidden="true">
+						<i class="fa-solid fa-chevron-right text-[0.6rem] opacity-60"></i>
+					</li>
+					<li class={i === last ? 'text-ink capitalize' : ''}>{crumb}</li>
+				</>
+			))}
+		</ol>
+	</nav>
+
+	<div class="flex flex-wrap items-end justify-between gap-4">
+		<div class="space-y-2">
+			<h1 class="text-3xl md:text-4xl font-display font-semibold text-ink">{title}</h1>
+			{description && <p class="ed-standfirst max-w-2xl">{description}</p>}
+		</div>
+		<div class="flex flex-wrap items-center gap-2">
+			<slot name="actions" />
+		</div>
 	</div>
 </header>
