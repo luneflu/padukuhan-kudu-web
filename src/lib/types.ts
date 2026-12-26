@@ -91,8 +91,8 @@ export type Meta = {
 	counts?: Record<string, number>;
 };
 
-/** Subset of Surat shown in the public Riwayat list. */
-export type Mine = Pick<Surat, 'id' | 'nomor' | 'nama' | 'keperluan' | 'created_at'>;
+/** Public Riwayat list returns the full surat, same shape as admin. */
+export type Mine = Surat;
 
 export type Session = {
 	id: number;

@@ -6,6 +6,13 @@ export class Riwayat {
 	cancelling = $state<number | null>(null);
 	confirmTarget = $state<Mine | null>(null);
 	confirmOpen = $state(false);
+	detail = $state<Mine | null>(null);
+	detailOpen = $state(false);
+
+	open(m: Mine) {
+		this.detail = m;
+		this.detailOpen = true;
+	}
 	error = $state('');
 
 	ask(m: Mine) {
