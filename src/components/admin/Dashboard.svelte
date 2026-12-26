@@ -24,8 +24,7 @@
 {/if}
 
 <nav aria-label="Menu cepat" class="mb-6">
-	<h2 class="ed-label text-xs text-muted mb-3">Menu cepat</h2>
-	<ul class="grid grid-cols-4 gap-2 list-none p-0 m-0">
+    <ul class="grid grid-cols-4 gap-2 list-none p-0 m-0">
 		{#each tiles as t (t.href)}
 			<li>
 				<a href={t.href} class="flex flex-col items-center gap-1.5 no-underline group">
