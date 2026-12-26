@@ -73,14 +73,10 @@
 							<span class="text-xs text-muted num">{fmtDate(m.created_at)}</span>
 						</span>
 					</div>
-					<button
-						type="button"
-						class="block w-full text-left bg-transparent border-0 p-0 cursor-pointer"
-						onclick={() => vm.open(m)}
-					>
+					<div class="block w-full text-left bg-transparent border-0 p-0">
 						<span class="block text-base font-medium text-ink">{m.nama}</span>
 						<span class="block text-sm text-ink-2 line-clamp-2">{m.keperluan}</span>
-					</button>
+					</div>
 					<div class="flex flex-wrap items-center gap-2 pt-1">
 						<div class="flex gap-2">
 							<button
