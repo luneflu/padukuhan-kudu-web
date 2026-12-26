@@ -2,6 +2,7 @@
 	import Modal from '../ui/Modal.svelte';
 	import { fmtDate } from '../../lib/format';
 	import { Riwayat } from '../../lib/surat/riwayat.svelte';
+	import { statusMeta } from '../../lib/admin/surat.svelte';
 	import type { Mine } from '../../lib/types';
 
 	interface Props {
@@ -65,9 +66,12 @@
 		{#each items as m (m.id)}
 			<li>
 				<article class="border border-rule rounded-card bg-paper-2 p-4 space-y-2">
-					<div class="flex items-baseline justify-between gap-2 text-xs text-muted num">
-						<span class="truncate">{m.nomor}</span>
-						<span class="shrink-0">{fmtDate(m.created_at)}</span>
+					<div class="flex items-center justify-between gap-2">
+						<span class="truncate text-xs text-muted num">{m.nomor}</span>
+						<span class="flex shrink-0 items-center gap-2">
+							<span class={`${statusMeta(m.status).cls} text-xs`}>{statusMeta(m.status).label}</span>
+							<span class="text-xs text-muted num">{fmtDate(m.created_at)}</span>
+						</span>
 					</div>
 					<button
 						type="button"
@@ -77,10 +81,7 @@
 						<span class="block text-base font-medium text-ink">{m.nama}</span>
 						<span class="block text-sm text-ink-2 line-clamp-2">{m.keperluan}</span>
 					</button>
-					<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-						<span class="ed-tag text-xs">
-							<span class="sr-only">Status: </span>{m.status}
-						</span>
+					<div class="flex flex-wrap items-center justify-end gap-2 pt-1">
 						<div class="flex gap-2">
 							<button
 								type="button"
