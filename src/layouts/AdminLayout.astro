@@ -22,7 +22,7 @@ const currentPath = Astro.url.pathname;
 
 const adminLinks = [
 	{ href: '/admin', label: 'Ringkasan' },
-	{ href: '/admin/users', label: 'Pengguna' },
+	{ href: '/admin/users', label: 'Pengguna', adminOnly: true },
 	{ href: '/admin/surat-pengantar', label: 'Surat' },
 	{ href: '/admin/wilayah', label: 'Wilayah' },
 	{ href: '/admin/agenda', label: 'Agenda' },

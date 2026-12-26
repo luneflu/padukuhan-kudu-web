@@ -104,8 +104,14 @@ func (a *App) adminGuard(next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
-		if _, ok := a.sessions.Read(r); !ok {
+		s, ok := a.sessions.Read(r)
+		if !ok {
 			http.Redirect(w, r, "/admin/login", http.StatusFound)
+			return
+		}
+		// Pengguna is admin-only.
+		if strings.HasPrefix(r.URL.Path, "/admin/users") && s.Role != "admin" {
+			http.Redirect(w, r, "/admin", http.StatusFound)
 			return
 		}
 		next.ServeHTTP(w, r)

@@ -4,6 +4,8 @@ import { desaInfo } from "../data/desa";
 interface NavLink {
     href: string;
     label: string;
+    /** Admin sessions only; hidden by CSS until <html data-admin-role="admin">. */
+    adminOnly?: boolean;
 }
 
 interface Props {
@@ -40,6 +42,16 @@ const isActive = (href: string) => {
 };
 ---
 
+<style is:global>
+    /* adminOnly links vanish until the cached role says admin; set pre-paint. */
+    [data-admin-only] {
+        display: none;
+    }
+    html[data-admin-role="admin"] [data-admin-only] {
+        display: revert;
+    }
+</style>
+
 <header
     id="site-header"
     class="sticky top-0 z-[300] bg-ink text-paper border-b border-marigold/40 transition-transform duration-200 ease-out"
@@ -63,6 +75,7 @@ const isActive = (href: string) => {
             {links.map((item) => (
                 <a
                     href={item.href}
+                    data-admin-only={item.adminOnly ? "" : undefined}
                     aria-current={isActive(item.href) ? "page" : undefined}
                     class={
                         isActive(item.href)
@@ -113,6 +126,7 @@ const isActive = (href: string) => {
         {links.map((item) => (
             <a
                 href={item.href}
+                data-admin-only={item.adminOnly ? "" : undefined}
                 aria-current={isActive(item.href) ? "page" : undefined}
                 class={
                     isActive(item.href)
