@@ -126,7 +126,7 @@
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<div class="flex items-center gap-2 text-sm text-muted">
+		<div class="flex items-center gap-2 text-sm text-muted mt-3 md:mt-0">
 			<span class="shrink-0">Baris</span>
 			<div class="w-24">
 				<Select bind:value={perPageValue} options={perPageOpts} label="Baris per halaman" />
@@ -134,7 +134,7 @@
 		</div>
 
 		{#if vm.meta.last > 1}
-			<nav class="flex items-center gap-1 w-full justify-between sm:w-auto sm:justify-end" aria-label="Navigasi halaman">
+			<nav class="flex items-center gap-1 w-full justify-between sm:w-auto sm:justify-end sm:gap-2" aria-label="Navigasi halaman">
 				<button
 					type="button"
 					class="ed-btn-secondary min-h-11 px-3 text-xs"
@@ -145,26 +145,8 @@
 					<i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
 				</button>
 
-				<!-- One row on phones: numbers would wrap into 2-3 lines. -->
-				<span class="num text-sm text-muted sm:hidden">
+				<span class="num text-sm text-muted whitespace-nowrap">
 					Halaman {vm.meta.page} dari {vm.meta.last}
-				</span>
-
-				<span class="hidden sm:flex items-center gap-1">
-					{#each vm.pages as p, i (i)}
-						{#if p === '…'}
-							<span class="px-1 text-sm text-muted" aria-hidden="true">…</span>
-						{:else}
-							<button
-								type="button"
-								class={p === vm.meta.page ? 'ed-btn-primary min-h-11 px-3 text-xs num' : 'ed-btn-secondary min-h-11 px-3 text-xs num'}
-								onclick={() => vm.go(p)}
-								aria-current={p === vm.meta.page ? 'page' : undefined}
-							>
-								{p}
-							</button>
-						{/if}
-					{/each}
 				</span>
 
 				<button
