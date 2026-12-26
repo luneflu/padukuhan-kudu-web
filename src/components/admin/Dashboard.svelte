@@ -7,12 +7,13 @@
 	onMount(() => vm.load());
 
 	// Admin feature tiles. Swap the img src to change an icon.
+	// bg tint per icon so the chip colour matches the icon's own palette.
 	const tiles = [
-		{ href: '/admin/surat-pengantar', label: 'Surat' },
-		{ href: '/admin/agenda', label: 'Agenda' },
-		{ href: '/admin/wilayah', label: 'Wilayah' },
-		{ href: '/admin/users', label: 'Pengguna', adminOnly: true },
-		{ href: '/admin/pengaturan', label: 'Pengaturan' },
+		{ href: '/admin/surat-pengantar', label: 'Surat', bg: 'bg-blue-soft' },
+		{ href: '/admin/agenda', label: 'Agenda', bg: 'bg-error/10' },
+		{ href: '/admin/wilayah', label: 'Wilayah', bg: 'bg-marigold/20' },
+		{ href: '/admin/users', label: 'Pengguna', bg: 'bg-blue-soft' },
+		{ href: '/admin/pengaturan', label: 'Pengaturan', bg: 'bg-paper-3' },
 	];
 </script>
 
@@ -28,14 +29,14 @@
 		<li>
 			<a href={t.href} class="flex flex-col items-center gap-2 py-2 text-center no-underline group">
 				<span
-					class="bg-green-soft rounded-[14px] w-full aspect-square flex items-center justify-center border border-rule transition-colors group-hover:border-ink"
+					class={`${t.bg} rounded-[14px] w-full aspect-square flex items-center justify-center border border-rule transition-colors group-hover:border-ink`}
 				>
 					<img
 						src="/icons/{t.label.toLowerCase()}.png"
 						alt=""
 						width="48"
 						height="48"
-						class="w-10 h-10 sm:w-12 sm:h-12 object-contain"
+						class="w-11 h-11 sm:w-12 sm:h-12 object-contain"
 					/>
 				</span>
 				<span class="text-xs sm:text-sm font-medium text-ink leading-tight">{t.label}</span>
