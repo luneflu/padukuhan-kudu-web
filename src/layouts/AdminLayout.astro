@@ -69,10 +69,16 @@ const adminLinks = [
 	<body class="min-h-screen flex flex-col bg-paper text-ink overflow-x-clip">
 		<script is:inline>
 			// Session cached once per tab: no /me round-trip on every admin page.
-			try {
-				const me = JSON.parse(sessionStorage.getItem('admin-me') || 'null');
-				if (me) document.documentElement.setAttribute('data-admin-role', me.role || '');
-			} catch {}
+			// ClientRouter rewrites <html> attributes on every soft nav, so the
+			// role must be re-applied right after the swap, before paint.
+			const applyRole = () => {
+				try {
+					const me = JSON.parse(sessionStorage.getItem('admin-me') || 'null');
+					if (me) document.documentElement.setAttribute('data-admin-role', me.role || '');
+				} catch {}
+			};
+			applyRole();
+			document.addEventListener('astro:after-swap', applyRole);
 
 			if (!sessionStorage.getItem('admin-me')) {
 				fetch('/api/auth/me', { credentials: 'include' })
@@ -80,7 +86,7 @@ const adminLinks = [
 						if (!r.ok) return;
 						const me = await r.json();
 						sessionStorage.setItem('admin-me', JSON.stringify(me));
-						document.documentElement.setAttribute('data-admin-role', me.role || '');
+						applyRole();
 					})
 					.catch(() => {});
 			}
