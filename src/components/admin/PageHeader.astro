@@ -21,9 +21,10 @@ const last = trail.length - 1;
 ---
 
 <header class="border-b border-ink pb-6 space-y-3">
+	{trail.length > 0 && (
 	<nav aria-label="Breadcrumb" class="text-sm text-muted ed-label">
 		<ol class="flex flex-wrap items-center gap-2 list-none p-0 m-0">
-			<li><a href="/admin">Admin</a></li>
+			<li><a href="/admin">Ringkasan</a></li>
 			{trail.map((crumb, i) => (
 				<>
 					<li aria-hidden="true">
@@ -34,6 +35,7 @@ const last = trail.length - 1;
 			))}
 		</ol>
 	</nav>
+	)}
 
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div class="space-y-2">
