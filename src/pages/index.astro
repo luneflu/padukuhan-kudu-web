@@ -9,16 +9,20 @@ const galeriCuplikan = galeriList.slice(0, 4);
 
 ---
 
-<Layout title={`${desaInfo.nama} — Profil & Galeri Potensi`}>
+<Layout title={`${desaInfo.nama} — Layanan, Agenda, dan Profil Padukuhan`}>
 	<section class="relative border-b border-ink overflow-hidden bg-paper">
 		<div class="container py-10 md:py-16">
 			<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
 				<div class="lg:col-span-6 space-y-5">
+					<p class="ed-label text-xs uppercase tracking-wide text-muted m-0">
+						{desaInfo.tagline}
+					</p>
 					<h1 class="text-4xl md:text-6xl font-display font-semibold text-ink">
-						Peta potensi dan catatan Padukuhan Kudu.
+						Layanan warga Padukuhan Kudu.
 					</h1>
 					<p class="ed-standfirst max-w-xl">
-						{desaInfo.deskripsi}
+						Ajukan surat pengantar RT/RW secara daring, pantau agenda kegiatan warga, dan
+						kenali potensi padukuhan — tanpa perlu datang ke balai untuk mengurus berkas.
 					</p>
 					<div class="flex flex-wrap gap-3 pt-1">
 						<a href="/layanan/surat-pengantar" class="ed-btn-primary gap-2">
