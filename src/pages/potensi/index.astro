@@ -19,10 +19,10 @@ const kategoriList = ['Semua', ...new Set(potensiList.map((item) => item.kategor
 					<li class="text-ink">Potensi</li>
 				</ol>
 			</nav>
-			<h1 class="text-4xl md:text-5xl font-display font-semibold">Potensi {desaInfo.nama}</h1>
-			<p class="ed-standfirst mt-3 max-w-2xl">
-				Ragam potensi unggulan masyarakat dari sektor wisata, UMKM, pertanian, hingga budaya lokal.
-			</p>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">
+				{desaInfo.halaman.potensi.judul} {desaInfo.nama}
+			</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">{desaInfo.halaman.potensi.ringkas}</p>
 		</div>
 
 		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-rule">

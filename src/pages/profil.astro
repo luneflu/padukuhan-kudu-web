@@ -16,17 +16,23 @@ import { desaInfo } from '../data/desa';
 					<li class="text-ink">Profil desa</li>
 				</ol>
 			</nav>
-			<h1 class="text-4xl md:text-5xl font-display font-extrabold">Profil {desaInfo.nama}</h1>
+			<h1 class="text-4xl md:text-5xl font-display font-extrabold">
+				{desaInfo.halaman.profil.judul} {desaInfo.nama}
+			</h1>
 			<p class="ed-standfirst mt-3 max-w-3xl">{desaInfo.deskripsi}</p>
 		</div>
 
 		<section class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 			<div class="lg:col-span-7 space-y-4">
-				<h2 class="text-2xl md:text-3xl font-display font-extrabold">Sejarah dan gambaran umum</h2>
+				<h2 class="text-2xl md:text-3xl font-display font-extrabold">
+					{desaInfo.halaman.profil.sejarahJudul}
+				</h2>
 				<p class="text-base md:text-lg text-ink-2 leading-relaxed">{desaInfo.sejarah}</p>
 			</div>
 			<aside class="lg:col-span-5 ed-well p-6 space-y-4">
-				<h2 class="text-xl font-display font-extrabold">Kantor Balai Padukuhan</h2>
+				<h2 class="text-xl font-display font-extrabold">
+					{desaInfo.halaman.profil.kantorJudul}
+				</h2>
 				<dl class="space-y-3 text-sm ed-label m-0">
 					<div class="border-t border-rule pt-2">
 						<dt class="text-muted">Alamat</dt>
@@ -51,7 +57,9 @@ import { desaInfo } from '../data/desa';
 		</section>
 
 		<section class="ed-opens">
-			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">Jejak perkembangan desa</h2>
+			<h2 class="text-2xl md:text-3xl font-display font-extrabold mb-6">
+				{desaInfo.halaman.profil.timelineJudul}
+			</h2>
 			<div class="divide-y divide-rule border-b border-rule">
 				{
 					desaInfo.timeline.map((step) => (

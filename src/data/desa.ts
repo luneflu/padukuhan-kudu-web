@@ -105,11 +105,48 @@ export const desaInfo = {
 		{ nama: 'Ahmad Fauzi', jabatan: 'Kasi Kesejahteraan' },
 		{ nama: 'Rina Wati', jabatan: 'Kasi Pelayanan' },
 	],
+	/** Copy for each public page header. Kept here so text is not scattered in markup. */
+	halaman: {
+		beranda: {
+			judul: 'Layanan warga Padukuhan Kudu.',
+			ringkas:
+				'Ajukan surat pengantar RT/RW secara daring, pantau agenda kegiatan warga, dan kenali potensi padukuhan — tanpa perlu datang ke balai untuk mengurus berkas.',
+			layananJudul: 'Layanan warga',
+			potensiJudul: 'Potensi pilihan warga',
+			potensiRingkas:
+				'Pilih kategori di bawah untuk menyaring wisata, kerajinan, pertanian, dan agenda budaya.',
+		},
+		surat: {
+			judul: 'Surat pengantar RT/RW',
+			ringkas:
+				'Isi formulir di bawah untuk mengajukan surat pengantar. Pengurus RT/RW akan memverifikasi dan menyiapkan surat yang sudah ditandatangani.',
+		},
+		agenda: {
+			judul: 'Agenda padukuhan',
+			ringkas: 'Jadwal kegiatan warga, kerja bakti, posyandu, dan pertemuan padukuhan.',
+		},
+		potensi: {
+			judul: 'Potensi',
+			ringkas:
+				'Ragam potensi unggulan masyarakat dari sektor wisata, UMKM, pertanian, hingga budaya lokal.',
+		},
+		galeri: {
+			judul: 'Galeri potensi dan kegiatan',
+			ringkas:
+				'Dokumentasi visual keindahan alam, produk unggulan, serta aktivitas sosial budaya masyarakat.',
+		},
+		profil: {
+			judul: 'Profil',
+			sejarahJudul: 'Sejarah dan gambaran umum',
+			kantorJudul: 'Kantor Balai Padukuhan',
+			timelineJudul: 'Jejak perkembangan desa',
+		},
+	},
 	layananFaq: [
 		{
 			tanya: 'Bagaimana cara mengurus surat pengantar atau domisili?',
 			jawab:
-				'Datang ke Balai Padukuhan pada jam layanan dengan membawa KTP asli, Kartu Keluarga, serta surat pengantar dari RT/RW setempat.',
+				'Ajukan lewat halaman Surat di situs ini, lalu ambil surat yang sudah ditandatangani di Balai Padukuhan pada jam layanan. Bila datang langsung, bawa KTP asli dan Kartu Keluarga.',
 		},
 		{
 			tanya: 'Apakah rombongan wisata perlu reservasi ke Embung atau Sentra Batik?',

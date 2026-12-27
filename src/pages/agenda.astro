@@ -17,10 +17,10 @@ import AgendaCalendarPage from '../components/agenda/AgendaCalendarPage.svelte';
 					<li class="text-ink">Agenda</li>
 				</ol>
 			</nav>
-			<h1 class="text-4xl md:text-5xl font-display font-semibold">Agenda padukuhan</h1>
-			<p class="ed-standfirst mt-3 max-w-2xl">
-				Jadwal kegiatan warga, kerja bakti, posyandu, dan pertemuan padukuhan.
-			</p>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">
+				{desaInfo.halaman.agenda.judul}
+			</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">{desaInfo.halaman.agenda.ringkas}</p>
 		</div>
 
 		<AgendaCalendarPage client:load />

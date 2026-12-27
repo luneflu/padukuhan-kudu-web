@@ -18,11 +18,10 @@ const galeriCuplikan = galeriList.slice(0, 4);
 						{desaInfo.tagline}
 					</p>
 					<h1 class="text-4xl md:text-6xl font-display font-semibold text-ink">
-						Layanan warga Padukuhan Kudu.
+						{desaInfo.halaman.beranda.judul}
 					</h1>
 					<p class="ed-standfirst max-w-xl">
-						Ajukan surat pengantar RT/RW secara daring, pantau agenda kegiatan warga, dan
-						kenali potensi padukuhan — tanpa perlu datang ke balai untuk mengurus berkas.
+						{desaInfo.halaman.beranda.ringkas}
 					</p>
 					<div class="flex flex-wrap gap-3 pt-1">
 						<a href="/layanan/surat-pengantar" class="ed-btn-primary gap-2">
@@ -83,16 +82,20 @@ const galeriCuplikan = galeriList.slice(0, 4);
 	</section> -->
 
 	<section class="container py-10 md:py-14">
-		<h2 class="text-2xl md:text-3xl font-display font-semibold mb-6">Layanan warga</h2>
+		<h2 class="text-2xl md:text-3xl font-display font-semibold mb-6">
+			{desaInfo.halaman.beranda.layananJudul}
+		</h2>
 		<LayananCards client:visible />
 	</section>
 
 	<!-- <section class="container py-14 md:py-20 ed-opens mt-10">
 		<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
 			<div>
-				<h2 class="text-3xl md:text-4xl font-display font-semibold">Potensi pilihan warga</h2>
+				<h2 class="text-3xl md:text-4xl font-display font-semibold">
+					{desaInfo.halaman.beranda.potensiJudul}
+				</h2>
 				<p class="text-base text-muted mt-2 max-w-xl">
-					Pilih kategori di bawah untuk menyaring wisata, kerajinan, pertanian, dan agenda budaya.
+					{desaInfo.halaman.beranda.potensiRingkas}
 				</p>
 			</div>
 			<span id="home-potensi-count" class="text-sm text-muted num">

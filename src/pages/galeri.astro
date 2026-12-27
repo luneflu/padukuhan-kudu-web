@@ -18,10 +18,10 @@ const kategoriList = ['Semua', ...new Set(galeriList.map((item) => item.kategori
 					<li class="text-ink">Galeri</li>
 				</ol>
 			</nav>
-			<h1 class="text-4xl md:text-5xl font-display font-semibold">Galeri potensi dan kegiatan</h1>
-			<p class="ed-standfirst mt-3 max-w-2xl">
-				Dokumentasi visual keindahan alam, produk unggulan, serta aktivitas sosial budaya masyarakat.
-			</p>
+			<h1 class="text-4xl md:text-5xl font-display font-semibold">
+				{desaInfo.halaman.galeri.judul}
+			</h1>
+			<p class="ed-standfirst mt-3 max-w-2xl">{desaInfo.halaman.galeri.ringkas}</p>
 		</div>
 
 		<div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-rule">
