@@ -33,7 +33,7 @@ export interface KutipanItem {
 
 export const desaInfo = {
 	nama: 'Padukuhan Kudu',
-	tagline: 'Asri, Mandiri, Berbudaya',
+	tagline: 'GUYUB RUKUN',
 	deskripsi:
 		'Desa agraris dan ekowisata di kaki perbukitan yang memadukan pertanian organik, kerajinan batik tulis, serta tradisi warga.',
 	alamat: 'Jl. Raya Kudu No. 1, Kec. Kudu',
