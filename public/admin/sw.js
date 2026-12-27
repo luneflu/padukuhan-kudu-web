@@ -1,5 +1,5 @@
 // Admin PWA service worker. Scoped to /admin/ by file location.
-const CACHE = 'admin-kudu-v2';
+const CACHE = 'admin-kudu-v3';
 const SHELL = [
 	'/admin/',
 	'/admin/manifest.webmanifest',
