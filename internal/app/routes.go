@@ -2,6 +2,7 @@ package app
 
 import (
 	"net/http"
+	"path"
 	"strings"
 
 	"padukuhan-kudu-web/internal/api"
@@ -100,7 +101,8 @@ func (a *App) hello(w http.ResponseWriter, r *http.Request) {
 // HTML is sent, so there is no render-then-redirect flash.
 func (a *App) adminGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/admin/login") {
+		// Login page and static assets (sw.js, manifest, icons) stay public.
+		if strings.HasPrefix(r.URL.Path, "/admin/login") || path.Ext(r.URL.Path) != "" {
 			next.ServeHTTP(w, r)
 			return
 		}
