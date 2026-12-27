@@ -2,6 +2,8 @@
 import LoginLayout from '../../layouts/LoginLayout.astro';
 import LoginForm from '../../components/admin/LoginForm.svelte';
 import { desaInfo } from '../../data/desa';
+import { Image } from 'astro:assets';
+import kudu from '../../assets/kudu-symbol.png';
 ---
 
 <LoginLayout>
@@ -10,7 +12,13 @@ import { desaInfo } from '../../data/desa';
 			<div class="border-b border-ink pb-5 space-y-2">
 				<a href="/" class="inline-flex items-center gap-2.5 no-underline">
 					<span class="bg-paper border border-rule rounded-pill p-1 inline-flex items-center justify-center shrink-0">
-						<img src="/kudu-symbol.png" alt="Logo Padukuhan Kudu" class="h-8 w-auto object-contain" />
+						<Image
+							src={kudu}
+							alt="Logo Padukuhan Kudu"
+							width={96}
+							format="webp"
+							class="h-8 w-auto object-contain"
+						/>
 					</span>
 					<span class="text-lg font-display font-semibold text-ink">{desaInfo.nama}</span>
 				</a>

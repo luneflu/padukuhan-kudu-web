@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import PotensiCard from '../components/PotensiCard.astro';
 import LayananCards from '../components/LayananCards.svelte';
 import { desaInfo, potensiList, galeriList } from '../data/desa';
+import { Image } from 'astro:assets';
+import balai from '../assets/balai-padukuhan.jpg';
 
 const kategoriList = ['Semua', ...new Set(potensiList.map((item) => item.kategori))];
 const galeriCuplikan = galeriList.slice(0, 4);
@@ -46,15 +48,14 @@ const galeriCuplikan = galeriList.slice(0, 4);
 
 				<div class="lg:col-span-6 flex items-center justify-center">
 					<figure class="m-0 w-full">
-						<img
-							src="/balai-padukuhan.jpg"
-							srcset="/balai-padukuhan-800.jpg 800w, /balai-padukuhan.jpg 1600w"
+						<Image
+							src={balai}
+							widths={[600, 900, 1600]}
 							sizes="(min-width: 1024px) 46vw, 100vw"
-							width="1600"
-							height="1200"
+							format="webp"
+							quality={78}
 							alt="Balai Padukuhan Kudu dengan bendera Merah Putih di halaman depan"
 							fetchpriority="high"
-							decoding="async"
 							class="w-full h-auto rounded-card border border-rule shadow-card"
 						/>
 					</figure>
